@@ -1,0 +1,11 @@
+# qlty configuration of the public GitHub fork (exported as .qlty/qlty.toml,
+# see export_to_github.py, ADR 0009).
+#
+# Upstream BYCEPS is rated on qlty.sh without code checks (no plugins, no
+# smells; only coverage). The fork is rated the same way so both can be
+# compared. The strict checks run in GitLab (ns-quality uses the repo's own
+# .qlty/qlty.toml, plus SonarQube).
+config_version = "0"
+
+[smells]
+mode = "disabled"
