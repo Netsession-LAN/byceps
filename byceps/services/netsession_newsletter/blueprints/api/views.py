@@ -9,14 +9,14 @@ permissions, so the views require `ns_newsletter.sync` themselves.
 from __future__ import annotations
 
 from datetime import datetime, UTC
-from functools import wraps
 from uuid import UUID
 
 from flask import abort, request
-from werkzeug.datastructures import WWWAuthenticate
 
-from byceps.services.authn.api import authn_api_service
 from byceps.services.authz.models import PermissionID
+from byceps.services.netsession_api.token_auth import (
+    permission_token_required,
+)
 from byceps.services.netsession_newsletter import (
     subscriber_queries,
     unsubscribe_service,
@@ -35,27 +35,7 @@ blueprint = create_blueprint('netsession_newsletter_api', __name__)
 SYNC_PERMISSION = PermissionID('ns_newsletter.sync')
 
 
-def sync_token_required(func):
-    """401 without a valid token, 403 without the sync permission."""
-
-    @wraps(func)
-    def wrapper(*args, **kwargs):
-        authorization = request.authorization
-        token = (
-            authorization.token
-            if authorization is not None and authorization.type == 'bearer'
-            else None
-        )
-        api_token = (
-            authn_api_service.find_api_token_by_token(token) if token else None
-        )
-        if api_token is None or api_token.suspended:
-            abort(401, www_authenticate=WWWAuthenticate('Bearer'))
-        if SYNC_PERMISSION not in api_token.permissions:
-            abort(403)
-        return func(*args, **kwargs)
-
-    return wrapper
+sync_token_required = permission_token_required(SYNC_PERMISSION)
 
 
 @blueprint.get('/lists/<list_id>/subscribers')
