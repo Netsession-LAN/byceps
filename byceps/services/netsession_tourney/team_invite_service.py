@@ -47,12 +47,12 @@ from .service_helpers import (
 from .team_captain_service import (
     count_team_members,
     find_db_managed_team_participant,
+    get_managed_draft_team,
 )
 from .team_parts_membership import add_team_member
 from .tournament_queries import (
     ACTIVE_PARTICIPANT_STATUS_VALUES,
     find_db_tournament_for_party,
-    get_draft_tournament,
 )
 from .tourney_registration_checks import validate_user_can_enter_tournament
 
@@ -164,17 +164,12 @@ def regenerate_team_invite_code_for_manager(
     participant_id: ParticipantID,
     initiator: User,
 ) -> Result[str, str]:
-    tournament_result = get_draft_tournament(
-        party_id, tournament_id, 'Teams lassen sich nur im Entwurf verwalten.'
+    team_result = get_managed_draft_team(
+        party_id, tournament_id, participant_id, initiator
     )
-    if tournament_result.is_err():
-        return Err(tournament_result.unwrap_err())
-
-    db_participant = find_db_managed_team_participant(
-        party_id, tournament_id, participant_id, initiator.id
-    )
-    if db_participant is None:
-        return Err('Team nicht gefunden, oder du darfst es nicht verwalten.')
+    if team_result.is_err():
+        return Err(team_result.unwrap_err())
+    _, db_participant = team_result.unwrap()
 
     invite_code = generate_unique_invite_code_for_tournament(tournament_id)
     db_participant.invite_code = invite_code

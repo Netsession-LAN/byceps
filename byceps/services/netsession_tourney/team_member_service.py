@@ -50,15 +50,12 @@ from .service_helpers import (
 )
 from .team_captain_service import (
     count_team_members,
-    find_db_managed_team_participant,
+    get_managed_draft_team,
 )
 from .team_coins_and_readiness import (
     reset_ready_if_incomplete,
 )
 from .team_parts_membership import add_team_member
-from .tournament_queries import (
-    get_draft_tournament,
-)
 
 
 def add_team_member_by_captain(
@@ -68,18 +65,12 @@ def add_team_member_by_captain(
     member_user: User,
     initiator: User,
 ) -> Result[None, str]:
-    tournament_result = get_draft_tournament(
-        party_id, tournament_id, 'Teams lassen sich nur im Entwurf verwalten.'
+    team_result = get_managed_draft_team(
+        party_id, tournament_id, participant_id, initiator
     )
-    if tournament_result.is_err():
-        return Err(tournament_result.unwrap_err())
-    tournament = tournament_result.unwrap()
-
-    db_participant = find_db_managed_team_participant(
-        party_id, tournament_id, participant_id, initiator.id
-    )
-    if db_participant is None:
-        return Err('Team nicht gefunden, oder du darfst es nicht verwalten.')
+    if team_result.is_err():
+        return Err(team_result.unwrap_err())
+    tournament, db_participant = team_result.unwrap()
 
     member_error = _check_user_can_join_team(
         party_id, tournament_id, tournament, participant_id, member_user.id
@@ -167,17 +158,12 @@ def assign_team_captain_by_captain(
     member_user_id: UserID,
     initiator: User,
 ) -> Result[None, str]:
-    tournament_result = get_draft_tournament(
-        party_id, tournament_id, 'Teams lassen sich nur im Entwurf verwalten.'
+    team_result = get_managed_draft_team(
+        party_id, tournament_id, participant_id, initiator
     )
-    if tournament_result.is_err():
-        return Err(tournament_result.unwrap_err())
-
-    db_participant = find_db_managed_team_participant(
-        party_id, tournament_id, participant_id, initiator.id
-    )
-    if db_participant is None:
-        return Err('Team nicht gefunden, oder du darfst es nicht verwalten.')
+    if team_result.is_err():
+        return Err(team_result.unwrap_err())
+    _, db_participant = team_result.unwrap()
 
     if db_participant.manager_user_id == member_user_id:
         return Ok(None)
@@ -227,18 +213,12 @@ def remove_team_member_by_captain(
     member_user_id: UserID,
     initiator: User,
 ) -> Result[None, str]:
-    tournament_result = get_draft_tournament(
-        party_id, tournament_id, 'Teams lassen sich nur im Entwurf verwalten.'
+    team_result = get_managed_draft_team(
+        party_id, tournament_id, participant_id, initiator
     )
-    if tournament_result.is_err():
-        return Err(tournament_result.unwrap_err())
-    tournament = tournament_result.unwrap()
-
-    db_participant = find_db_managed_team_participant(
-        party_id, tournament_id, participant_id, initiator.id
-    )
-    if db_participant is None:
-        return Err('Team nicht gefunden, oder du darfst es nicht verwalten.')
+    if team_result.is_err():
+        return Err(team_result.unwrap_err())
+    tournament, db_participant = team_result.unwrap()
 
     db_member = db.session.scalar(
         select(DbNetsessionTourneyTeamMember).filter_by(
