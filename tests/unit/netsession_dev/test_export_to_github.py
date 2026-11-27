@@ -30,8 +30,14 @@ UPSTREAM_PATHS = {b'byceps/application.py', b'.scrutinizer.yml'}
     [
         (b'byceps/application.py', b'byceps/application.py'),
         (b'.scrutinizer.yml', b'.scrutinizer.yml'),
-        (b'byceps/services/netsession_tourney/x.py', b'byceps/services/netsession_tourney/x.py'),
-        (b'.github/workflows/netsession-tests.yml', b'.github/workflows/netsession-tests.yml'),
+        (
+            b'byceps/services/netsession_tourney/x.py',
+            b'byceps/services/netsession_tourney/x.py',
+        ),
+        (
+            b'.github/workflows/netsession-tests.yml',
+            b'.github/workflows/netsession-tests.yml',
+        ),
         # The strict config stays private (ns-quality in GitLab) ...
         (b'.qlty/qlty.toml', None),
         # ... the fork gets the upstream-like one in its place.
