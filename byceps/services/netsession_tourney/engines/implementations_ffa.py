@@ -68,9 +68,9 @@ class _FfaSimpleEngine(
         )
 
 
-class _FfaKnockoutEngine(
-    _WinnerMovesOnMixin, _ScoreStandingsMixin, StageEngine
-):
+class _FfaBracketEngine(_WinnerMovesOnMixin, _ScoreStandingsMixin, StageEngine):
+    """FFA knockout: a first round of groups, then follow-up matches."""
+
     mode = TournamentMode.ffa
 
     def validate(
@@ -79,11 +79,9 @@ class _FfaKnockoutEngine(
         if len(participant_ids) < 2:
             return Err('Es werden mindestens 2 Teilnehmer benötigt.')
 
-        max_players = _get_max_players_per_match(stage.settings)
-        if max_players < 2:
-            return Err('Maximale Spieler pro Match müssen mindestens 2 sein.')
-
-        return Ok(None)
+        return self._validate_max_players(
+            _get_max_players_per_match(stage.settings)
+        )
 
     def generate(
         self, stage: Stage, participant_ids: list[ParticipantID]
@@ -95,7 +93,7 @@ class _FfaKnockoutEngine(
         max_players = _get_max_players_per_match(stage.settings)
         specs = build_ffa_first_round_specs(participant_ids, max_players)
         specs.extend(
-            build_ffa_knockout_follow_up_specs(
+            self._build_follow_up_specs(
                 [spec.match_no for spec in specs],
                 first_match_no=len(specs) + 1,
                 max_players=max_players,
@@ -103,21 +101,35 @@ class _FfaKnockoutEngine(
         )
         return Ok(specs)
 
+    def _validate_max_players(self, max_players: int) -> Result[None, str]:
+        raise NotImplementedError
 
-class _Flatout2KnockoutEngine(
-    _WinnerMovesOnMixin, _ScoreStandingsMixin, StageEngine
-):
-    mode = TournamentMode.ffa
+    def _build_follow_up_specs(
+        self, first_round_match_nos: list[int], **kwargs
+    ) -> list[MatchSpec]:
+        raise NotImplementedError
+
+
+class _FfaKnockoutEngine(_FfaBracketEngine):
+    def _validate_max_players(self, max_players: int) -> Result[None, str]:
+        if max_players < 2:
+            return Err('Maximale Spieler pro Match müssen mindestens 2 sein.')
+
+        return Ok(None)
+
+    def _build_follow_up_specs(
+        self, first_round_match_nos: list[int], **kwargs
+    ) -> list[MatchSpec]:
+        return build_ffa_knockout_follow_up_specs(
+            first_round_match_nos, **kwargs
+        )
+
+
+class _Flatout2KnockoutEngine(_FfaBracketEngine):
     qualifier_count_per_match = 3
     max_supported_players_per_match = 8
 
-    def validate(
-        self, stage: Stage, participant_ids: list[ParticipantID]
-    ) -> Result[None, str]:
-        if len(participant_ids) < 2:
-            return Err('Es werden mindestens 2 Teilnehmer benötigt.')
-
-        max_players = _get_max_players_per_match(stage.settings)
+    def _validate_max_players(self, max_players: int) -> Result[None, str]:
         if max_players < self.qualifier_count_per_match * 2:
             return Err(
                 'Für FlatOut 2 müssen es mindestens 6 Spieler pro Match sein.'
@@ -127,21 +139,11 @@ class _Flatout2KnockoutEngine(
 
         return Ok(None)
 
-    def generate(
-        self, stage: Stage, participant_ids: list[ParticipantID]
-    ) -> Result[list[MatchSpec], str]:
-        validation_result = self.validate(stage, participant_ids)
-        if validation_result.is_err():
-            return Err(validation_result.unwrap_err())
-
-        max_players = _get_max_players_per_match(stage.settings)
-        specs = build_ffa_first_round_specs(participant_ids, max_players)
-        specs.extend(
-            build_flatout2_follow_up_specs(
-                [spec.match_no for spec in specs],
-                first_match_no=len(specs) + 1,
-                max_players=max_players,
-                qualifier_count_per_match=self.qualifier_count_per_match,
-            )
+    def _build_follow_up_specs(
+        self, first_round_match_nos: list[int], **kwargs
+    ) -> list[MatchSpec]:
+        return build_flatout2_follow_up_specs(
+            first_round_match_nos,
+            **kwargs,
+            qualifier_count_per_match=self.qualifier_count_per_match,
         )
-        return Ok(specs)
