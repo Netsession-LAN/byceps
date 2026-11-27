@@ -92,25 +92,21 @@ def update_tournament_category(
 def move_tournament_category_up(
     category_id: TournamentCategoryID,
 ) -> Result[None, str]:
-    db_category = _find_db_tournament_category(category_id)
-    if db_category is None:
-        return Err('Unbekannte Kategorie.')
-
-    db_category_list = (
-        db_category.party.netsession_tourney_tournament_categories
+    return _move_tournament_category(
+        category_id, -1, 'Die Kategorie steht bereits ganz oben.'
     )
-    if db_category.position == 1:
-        return Err('Die Kategorie steht bereits ganz oben.')
-
-    db_popped_category = db_category_list.pop(db_category.position - 1)
-    db_category_list.insert(db_popped_category.position - 2, db_popped_category)
-
-    db.session.commit()
-    return Ok(None)
 
 
 def move_tournament_category_down(
     category_id: TournamentCategoryID,
+) -> Result[None, str]:
+    return _move_tournament_category(
+        category_id, 1, 'Die Kategorie steht bereits ganz unten.'
+    )
+
+
+def _move_tournament_category(
+    category_id: TournamentCategoryID, offset: int, at_edge_message: str
 ) -> Result[None, str]:
     db_category = _find_db_tournament_category(category_id)
     if db_category is None:
@@ -119,11 +115,12 @@ def move_tournament_category_down(
     db_category_list = (
         db_category.party.netsession_tourney_tournament_categories
     )
-    if db_category.position == len(db_category_list):
-        return Err('Die Kategorie steht bereits ganz unten.')
+    new_index = db_category.position - 1 + offset
+    if not 0 <= new_index < len(db_category_list):
+        return Err(at_edge_message)
 
     db_popped_category = db_category_list.pop(db_category.position - 1)
-    db_category_list.insert(db_popped_category.position, db_popped_category)
+    db_category_list.insert(new_index, db_popped_category)
 
     db.session.commit()
     return Ok(None)
