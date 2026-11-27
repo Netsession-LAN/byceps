@@ -15,6 +15,7 @@ from sqlalchemy import select
 from byceps.database import db
 from byceps.services.party.models import PartyID
 from byceps.services.user.models import UserID
+from byceps.util.result import Err, Ok, Result
 
 from .dbmodels import (
     DbNetsessionTourneyParticipant,
@@ -27,12 +28,14 @@ from .models import (
     ParticipantStatus,
     Stage,
     StageStatus,
+    Tournament,
     TournamentID,
     TournamentStatus,
 )
 from .service_helpers import (
     db_participant_to_model,
     db_stage_to_model,
+    db_tournament_to_model,
 )
 
 
@@ -99,6 +102,21 @@ def find_db_tournament_for_party(
             id=tournament_id, party_id=party_id
         )
     )
+
+
+def get_draft_tournament(
+    party_id: PartyID, tournament_id: TournamentID, not_draft_message: str
+) -> Result[Tournament, str]:
+    """Return the tournament if it exists and is still a draft."""
+    db_tournament = find_db_tournament_for_party(party_id, tournament_id)
+    if db_tournament is None:
+        return Err('Unbekanntes Turnier.')
+
+    tournament = db_tournament_to_model(db_tournament)
+    if tournament.status != TournamentStatus.draft:
+        return Err(not_draft_message)
+
+    return Ok(tournament)
 
 
 def _db_stage_to_model_with_effective_status(
