@@ -15,7 +15,10 @@ from typing import Any
 
 from flask_babel import gettext
 
-from .bracket_helpers import map_source_match_ids_by_slot_id
+from .bracket_helpers import (
+    collect_source_match_ids,
+    map_source_match_ids_by_slot_id,
+)
 from .flatout2_public_rendering import build_flatout2_bracket_section
 from .round_based_public_rendering import _get_score_display
 from .stage_filters import _is_flatout2_stage
@@ -157,7 +160,7 @@ def _build_ffa_bracket_item(index, match, data: _FfaBracketRenderData) -> dict:
         key=lambda slot: slot.slot_no,
     )
     result = data.results_by_match_id.get(match.id)
-    source_match_ids = _collect_source_match_ids(
+    source_match_ids = collect_source_match_ids(
         slots, data.source_match_id_by_slot_id
     )
 
@@ -177,22 +180,6 @@ def _build_ffa_bracket_item(index, match, data: _FfaBracketRenderData) -> dict:
         'round_match_index': index,
         'host_name': None,
     }
-
-
-def _collect_source_match_ids(slots, source_match_id_by_slot_id) -> list:
-    source_match_ids = []
-    for slot in slots:
-        if slot.source_match_slot_id is None:
-            continue
-        source_match_id = source_match_id_by_slot_id.get(
-            slot.source_match_slot_id
-        )
-        if (
-            source_match_id is not None
-            and source_match_id not in source_match_ids
-        ):
-            source_match_ids.append(source_match_id)
-    return source_match_ids
 
 
 def _merge_flatout2_bracket_sections(sections: list[dict]) -> dict:
