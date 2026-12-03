@@ -62,7 +62,9 @@ from .tournament_queries import (
 )
 
 
-PARTICIPANTS_DRAFT_ONLY_MESSAGE = 'Teilnehmer lassen sich nur im Entwurf verwalten.'
+PARTICIPANTS_DRAFT_ONLY_MESSAGE = (
+    'Teilnehmer lassen sich nur im Entwurf verwalten.'
+)
 
 
 def create_team_by_admin(
