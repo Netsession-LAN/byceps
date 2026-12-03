@@ -70,7 +70,7 @@ def add_team_member_by_captain(
     )
     if team_result.is_err():
         return Err(team_result.unwrap_err())
-    tournament, db_participant = team_result.unwrap()
+    tournament, _ = team_result.unwrap()
 
     member_error = _check_user_can_join_team(
         party_id, tournament_id, tournament, participant_id, member_user.id

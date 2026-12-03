@@ -9,7 +9,11 @@ from byceps.services.netsession_tourney.discord_dm_outbox import (
     process_discord_dm_outbox,
 )
 
-from .netsession_outbox_worker import outbox_worker_options, run_outbox_worker
+from .netsession_outbox_worker import (
+    OutboxWorker,
+    outbox_worker_options,
+    run_outbox_worker,
+)
 
 
 @click.command()
@@ -18,9 +22,11 @@ def process_netsession_tourney_discord_dm_outbox(
     limit: int, every: int
 ) -> None:
     run_outbox_worker(
-        process_discord_dm_outbox,
+        OutboxWorker(
+            process=process_discord_dm_outbox,
+            label='Discord-DM',
+            name='discord_dm_outbox',
+        ),
         limit,
         every,
-        label='Discord-DM',
-        name='discord_dm_outbox',
     )

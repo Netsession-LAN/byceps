@@ -6,6 +6,7 @@ Shared options and run loop of the Netsession outbox worker commands.
 """
 
 from collections.abc import Callable
+from dataclasses import dataclass
 
 import click
 from dotenv import load_dotenv
@@ -30,14 +31,14 @@ def outbox_worker_options(func: Callable) -> Callable:
     )
 
 
-def run_outbox_worker(
-    process: Callable[..., int],
-    limit: int,
-    every: int,
-    *,
-    label: str,
-    name: str,
-) -> None:
+@dataclass(frozen=True, kw_only=True)
+class OutboxWorker:
+    process: Callable[..., int]
+    label: str  # in the output: "processed 3 <label> outbox item(s)"
+    name: str  # of the repeat loop
+
+
+def run_outbox_worker(worker: OutboxWorker, limit: int, every: int) -> None:
     """Process the outbox once or every `every` seconds."""
     load_dotenv()
 
@@ -45,9 +46,9 @@ def run_outbox_worker(
     app = create_worker_app(config)
 
     def run() -> None:
-        processed = process(limit=limit)
+        processed = worker.process(limit=limit)
         if processed or not every:
-            click.echo(f'processed {processed} {label} outbox item(s)')
+            click.echo(f'processed {processed} {worker.label} outbox item(s)')
 
     with app.app_context():
-        repeat_every(every, run, name=name)
+        repeat_every(every, run, name=worker.name)
