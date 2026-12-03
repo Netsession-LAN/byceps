@@ -58,7 +58,13 @@ def worker_env(monkeypatch):
     ],
 )
 def test_command_processes_its_outbox(
-    worker_env, monkeypatch, module, command_name, process_name, label, loop_name
+    worker_env,
+    monkeypatch,
+    module,
+    command_name,
+    process_name,
+    label,
+    loop_name,
 ):
     limits = []
 

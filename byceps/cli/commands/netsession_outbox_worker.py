@@ -31,7 +31,12 @@ def outbox_worker_options(func: Callable) -> Callable:
 
 
 def run_outbox_worker(
-    process: Callable[..., int], limit: int, every: int, *, label: str, name: str
+    process: Callable[..., int],
+    limit: int,
+    every: int,
+    *,
+    label: str,
+    name: str,
 ) -> None:
     """Process the outbox once or every `every` seconds."""
     load_dotenv()

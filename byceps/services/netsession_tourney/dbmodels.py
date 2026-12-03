@@ -116,7 +116,11 @@ class _NotificationOutboxMixin:
     updated_at: Mapped[datetime]
 
     def _init_outbox(
-        self, outbox_id, notification_id: UUID, status: str, created_at: datetime
+        self,
+        outbox_id,
+        notification_id: UUID,
+        status: str,
+        created_at: datetime,
     ) -> None:
         self.id = outbox_id
         self.notification_id = notification_id
@@ -1156,7 +1160,10 @@ class DbNetsessionTourneyBrowserPushOutbox(_NotificationOutboxMixin, db.Model):
         created_at: datetime,
     ) -> None:
         self._init_outbox(
-            outbox_id, notification_id, BrowserPushOutboxStatus.pending.value, created_at
+            outbox_id,
+            notification_id,
+            BrowserPushOutboxStatus.pending.value,
+            created_at,
         )
 
 
@@ -1173,7 +1180,10 @@ class DbNetsessionTourneyDiscordDmOutbox(_NotificationOutboxMixin, db.Model):
         created_at: datetime,
     ) -> None:
         self._init_outbox(
-            outbox_id, notification_id, DiscordDmOutboxStatus.pending.value, created_at
+            outbox_id,
+            notification_id,
+            DiscordDmOutboxStatus.pending.value,
+            created_at,
         )
 
 
