@@ -62,6 +62,11 @@ from .tournament_queries import (
 )
 
 
+PARTICIPANTS_DRAFT_ONLY_MESSAGE = (
+    'Teilnehmer lassen sich nur im Entwurf verwalten.'
+)
+
+
 def create_team_by_admin(
     party_id: PartyID,
     tournament_id: TournamentID,
@@ -196,9 +201,7 @@ def remove_team_member_by_admin(
     initiator: User,
 ) -> Result[None, str]:
     tournament_result = get_draft_tournament(
-        party_id,
-        tournament_id,
-        'Teilnehmer lassen sich nur im Entwurf verwalten.',
+        party_id, tournament_id, PARTICIPANTS_DRAFT_ONLY_MESSAGE
     )
     if tournament_result.is_err():
         return Err(tournament_result.unwrap_err())

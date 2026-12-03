@@ -7,7 +7,7 @@ Teams managed by their captain: create, update, ready state.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 
@@ -357,7 +357,7 @@ def _commit_participant_change(
         object_id=participant_id,
         action=action,
         payload=payload,
-        created_at=datetime.utcnow(),
+        created_at=datetime.now(UTC).replace(tzinfo=None),
     )
     db.session.commit()
 

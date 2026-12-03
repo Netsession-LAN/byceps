@@ -9,7 +9,11 @@ from byceps.services.netsession_tourney.browser_push_outbox import (
     process_browser_push_outbox,
 )
 
-from .netsession_outbox_worker import outbox_worker_options, run_outbox_worker
+from .netsession_outbox_worker import (
+    OutboxWorker,
+    outbox_worker_options,
+    run_outbox_worker,
+)
 
 
 @click.command()
@@ -18,9 +22,11 @@ def process_netsession_tourney_browser_push_outbox(
     limit: int, every: int
 ) -> None:
     run_outbox_worker(
-        process_browser_push_outbox,
+        OutboxWorker(
+            process=process_browser_push_outbox,
+            label='browser push',
+            name='browser_push_outbox',
+        ),
         limit,
         every,
-        label='browser push',
-        name='browser_push_outbox',
     )
