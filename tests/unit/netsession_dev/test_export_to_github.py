@@ -14,6 +14,12 @@ _SCRIPT = (
 )
 
 
+# The script is not part of the public GitHub export, its tests are.
+pytestmark = pytest.mark.skipif(
+    not _SCRIPT.exists(), reason='export script not in this checkout'
+)
+
+
 @pytest.fixture(scope='module')
 def export():
     spec = importlib.util.spec_from_file_location('export_to_github', _SCRIPT)
