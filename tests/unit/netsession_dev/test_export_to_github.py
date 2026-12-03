@@ -14,6 +14,12 @@ _SCRIPT = (
 )
 
 
+# The script is not part of the public GitHub export, its tests are.
+pytestmark = pytest.mark.skipif(
+    not _SCRIPT.exists(), reason='export script not in this checkout'
+)
+
+
 @pytest.fixture(scope='module')
 def export():
     spec = importlib.util.spec_from_file_location('export_to_github', _SCRIPT)
@@ -56,3 +62,20 @@ def test_fork_qlty_config_runs_no_checks_and_no_smells():
 
     assert '[[plugin]]' not in text
     assert 'mode = "disabled"' in text
+
+
+@pytest.mark.parametrize(
+    ('path', 'expected'),
+    [
+        # The fork's qlty config is a rename target, so the leak check
+        # must accept it (export job failed on it on 2026-12-03) ...
+        (b'.qlty/qlty.toml', True),
+        (b'byceps/application.py', True),
+        # ... while private files still count as leaks.
+        (b'docs/netsession/handover/STATUS.md', False),
+        (b'scripts/netsession_dev/github_fork_qlty.toml', False),
+        (b'CLAUDE.md', False),
+    ],
+)
+def test_is_published(export, path, expected):
+    assert export.is_published(path, UPSTREAM_PATHS) is expected
