@@ -890,42 +890,37 @@ class ParticipantSeedForm(LocalizedForm):
     )
 
 
-class MatchResultForm(LocalizedForm):
-    slot_1_points = IntegerField(
-        lazy_gettext('Punkte Slot 1'),
-        validators=[InputRequired(), NumberRange(min=0, max=999)],
+def _match_points_field(label) -> IntegerField:
+    return IntegerField(
+        label, validators=[InputRequired(), NumberRange(min=0, max=999)]
     )
-    slot_2_points = IntegerField(
-        lazy_gettext('Punkte Slot 2'),
-        validators=[InputRequired(), NumberRange(min=0, max=999)],
-    )
-    idempotency_key = StringField(
+
+
+def _idempotency_key_field() -> StringField:
+    return StringField(
         lazy_gettext('Idempotenz-Schlüssel'),
         validators=[Optional(), Length(min=8, max=120)],
     )
-    comment = StringField(
-        lazy_gettext('Kommentar'),
-        validators=[Optional(), Length(max=500)],
+
+
+def _match_comment_field() -> StringField:
+    return StringField(
+        lazy_gettext('Kommentar'), validators=[Optional(), Length(max=500)]
     )
+
+
+class MatchResultForm(LocalizedForm):
+    slot_1_points = _match_points_field(lazy_gettext('Punkte Slot 1'))
+    slot_2_points = _match_points_field(lazy_gettext('Punkte Slot 2'))
+    idempotency_key = _idempotency_key_field()
+    comment = _match_comment_field()
 
 
 class MatchScoreReportForm(LocalizedForm):
-    slot_1_points = IntegerField(
-        lazy_gettext('Punkte Team 1'),
-        validators=[InputRequired(), NumberRange(min=0, max=999)],
-    )
-    slot_2_points = IntegerField(
-        lazy_gettext('Punkte Team 2'),
-        validators=[InputRequired(), NumberRange(min=0, max=999)],
-    )
-    idempotency_key = StringField(
-        lazy_gettext('Idempotenz-Schlüssel'),
-        validators=[Optional(), Length(min=8, max=120)],
-    )
-    comment = StringField(
-        lazy_gettext('Kommentar'),
-        validators=[Optional(), Length(max=500)],
-    )
+    slot_1_points = _match_points_field(lazy_gettext('Punkte Team 1'))
+    slot_2_points = _match_points_field(lazy_gettext('Punkte Team 2'))
+    idempotency_key = _idempotency_key_field()
+    comment = _match_comment_field()
 
 
 class MatchChatMessageForm(LocalizedForm):
@@ -963,10 +958,7 @@ class MatchWalkoverForm(LocalizedForm):
         lazy_gettext('Gewinner-Slot'),
         validators=[InputRequired(), NumberRange(min=1, max=64)],
     )
-    idempotency_key = StringField(
-        lazy_gettext('Idempotenz-Schlüssel'),
-        validators=[Optional(), Length(min=8, max=120)],
-    )
+    idempotency_key = _idempotency_key_field()
     comment = StringField(
         lazy_gettext('Kommentar'),
         validators=[InputRequired(), Length(max=500)],

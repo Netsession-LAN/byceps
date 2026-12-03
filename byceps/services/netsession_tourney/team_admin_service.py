@@ -36,7 +36,6 @@ from .models import (
     TeamMemberRole,
     Tournament,
     TournamentID,
-    TournamentStatus,
 )
 from .registration_service import (
     ensure_registration_is_registered,
@@ -59,6 +58,7 @@ from .team_coins_and_readiness import (
 from .tournament_queries import (
     ACTIVE_PARTICIPANT_STATUS_VALUES,
     find_db_tournament_for_party,
+    get_draft_tournament,
 )
 
 
@@ -195,13 +195,14 @@ def remove_team_member_by_admin(
     member_user_id: UserID,
     initiator: User,
 ) -> Result[None, str]:
-    db_tournament = find_db_tournament_for_party(party_id, tournament_id)
-    if db_tournament is None:
-        return Err('Unbekanntes Turnier.')
-
-    tournament = db_tournament_to_model(db_tournament)
-    if tournament.status != TournamentStatus.draft:
-        return Err('Teilnehmer lassen sich nur im Entwurf verwalten.')
+    tournament_result = get_draft_tournament(
+        party_id,
+        tournament_id,
+        'Teilnehmer lassen sich nur im Entwurf verwalten.',
+    )
+    if tournament_result.is_err():
+        return Err(tournament_result.unwrap_err())
+    tournament = tournament_result.unwrap()
 
     db_participant = db.session.scalar(
         select(DbNetsessionTourneyParticipant)

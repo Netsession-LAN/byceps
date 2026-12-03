@@ -68,85 +68,90 @@ from .models import (
 )
 
 
-class DbNetsessionTourneyLogoAsset(db.Model):
+class _UploadedAssetMixin:
+    """Columns and constructor shared by the uploaded image tables."""
+
+    party_id: Mapped[PartyID] = mapped_column(
+        db.UnicodeText, db.ForeignKey('parties.id'), index=True
+    )
+    filename: Mapped[str] = mapped_column(db.UnicodeText)
+    label: Mapped[str] = mapped_column(db.UnicodeText)
+    uploaded_by_user_id: Mapped[UserID] = mapped_column(
+        db.Uuid, db.ForeignKey('users.id'), index=True
+    )
+    created_at: Mapped[datetime]
+
+    def __init__(
+        self,
+        asset_id,
+        party_id: PartyID,
+        filename: str,
+        label: str,
+        uploaded_by_user_id: UserID,
+        created_at: datetime,
+    ) -> None:
+        self.id = asset_id
+        self.party_id = party_id
+        self.filename = filename
+        self.label = label
+        self.uploaded_by_user_id = uploaded_by_user_id
+        self.created_at = created_at
+
+
+class _NotificationOutboxMixin:
+    """Columns shared by the notification delivery outboxes."""
+
+    notification_id: Mapped[UUID] = mapped_column(
+        db.Uuid,
+        db.ForeignKey(
+            'netsession_tourney_notifications.id', ondelete='CASCADE'
+        ),
+        index=True,
+    )
+    status: Mapped[str] = mapped_column(db.UnicodeText, index=True)
+    attempt_count: Mapped[int]
+    next_attempt_at: Mapped[datetime | None]
+    last_error: Mapped[str | None] = mapped_column(db.UnicodeText)
+    created_at: Mapped[datetime]
+    updated_at: Mapped[datetime]
+
+    def _init_outbox(
+        self,
+        outbox_id,
+        notification_id: UUID,
+        status: str,
+        created_at: datetime,
+    ) -> None:
+        self.id = outbox_id
+        self.notification_id = notification_id
+        self.status = status
+        self.attempt_count = 0
+        self.next_attempt_at = None
+        self.last_error = None
+        self.created_at = created_at
+        self.updated_at = created_at
+
+
+class DbNetsessionTourneyLogoAsset(_UploadedAssetMixin, db.Model):
     __tablename__ = 'netsession_tourney_logo_assets'
     __table_args__ = (db.UniqueConstraint('party_id', 'filename'),)
 
     id: Mapped[LogoAssetID] = mapped_column(db.Uuid, primary_key=True)
-    party_id: Mapped[PartyID] = mapped_column(
-        db.UnicodeText, db.ForeignKey('parties.id'), index=True
-    )
-    filename: Mapped[str] = mapped_column(db.UnicodeText)
-    label: Mapped[str] = mapped_column(db.UnicodeText)
-    uploaded_by_user_id: Mapped[UserID] = mapped_column(
-        db.Uuid, db.ForeignKey('users.id'), index=True
-    )
-    created_at: Mapped[datetime]
-
-    def __init__(
-        self,
-        logo_asset_id: LogoAssetID,
-        party_id: PartyID,
-        filename: str,
-        label: str,
-        uploaded_by_user_id: UserID,
-        created_at: datetime,
-    ) -> None:
-        self.id = logo_asset_id
-        self.party_id = party_id
-        self.filename = filename
-        self.label = label
-        self.uploaded_by_user_id = uploaded_by_user_id
-        self.created_at = created_at
 
 
-class DbNetsessionTourneyTournamentLogoAsset(db.Model):
+class DbNetsessionTourneyTournamentLogoAsset(_UploadedAssetMixin, db.Model):
     __tablename__ = 'netsession_tourney_tournament_logo_assets'
     __table_args__ = (db.UniqueConstraint('party_id', 'filename'),)
 
     id: Mapped[TournamentLogoAssetID] = mapped_column(db.Uuid, primary_key=True)
-    party_id: Mapped[PartyID] = mapped_column(
-        db.UnicodeText, db.ForeignKey('parties.id'), index=True
-    )
-    filename: Mapped[str] = mapped_column(db.UnicodeText)
-    label: Mapped[str] = mapped_column(db.UnicodeText)
-    uploaded_by_user_id: Mapped[UserID] = mapped_column(
-        db.Uuid, db.ForeignKey('users.id'), index=True
-    )
-    created_at: Mapped[datetime]
-
-    def __init__(
-        self,
-        logo_asset_id: TournamentLogoAssetID,
-        party_id: PartyID,
-        filename: str,
-        label: str,
-        uploaded_by_user_id: UserID,
-        created_at: datetime,
-    ) -> None:
-        self.id = logo_asset_id
-        self.party_id = party_id
-        self.filename = filename
-        self.label = label
-        self.uploaded_by_user_id = uploaded_by_user_id
-        self.created_at = created_at
 
 
-class DbNetsessionTourneySponsorLogoAsset(db.Model):
+class DbNetsessionTourneySponsorLogoAsset(_UploadedAssetMixin, db.Model):
     __tablename__ = 'netsession_tourney_sponsor_logo_assets'
     __table_args__ = (db.UniqueConstraint('party_id', 'filename'),)
 
     id: Mapped[SponsorLogoAssetID] = mapped_column(db.Uuid, primary_key=True)
-    party_id: Mapped[PartyID] = mapped_column(
-        db.UnicodeText, db.ForeignKey('parties.id'), index=True
-    )
-    filename: Mapped[str] = mapped_column(db.UnicodeText)
-    label: Mapped[str] = mapped_column(db.UnicodeText)
     target_url: Mapped[str | None] = mapped_column(db.UnicodeText)
-    uploaded_by_user_id: Mapped[UserID] = mapped_column(
-        db.Uuid, db.ForeignKey('users.id'), index=True
-    )
-    created_at: Mapped[datetime]
 
     def __init__(
         self,
@@ -158,47 +163,24 @@ class DbNetsessionTourneySponsorLogoAsset(db.Model):
         uploaded_by_user_id: UserID,
         created_at: datetime,
     ) -> None:
-        self.id = logo_asset_id
-        self.party_id = party_id
-        self.filename = filename
-        self.label = label
+        super().__init__(
+            logo_asset_id,
+            party_id,
+            filename,
+            label,
+            uploaded_by_user_id,
+            created_at,
+        )
         self.target_url = target_url
-        self.uploaded_by_user_id = uploaded_by_user_id
-        self.created_at = created_at
 
 
-class DbNetsessionTourneyDiscordForumImageAsset(db.Model):
+class DbNetsessionTourneyDiscordForumImageAsset(_UploadedAssetMixin, db.Model):
     __tablename__ = 'netsession_tourney_discord_forum_image_assets'
     __table_args__ = (db.UniqueConstraint('party_id', 'filename'),)
 
     id: Mapped[DiscordForumImageAssetID] = mapped_column(
         db.Uuid, primary_key=True
     )
-    party_id: Mapped[PartyID] = mapped_column(
-        db.UnicodeText, db.ForeignKey('parties.id'), index=True
-    )
-    filename: Mapped[str] = mapped_column(db.UnicodeText)
-    label: Mapped[str] = mapped_column(db.UnicodeText)
-    uploaded_by_user_id: Mapped[UserID] = mapped_column(
-        db.Uuid, db.ForeignKey('users.id'), index=True
-    )
-    created_at: Mapped[datetime]
-
-    def __init__(
-        self,
-        image_asset_id: DiscordForumImageAssetID,
-        party_id: PartyID,
-        filename: str,
-        label: str,
-        uploaded_by_user_id: UserID,
-        created_at: datetime,
-    ) -> None:
-        self.id = image_asset_id
-        self.party_id = party_id
-        self.filename = filename
-        self.label = label
-        self.uploaded_by_user_id = uploaded_by_user_id
-        self.created_at = created_at
 
 
 class DbNetsessionTourneyTournamentCategory(db.Model):
@@ -1165,24 +1147,11 @@ class DbNetsessionTourneyDiscordDmSubscription(db.Model):
         self.updated_at = created_at
 
 
-class DbNetsessionTourneyBrowserPushOutbox(db.Model):
+class DbNetsessionTourneyBrowserPushOutbox(_NotificationOutboxMixin, db.Model):
     __tablename__ = 'netsession_tourney_browser_push_outbox'
     __table_args__ = (db.UniqueConstraint('notification_id'),)
 
     id: Mapped[BrowserPushOutboxID] = mapped_column(db.Uuid, primary_key=True)
-    notification_id: Mapped[UUID] = mapped_column(
-        db.Uuid,
-        db.ForeignKey(
-            'netsession_tourney_notifications.id', ondelete='CASCADE'
-        ),
-        index=True,
-    )
-    status: Mapped[str] = mapped_column(db.UnicodeText, index=True)
-    attempt_count: Mapped[int]
-    next_attempt_at: Mapped[datetime | None]
-    last_error: Mapped[str | None] = mapped_column(db.UnicodeText)
-    created_at: Mapped[datetime]
-    updated_at: Mapped[datetime]
 
     def __init__(
         self,
@@ -1190,34 +1159,19 @@ class DbNetsessionTourneyBrowserPushOutbox(db.Model):
         notification_id: UUID,
         created_at: datetime,
     ) -> None:
-        self.id = outbox_id
-        self.notification_id = notification_id
-        self.status = BrowserPushOutboxStatus.pending.value
-        self.attempt_count = 0
-        self.next_attempt_at = None
-        self.last_error = None
-        self.created_at = created_at
-        self.updated_at = created_at
+        self._init_outbox(
+            outbox_id,
+            notification_id,
+            BrowserPushOutboxStatus.pending.value,
+            created_at,
+        )
 
 
-class DbNetsessionTourneyDiscordDmOutbox(db.Model):
+class DbNetsessionTourneyDiscordDmOutbox(_NotificationOutboxMixin, db.Model):
     __tablename__ = 'netsession_tourney_discord_dm_outbox'
     __table_args__ = (db.UniqueConstraint('notification_id'),)
 
     id: Mapped[DiscordDmOutboxID] = mapped_column(db.Uuid, primary_key=True)
-    notification_id: Mapped[UUID] = mapped_column(
-        db.Uuid,
-        db.ForeignKey(
-            'netsession_tourney_notifications.id', ondelete='CASCADE'
-        ),
-        index=True,
-    )
-    status: Mapped[str] = mapped_column(db.UnicodeText, index=True)
-    attempt_count: Mapped[int]
-    next_attempt_at: Mapped[datetime | None]
-    last_error: Mapped[str | None] = mapped_column(db.UnicodeText)
-    created_at: Mapped[datetime]
-    updated_at: Mapped[datetime]
 
     def __init__(
         self,
@@ -1225,14 +1179,12 @@ class DbNetsessionTourneyDiscordDmOutbox(db.Model):
         notification_id: UUID,
         created_at: datetime,
     ) -> None:
-        self.id = outbox_id
-        self.notification_id = notification_id
-        self.status = DiscordDmOutboxStatus.pending.value
-        self.attempt_count = 0
-        self.next_attempt_at = None
-        self.last_error = None
-        self.created_at = created_at
-        self.updated_at = created_at
+        self._init_outbox(
+            outbox_id,
+            notification_id,
+            DiscordDmOutboxStatus.pending.value,
+            created_at,
+        )
 
 
 class DbNetsessionTourneyApiRequestMetric(db.Model):

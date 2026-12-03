@@ -22,24 +22,30 @@ from byceps.services.authz.models import PermissionID
 READ_PERMISSION = PermissionID('ns_api.read')
 
 
-def read_token_required(func):
-    """401 without a valid token, 403 without `ns_api.read`."""
+def permission_token_required(permission: PermissionID):
+    """401 without a valid bearer token, 403 without `permission`."""
 
-    @wraps(func)
-    def wrapper(*args, **kwargs):
-        authorization = request.authorization
-        token = (
-            authorization.token
-            if authorization is not None and authorization.type == 'bearer'
-            else None
-        )
-        api_token = (
-            authn_api_service.find_api_token_by_token(token) if token else None
-        )
-        if api_token is None or api_token.suspended:
-            abort(401, www_authenticate=WWWAuthenticate('Bearer'))
-        if READ_PERMISSION not in api_token.permissions:
-            abort(403)
-        return func(*args, **kwargs)
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            api_token = _find_bearer_api_token()
+            if api_token is None or api_token.suspended:
+                abort(401, www_authenticate=WWWAuthenticate('Bearer'))
+            if permission not in api_token.permissions:
+                abort(403)
+            return func(*args, **kwargs)
 
-    return wrapper
+        return wrapper
+
+    return decorator
+
+
+def _find_bearer_api_token():
+    authorization = request.authorization
+    if authorization is None or authorization.type != 'bearer':
+        return None
+    token = authorization.token
+    return authn_api_service.find_api_token_by_token(token) if token else None
+
+
+read_token_required = permission_token_required(READ_PERMISSION)

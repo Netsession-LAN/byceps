@@ -49,12 +49,15 @@ from .service_helpers import (
 )
 from .team_captain_service_ready import (
     _check_team_ready_state_change,
+)
+from .team_captain_service_ready import (
     count_team_members as count_team_members,
 )
 from .team_parts_membership import add_team_member
 from .tournament_queries import (
     ACTIVE_PARTICIPANT_STATUS_VALUES,
     find_db_tournament_for_party,
+    get_draft_tournament,
 )
 from .tourney_registration_checks import validate_user_can_enter_tournament
 
@@ -171,20 +174,16 @@ def _update_live_team_logo_for_captain(
 
     db_participant.logo_url = _normalize_team_logo_url(team_logo_url)
 
-    append_audit_log(
-        actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=participant_id,
-        action='team_logo_updated_by_captain_while_live',
-        payload={
+    return _commit_participant_change(
+        db_participant,
+        participant_id,
+        initiator,
+        'team_logo_updated_by_captain_while_live',
+        {
             'logo_url': db_participant.logo_url,
             'replace_logo': replace_logo,
         },
-        created_at=datetime.utcnow(),
     )
-    db.session.commit()
-
-    return Ok(db_participant_to_model(db_participant))
 
 
 def _update_team_for_captain(
@@ -204,21 +203,17 @@ def _update_team_for_captain(
     if replace_logo:
         db_participant.logo_url = _normalize_team_logo_url(team_logo_url)
 
-    append_audit_log(
-        actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=participant_id,
-        action='team_updated_by_captain',
-        payload={
+    return _commit_participant_change(
+        db_participant,
+        participant_id,
+        initiator,
+        'team_updated_by_captain',
+        {
             'team_name': team_name_clean,
             'logo_url': db_participant.logo_url,
             'replace_logo': replace_logo,
         },
-        created_at=datetime.utcnow(),
     )
-    db.session.commit()
-
-    return Ok(db_participant_to_model(db_participant))
 
 
 def _normalize_team_logo_url(team_logo_url: str | None) -> str | None:
@@ -347,3 +342,45 @@ def find_db_managed_team_participant(
             )
         )
     )
+
+
+def _commit_participant_change(
+    db_participant: DbNetsessionTourneyParticipant,
+    participant_id: ParticipantID,
+    initiator: User,
+    action: str,
+    payload: dict,
+) -> Result[Participant, str]:
+    append_audit_log(
+        actor_user_id=initiator.id,
+        object_type='participant',
+        object_id=participant_id,
+        action=action,
+        payload=payload,
+        created_at=datetime.utcnow(),
+    )
+    db.session.commit()
+
+    return Ok(db_participant_to_model(db_participant))
+
+
+def get_managed_draft_team(
+    party_id: PartyID,
+    tournament_id: TournamentID,
+    participant_id: ParticipantID,
+    initiator: User,
+) -> Result[tuple[Tournament, DbNetsessionTourneyParticipant], str]:
+    """Return the draft tournament and a team the initiator may manage."""
+    tournament_result = get_draft_tournament(
+        party_id, tournament_id, 'Teams lassen sich nur im Entwurf verwalten.'
+    )
+    if tournament_result.is_err():
+        return Err(tournament_result.unwrap_err())
+
+    db_participant = find_db_managed_team_participant(
+        party_id, tournament_id, participant_id, initiator.id
+    )
+    if db_participant is None:
+        return Err('Team nicht gefunden, oder du darfst es nicht verwalten.')
+
+    return Ok((tournament_result.unwrap(), db_participant))

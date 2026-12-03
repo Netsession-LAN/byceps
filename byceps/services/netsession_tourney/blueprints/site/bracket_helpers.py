@@ -120,3 +120,20 @@ def build_bracket_sections(bracket, match_labels_by_id):
         )
 
     return [{'key': 'main', 'title': None, 'rounds': bracket}]
+
+
+def collect_source_match_ids(slots, source_match_id_by_slot_id) -> list:
+    """Source matches of the slots, in slot order, without repeats."""
+    source_match_ids = []
+    for slot in slots:
+        if slot.source_match_slot_id is None:
+            continue
+        source_match_id = source_match_id_by_slot_id.get(
+            slot.source_match_slot_id
+        )
+        if (
+            source_match_id is not None
+            and source_match_id not in source_match_ids
+        ):
+            source_match_ids.append(source_match_id)
+    return source_match_ids

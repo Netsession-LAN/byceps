@@ -11,6 +11,8 @@ by rotating the participants (circle method).
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from byceps.services.netsession_tourney.models import ParticipantID
 
 from .base import MatchSpec
@@ -20,20 +22,15 @@ from .bracket_helpers import seeded_slots
 def build_swiss_specs(
     participant_ids: list[ParticipantID], round_count: int
 ) -> list[MatchSpec]:
-    rotating = _with_bye_placeholder(participant_ids)
-
-    specs: list[MatchSpec] = []
-    match_no = 1
-    for round_no in range(1, round_count + 1):
-        round_specs = _build_swiss_round_specs(rotating, round_no, match_no)
-        specs.extend(round_specs)
-        match_no += len(round_specs)
-
-        # Minimal deterministic re-pairing so byes are not stuck on
-        # the same participant every round in odd-sized fields.
-        if len(rotating) > 2:
-            rotating = _rotate(rotating)
-
+    # Minimal deterministic re-pairing so byes are not stuck on the same
+    # participant every round in odd-sized fields.
+    specs, _ = _build_rotating_rounds(
+        participant_ids,
+        round_count,
+        1,
+        _build_swiss_round_specs,
+        rotate_when=lambda rotating: len(rotating) > 2,
+    )
     return specs
 
 
@@ -62,21 +59,35 @@ def build_round_robin_specs(
     round_count: int,
     first_match_no: int,
 ) -> tuple[list[MatchSpec], int]:
-    rotating = _with_bye_placeholder(participant_ids)
+    return _build_rotating_rounds(
+        participant_ids,
+        round_count,
+        first_match_no,
+        lambda rotating, round_no, match_no: _build_round_robin_round_specs(
+            rotating, len(rotating) // 2, round_no, match_no
+        ),
+        rotate_when=lambda rotating: True,
+    )
 
-    pair_count = len(rotating) // 2
+
+def _build_rotating_rounds(
+    participant_ids: list[ParticipantID],
+    round_count: int,
+    first_match_no: int,
+    build_round: Callable[[list, int, int], list[MatchSpec]],
+    *,
+    rotate_when: Callable[[list], bool],
+) -> tuple[list[MatchSpec], int]:
+    """Build one round after another, rotating the field in between."""
+    rotating = _with_bye_placeholder(participant_ids)
     specs: list[MatchSpec] = []
     match_no = first_match_no
-
     for round_no in range(1, round_count + 1):
-        round_specs = _build_round_robin_round_specs(
-            rotating, pair_count, round_no, match_no
-        )
+        round_specs = build_round(rotating, round_no, match_no)
         specs.extend(round_specs)
         match_no += len(round_specs)
-
-        rotating = _rotate(rotating)
-
+        if rotate_when(rotating):
+            rotating = _rotate(rotating)
     return specs, match_no
 
 

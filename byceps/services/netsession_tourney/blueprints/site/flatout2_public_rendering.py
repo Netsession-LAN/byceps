@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from flask_babel import gettext
 
+from .bracket_helpers import collect_source_match_ids
 from .flatout2_public_match_parts import (
     _build_flatout2_match_participants,
     _find_host_participant_name,
@@ -164,22 +165,6 @@ def build_flatout2_match_section(
     )
 
 
-def _collect_source_match_ids(slots, source_match_id_by_slot_id) -> list:
-    source_match_ids = []
-    for slot in slots:
-        if slot.source_match_slot_id is None:
-            continue
-        source_match_id = source_match_id_by_slot_id.get(
-            slot.source_match_slot_id
-        )
-        if (
-            source_match_id is not None
-            and source_match_id not in source_match_ids
-        ):
-            source_match_ids.append(source_match_id)
-    return source_match_ids
-
-
 def _is_host_slot_participant(slot, current_host_participant_id: str) -> bool:
     return (
         getattr(slot, 'participant', None) is not None
@@ -216,7 +201,7 @@ def _build_flatout2_bracket_item(
     )
     result = results_by_match_id.get(match.id)
     current_host_participant_id = get_flatout2_host_participant_id(match)
-    source_match_ids = _collect_source_match_ids(
+    source_match_ids = collect_source_match_ids(
         slots, source_match_id_by_slot_id
     )
 
