@@ -1,6 +1,7 @@
 """Netsession: which files the GitHub export publishes, and where."""
 
 import importlib.util
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -57,11 +58,28 @@ def test_public_name(export, path, expected):
     assert export.public_name(path, UPSTREAM_PATHS) == expected
 
 
-def test_fork_qlty_config_runs_no_checks_and_no_smells():
-    text = (_SCRIPT.parent / 'github_fork_qlty.toml').read_text()
+SMELL_CHECKS = [
+    'boolean_logic',
+    'nested_control_flow',
+    'function_parameters',
+    'return_statements',
+    'file_complexity',
+    'function_complexity',
+    'identical_code',
+    'similar_code',
+]
 
-    assert '[[plugin]]' not in text
-    assert 'mode = "disabled"' in text
+
+def test_fork_qlty_config_runs_no_checks_and_no_smells():
+    config = tomllib.loads(
+        (_SCRIPT.parent / 'github_fork_qlty.toml').read_text()
+    )
+
+    assert 'plugin' not in config
+    smells = config['smells']
+    assert smells['mode'] == 'disabled'
+    for check in SMELL_CHECKS:
+        assert smells[check] == {'enabled': False}, check
 
 
 @pytest.mark.parametrize(
