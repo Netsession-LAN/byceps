@@ -5619,7 +5619,7 @@ msgstr ""
 #: byceps/services/shop/order/blueprints/admin/views.py:466
 #: byceps/services/shop/orders/blueprints/site/views.py:255
 #: byceps/services/shop/orders/blueprints/site/views.py:379
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:170
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:173
 #: byceps/services/user/blueprints/admin/views.py:675
 #: byceps/services/user/settings/blueprints/site/views.py:236
 msgid "An unexpected error occurred."
@@ -8415,7 +8415,7 @@ msgstr "Für diese Party sind keine Ticket-Kategorien vorhanden."
 msgid "Edit ticket category"
 msgstr "Ticket-Kategorie bearbeiten"
 
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:158
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:161
 msgid ""
 "The user account assigned to this ticket has been deleted. Check-in "
 "denied."
@@ -8423,7 +8423,7 @@ msgstr ""
 "Das dem Ticket zugewiesene Benutzerkonto ist gelöscht worden. Der Check-"
 "In ist nicht erlaubt."
 
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:165
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:168
 msgid ""
 "The user account assigned to this ticket has been suspended. Check-in "
 "denied."
@@ -8431,7 +8431,7 @@ msgstr ""
 "Das dem Ticket zugewiesene Benutzerkonto ist gesperrt. Der Check-In ist "
 "nicht erlaubt."
 
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:179
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:182
 #, python-format
 msgid ""
 "User <em>%(screen_name)s</em> has been checked in with ticket <a "
@@ -8440,7 +8440,7 @@ msgstr ""
 "Benutzer <em>%(screen_name)s</em> wurde mit Ticket <a "
 "href=\"%(ticket_url)s\">%(ticket_code)s</a> eingecheckt."
 
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:191
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:194
 #, python-format
 msgid ""
 "Ticket <a href=\"%(ticket_url)s\">%(ticket_code)s</a> does not occupy a "
@@ -8449,7 +8449,7 @@ msgstr ""
 "Ticket <a href=\"%(ticket_url)s\">%(ticket_code)s</a> belegt noch keinen "
 "Sitzplatz."
 
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:211
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:214
 msgid "Check-in has been reverted."
 msgstr "Der Check-In wurde rückgängig gemacht."
 
@@ -8954,15 +8954,29 @@ msgstr "%(screen_name)s, bitte bestätige deine E-Mail-Adresse"
 msgid "please verify your email address here:"
 msgstr "bitte bestätige deine E-Mail-Adresse hier:"
 
-#: byceps/services/user/avatar/blueprints/site/views.py:72
+#: byceps/services/user/avatar/blueprints/site/views.py:80
 msgid "Avatar image has been updated."
 msgstr "Dein Avatarbild wurde aktualisiert."
 
-#: byceps/services/user/avatar/blueprints/site/views.py:103
+#: byceps/services/user/avatar/blueprints/site/views.py:99
+#, python-format
+msgid "This file type is not supported. Allowed types: %(types)s"
+msgstr "Dieser Dateityp wird nicht unterstützt. Erlaubte Typen: %(types)s"
+
+#: byceps/services/user/avatar/blueprints/site/views.py:108
+#, python-format
+msgid ""
+"The image could not be read. Please save it as one of these types and try"
+" again: %(types)s"
+msgstr ""
+"Das Bild konnte nicht gelesen werden. Bitte speichere es in einem dieser "
+"Typen und probiere es erneut: %(types)s"
+
+#: byceps/services/user/avatar/blueprints/site/views.py:127
 msgid "No avatar image is set that could be removed."
 msgstr "Es ist kein Avatarbild gesetzt, das entfernt werden könnte."
 
-#: byceps/services/user/avatar/blueprints/site/views.py:105
+#: byceps/services/user/avatar/blueprints/site/views.py:129
 msgid "Avatar image has been removed."
 msgstr "Dein Avatarbild wurde entfernt."
 
