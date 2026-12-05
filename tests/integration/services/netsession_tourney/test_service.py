@@ -1,4 +1,5 @@
 from collections import defaultdict
+from dataclasses import replace
 from datetime import datetime
 from uuid import uuid4
 
@@ -46,6 +47,7 @@ from byceps.services.netsession_tourney.dbmodels import (
 )
 from byceps.services.netsession_tourney.models import (
     CoinChargeMode,
+    CoinRefundPolicy,
     MatchState,
     ParticipantStatus,
     RegistrationMode,
@@ -54,6 +56,9 @@ from byceps.services.netsession_tourney.models import (
     StageType,
     TournamentMode,
     TournamentStatus,
+)
+from byceps.services.netsession_tourney.tourney_tournament_fields import (
+    TournamentFieldValues,
 )
 from byceps.services.ticketing import (
     ticket_creation_service,
@@ -2075,24 +2080,10 @@ def test_mode_change_deletes_existing_stages(admin_app, party, admin_user):
         party.id,
         tournament.id,
         admin_user,
-        mode=TournamentMode.ffa,
-        registration_mode=tournament.registration_mode,
-        title=tournament.title,
-        subtitle=tournament.subtitle,
-        logo_url=tournament.logo_url,
-        is_sponsored=False,
-        sponsor_logo_url=None,
-        game=tournament.game,
-        starts_at=tournament.starts_at,
-        visible_on_site=True,
-        rules_page_slug=tournament.rules_page_slug,
-        registration_open=tournament.registration_open,
-        registration_deadline=tournament.registration_deadline,
-        roster_lock_at=tournament.roster_lock_at,
-        checkin_open_at=tournament.checkin_open_at,
-        checkin_close_at=tournament.checkin_close_at,
-        team_size=tournament.team_size,
-        participant_limit=tournament.participant_limit,
+        _field_values_of(
+            tournament,
+            mode=TournamentMode.ffa,
+        ),
     )
     assert update_result.is_ok()
     assert update_result.unwrap().mode == TournamentMode.ffa
@@ -2121,25 +2112,12 @@ def test_registration_mode_can_be_changed_in_draft_without_active_participants(
         party.id,
         tournament.id,
         admin_user,
-        mode=tournament.mode,
-        registration_mode=RegistrationMode.team_captain_managed,
-        title=tournament.title,
-        subtitle=tournament.subtitle,
-        logo_url=tournament.logo_url,
-        is_sponsored=False,
-        sponsor_logo_url=None,
-        game=tournament.game,
-        starts_at=tournament.starts_at,
-        visible_on_site=True,
-        rules_page_slug=tournament.rules_page_slug,
-        registration_open=tournament.registration_open,
-        registration_deadline=tournament.registration_deadline,
-        roster_lock_at=tournament.roster_lock_at,
-        checkin_open_at=tournament.checkin_open_at,
-        checkin_close_at=tournament.checkin_close_at,
-        team_size=5,
-        substitute_count=0,
-        participant_limit=tournament.participant_limit,
+        _field_values_of(
+            tournament,
+            registration_mode=RegistrationMode.team_captain_managed,
+            team_size=5,
+            substitute_count=0,
+        ),
     )
     assert update_result.is_ok()
     assert (
@@ -2171,25 +2149,12 @@ def test_registration_mode_change_is_blocked_with_active_participants(
         party.id,
         tournament.id,
         admin_user,
-        mode=tournament.mode,
-        registration_mode=RegistrationMode.team_captain_managed,
-        title=tournament.title,
-        subtitle=tournament.subtitle,
-        logo_url=tournament.logo_url,
-        is_sponsored=False,
-        sponsor_logo_url=None,
-        game=tournament.game,
-        starts_at=tournament.starts_at,
-        visible_on_site=True,
-        rules_page_slug=tournament.rules_page_slug,
-        registration_open=tournament.registration_open,
-        registration_deadline=tournament.registration_deadline,
-        roster_lock_at=tournament.roster_lock_at,
-        checkin_open_at=tournament.checkin_open_at,
-        checkin_close_at=tournament.checkin_close_at,
-        team_size=5,
-        substitute_count=0,
-        participant_limit=tournament.participant_limit,
+        _field_values_of(
+            tournament,
+            registration_mode=RegistrationMode.team_captain_managed,
+            team_size=5,
+            substitute_count=0,
+        ),
     )
     assert update_result.is_err()
     assert 'keine aktiven teilnehmer' in update_result.unwrap_err().lower()
@@ -3625,3 +3590,32 @@ def test_swiss_winner_change_repairs_the_next_round(
     assert _admin_report(*p, round2[0], admin_user, 1, 'r2').is_ok()
     blocked = _admin_report(*p, round1[0], admin_user, 1, 'fix-again')
     assert blocked.is_err()
+
+
+def _field_values_of(tournament, **changes) -> TournamentFieldValues:
+    """Return the tournament's current field values with `changes`."""
+    values = TournamentFieldValues(
+        mode=tournament.mode,
+        registration_mode=tournament.registration_mode,
+        title=tournament.title,
+        subtitle=tournament.subtitle,
+        logo_url=tournament.logo_url,
+        is_sponsored=False,
+        sponsor_logo_url=None,
+        game=tournament.game,
+        starts_at=tournament.starts_at,
+        visible_on_site=True,
+        registration_open=tournament.registration_open,
+        rules_page_slug=tournament.rules_page_slug,
+        registration_deadline=tournament.registration_deadline,
+        roster_lock_at=tournament.roster_lock_at,
+        checkin_open_at=tournament.checkin_open_at,
+        checkin_close_at=tournament.checkin_close_at,
+        team_size=tournament.team_size,
+        substitute_count=None,
+        participant_limit=tournament.participant_limit,
+        coin_cost=0,
+        coin_refund_policy=CoinRefundPolicy.until_tournament_end,
+        coin_charge_mode=CoinChargeMode.captain_only,
+    )
+    return replace(values, **changes)

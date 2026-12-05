@@ -155,67 +155,11 @@ def update_tournament(
     party_id: PartyID,
     tournament_id: TournamentID,
     initiator: User,
-    *,
-    mode: TournamentMode,
-    registration_mode: RegistrationMode,
-    title: str,
-    subtitle: str | None,
-    logo_url: str | None,
-    is_sponsored: bool,
-    sponsor_logo_url: str | None,
-    game: str | None,
-    starts_at: datetime | None,
-    visible_on_site: bool,
-    rules_page_slug: str | None,
-    registration_open: bool,
-    registration_deadline: datetime | None,
-    roster_lock_at: datetime | None,
-    checkin_open_at: datetime | None,
-    checkin_close_at: datetime | None,
-    team_size: int | None = None,
-    substitute_count: int | None = None,
-    participant_limit: int | None = None,
-    coin_cost: int = 0,
-    coin_refund_policy: CoinRefundPolicy = CoinRefundPolicy.until_tournament_end,
-    coin_charge_mode: CoinChargeMode = CoinChargeMode.captain_only,
+    values: TournamentFieldValues,
     category_id: TournamentCategoryID | None = None,
 ) -> Result[Tournament, str]:
-    values = TournamentFieldValues(
-        mode=mode,
-        registration_mode=registration_mode,
-        title=title,
-        subtitle=subtitle,
-        logo_url=logo_url,
-        is_sponsored=is_sponsored,
-        sponsor_logo_url=sponsor_logo_url,
-        game=game,
-        starts_at=starts_at,
-        visible_on_site=visible_on_site,
-        registration_open=registration_open,
-        rules_page_slug=rules_page_slug,
-        registration_deadline=registration_deadline,
-        roster_lock_at=roster_lock_at,
-        checkin_open_at=checkin_open_at,
-        checkin_close_at=checkin_close_at,
-        team_size=team_size,
-        substitute_count=substitute_count,
-        participant_limit=participant_limit,
-        coin_cost=coin_cost,
-        coin_refund_policy=coin_refund_policy,
-        coin_charge_mode=coin_charge_mode,
-    ).normalized()
-    return _update_tournament(
-        party_id, tournament_id, values, initiator, category_id
-    )
-
-
-def _update_tournament(
-    party_id: PartyID,
-    tournament_id: TournamentID,
-    values: TournamentFieldValues,
-    initiator: User,
-    category_id: TournamentCategoryID | None,
-) -> Result[Tournament, str]:
+    """Update the tournament with the given field values."""
+    values = values.normalized()
     db_tournament = find_db_tournament_for_party(party_id, tournament_id)
     if db_tournament is None:
         return Err('Unbekanntes Turnier.')
