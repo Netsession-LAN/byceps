@@ -1,0 +1,99 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'admin/tournament/_field_macros.html' import render_check_field as render_admin_check_field, render_field as render_admin_field %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'notifications' %}
+{% set page_title = [_('Tournaments'), _('Notifications'), party.title] %}
+
+{#- Each topic is one boxed section: heading, text, fields and its button
+    share the same left edge. #}
+{% block body %}
+  {{
+    render_page_header(
+      [
+        {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+        {'label': _('Notifications'), 'url': none},
+      ],
+      party.title,
+      _('Notifications'),
+      _('Browser push and Discord direct messages for all tournaments of this party.'),
+      summary_items=[
+        {'label': _('Browser push'), 'value': _('on') if browser_push_config.enabled else _('off')},
+        {'label': _('Discord direct messages'), 'value': _('on') if discord_dm_config.enabled else _('off')},
+        {'label': _('Tournaments'), 'value': tournaments|length},
+      ]
+    )
+  }}
+
+  <div class="tournament-admin-form-shell block">
+    <section class="box tournament-admin-form-section">
+      <div class="tournament-admin-form-section-head">
+        <div>
+          <h2 class="tournament-admin-form-section-title">{{ _('Browser push') }}</h2>
+          <p class="tournament-admin-form-section-text">{{ _('If enabled, players can subscribe to browser notifications for their tournaments and matches.') }}</p>
+        </div>
+      </div>
+      <form action="{{ url_for('.notifications_update', party_id=party.id) }}" method="post">
+        {{ render_admin_check_field(browser_push_form.enabled, _('Turns browser push on or off for all tournaments of this party.')) }}
+        <div class="tournament-admin-form-actions mt">
+          <button type="submit" class="button color-primary">{{ _('Save') }}</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="box tournament-admin-form-section">
+      <div class="tournament-admin-form-section-head">
+        <div>
+          <h2 class="tournament-admin-form-section-title">{{ _('Discord direct messages') }}</h2>
+          <p class="tournament-admin-form-section-text">{{ _('Credentials of the Discord bot for the whole party. Which tournaments send messages is set in the tournament under “Notifications”.') }}</p>
+        </div>
+      </div>
+      <form action="{{ url_for('.notifications_discord_dm_update', party_id=party.id) }}" method="post">
+        {{ render_admin_check_field(discord_dm_form.enabled, _('Turns Discord direct messages on or off for this party.')) }}
+        <div class="tournament-admin-form-grid mt">
+          {{ render_admin_field(discord_dm_form.application_id, _('Discord application ID of the bot.')) }}
+          {{ render_admin_field(discord_dm_form.bot_token, _('Leave empty to keep the stored token.') ~ (' ' ~ _('Stored: %(token)s', token=discord_dm_bot_token_masked) if discord_dm_bot_token_masked else ' ' ~ _('No token stored yet.'))) }}
+        </div>
+        <div class="mt">
+          {{ render_admin_field(discord_dm_form.default_event_mask, _('Optional default events for new tournaments, e.g. tournament_live, match_ready, result_submitted.')) }}
+        </div>
+        <div class="tournament-admin-form-actions mt">
+          <button type="submit" class="button color-primary">{{ _('Save Discord settings') }}</button>
+          <button type="submit" class="button" form="tournament-discord-dm-test">{{ _('Send test message to me') }}</button>
+        </div>
+      </form>
+      <form id="tournament-discord-dm-test" action="{{ url_for('.notifications_discord_dm_send_test', party_id=party.id) }}" method="post" hidden></form>
+    </section>
+
+    <section class="box tournament-admin-form-section">
+      <div class="tournament-admin-form-section-head">
+        <div>
+          <h2 class="tournament-admin-form-section-title">{{ _('Coverage per tournament') }}</h2>
+          <p class="tournament-admin-form-section-text">{{ _('How many involved players per tournament have at least one active browser subscription.') }}</p>
+        </div>
+      </div>
+      {%- if tournaments %}
+      <table class="itemlist is-vcentered is-wide">
+        <thead>
+          <tr>
+            <th>{{ _('Tournament') }}</th>
+            <th>{{ _('Status') }}</th>
+            <th class="number">{{ _('Active browser subscriptions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+        {%- for tournament in tournaments %}
+          <tr>
+            <td><a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='notifications') }}">{{ tournament.title }}</a></td>
+            <td><span class="tag {{ tournament.status|tournament_status_class }}">{{ tournament.status|tournament_label }}</span></td>
+            <td class="number">{{ subscribed_counts_by_tournament_id.get(tournament.id, 0) }}</td>
+          </tr>
+        {%- endfor %}
+        </tbody>
+      </table>
+      {%- else %}
+      <div class="dimmed">{{ _('No tournaments available.') }}</div>
+      {%- endif %}
+    </section>
+  </div>
+{% endblock %}

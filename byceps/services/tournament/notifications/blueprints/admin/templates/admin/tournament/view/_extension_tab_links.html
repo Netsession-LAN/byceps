@@ -1,0 +1,1 @@
+<li>{% if current_subtab in ['notifications', 'discord'] %}<span class="tabs-tab tabs-tab--current">{{ _('Notifications') }}</span>{% else %}<a class="tabs-tab" href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='notifications') }}">{{ _('Notifications') }}</a>{% endif %}</li>

@@ -31,7 +31,9 @@ from typing import Any
 from flask import Blueprint
 
 
-EXTENSION_MODULE_NAMES: list[str] = []
+EXTENSION_MODULE_NAMES: list[str] = [
+    'byceps.services.tournament.notifications.extension',
+]
 
 
 def register_admin_extensions(blueprint: Blueprint) -> None:
