@@ -10,14 +10,8 @@ from __future__ import annotations
 
 from flask_babel import gettext
 
-from byceps.services.netsession_tourney.blueprints.admin.result_helpers import (
-    get_party_or_404,
-)
 from byceps.services.netsession_tourney.blueprints.admin.routes_create_details import (
     register_create_details_routes,
-)
-from byceps.services.netsession_tourney.blueprints.admin.routes_create_review_data import (
-    redirect_if_wizard_incomplete,
 )
 from byceps.services.netsession_tourney.blueprints.admin.routes_create_steps import (
     register_create_review_routes,
@@ -29,9 +23,10 @@ from byceps.services.netsession_tourney.blueprints.admin.routes_create_tournamen
     finish_tournament_creation,
 )
 from byceps.services.netsession_tourney.blueprints.admin.wizard_helpers import (
-    assert_party_has_categories_or_redirect,
-    get_create_wizard_state,
     parse_category_id,
+)
+from byceps.services.netsession_tourney.blueprints.admin.wizard_step_access import (
+    open_create_wizard_step,
 )
 from byceps.util.framework.flash import flash_error
 from byceps.util.views import permission_required, redirect_to
@@ -46,15 +41,10 @@ def register(blueprint):
     @blueprint.post('/for_party/<party_id>/create/review')
     @permission_required('netsession_tourney.manage')
     def create_wizard_review_submit(party_id):
-        party = get_party_or_404(party_id)
-        redirect_response = assert_party_has_categories_or_redirect(party)
-        if redirect_response is not None:
-            return redirect_response
-
-        state = get_create_wizard_state(party.id)
-        incomplete_redirect = redirect_if_wizard_incomplete(party.id, state)
-        if incomplete_redirect is not None:
-            return incomplete_redirect
+        access = open_create_wizard_step(party_id, 'review')
+        if access.redirect is not None:
+            return access.redirect
+        party, state = access.party, access.state
 
         category_id = parse_category_id(state.get('category_id'))
         if category_id is None:

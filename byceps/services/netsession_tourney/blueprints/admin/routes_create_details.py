@@ -13,9 +13,6 @@ from __future__ import annotations
 
 from flask import request
 
-from byceps.services.netsession_tourney.blueprints.admin.result_helpers import (
-    get_party_or_404,
-)
 from byceps.services.netsession_tourney.blueprints.admin.routes_create_details_form import (
     build_details_state,
     parse_details_selection,
@@ -24,13 +21,13 @@ from byceps.services.netsession_tourney.blueprints.admin.wizard_forms import (
     build_wizard_details_form,
 )
 from byceps.services.netsession_tourney.blueprints.admin.wizard_helpers import (
-    assert_party_has_categories_or_redirect,
-    get_create_wizard_state,
-    is_wizard_format_complete,
     set_create_wizard_state,
 )
 from byceps.services.netsession_tourney.forms import (
     TournamentWizardDetailsForm,
+)
+from byceps.services.netsession_tourney.blueprints.admin.wizard_step_access import (
+    open_create_wizard_step,
 )
 from byceps.util.framework.templating import templated
 from byceps.util.views import permission_required, redirect_to
@@ -41,14 +38,10 @@ def register_create_details_routes(blueprint) -> None:
     @permission_required('netsession_tourney.manage')
     @templated('admin/netsession_tourney/wizard/details')
     def create_wizard_details(party_id, erroneous_form=None):
-        party = get_party_or_404(party_id)
-        redirect_response = assert_party_has_categories_or_redirect(party)
-        if redirect_response is not None:
-            return redirect_response
-
-        state = get_create_wizard_state(party.id)
-        if not is_wizard_format_complete(state):
-            return redirect_to('.create_wizard_format', party_id=party.id)
+        access = open_create_wizard_step(party_id, 'details')
+        if access.redirect is not None:
+            return access.redirect
+        party, state = access.party, access.state
 
         form = build_wizard_details_form(
             party.id,
@@ -65,14 +58,10 @@ def register_create_details_routes(blueprint) -> None:
     @blueprint.post('/for_party/<party_id>/create/details')
     @permission_required('netsession_tourney.manage')
     def create_wizard_details_submit(party_id):
-        party = get_party_or_404(party_id)
-        redirect_response = assert_party_has_categories_or_redirect(party)
-        if redirect_response is not None:
-            return redirect_response
-
-        state = get_create_wizard_state(party.id)
-        if not is_wizard_format_complete(state):
-            return redirect_to('.create_wizard_format', party_id=party.id)
+        access = open_create_wizard_step(party_id, 'details')
+        if access.redirect is not None:
+            return access.redirect
+        party, state = access.party, access.state
 
         form = build_wizard_details_form(
             party.id,
