@@ -18,6 +18,7 @@ def register_admin_blueprints(
     *,
     metrics_enabled: bool = False,
     style_guide_enabled: bool = False,
+    tournament_enabled: bool = False,
 ) -> None:
     common_blueprints = get_common_blueprints(
         style_guide_enabled=style_guide_enabled
@@ -87,5 +88,10 @@ def register_admin_blueprints(
 
     if metrics_enabled:
         blueprints.append(('services.metrics.blueprints.metrics', '/metrics'))
+
+    if tournament_enabled:
+        blueprints.append(
+            ('services.tournament.blueprints.admin', '/tournaments')
+        )
 
     register_blueprints(app, blueprints)

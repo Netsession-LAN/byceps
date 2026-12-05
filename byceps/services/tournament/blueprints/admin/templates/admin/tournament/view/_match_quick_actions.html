@@ -1,0 +1,42 @@
+{#- Matches tab: decide a match right in its row – enter the result, set
+    a walkover win, or take over a participant's report. The match page
+    keeps the history, the chat and the rare actions. Expects `match`,
+    `slots` and `is_ffa`. #}
+{%- set reports = open_reports_by_match_id.get(match.id, []) %}
+{%- set can_decide = can_referee and tournament.status.value == 'live' and match.state.value != 'completed' and match.state.value != 'pending' and not is_ffa and slots|length == 2 %}
+{%- if can_decide %}
+<details class="tournament-admin-quick-actions">
+  <summary class="button is-compact">{{ _('Decide') if match_situation_by_id.get(match.id) == 'needs_you' else _('Result') }}</summary>
+  <div class="tournament-admin-quick-actions-body">
+    {%- for report in reports %}
+    {%- set reporter = report_users_by_id.get(report.actor_user_id) %}
+    {%- set reporter_name = reporter.screen_name if reporter else _('Unknown') %}
+    <form action="{{ url_for('.match_report_accept', party_id=party.id, tournament_id=tournament.id, match_id=match.id, report_id=report.id) }}" method="post">
+      <button type="submit" class="button is-compact">{{ _('Accept the report of %(name)s', name=reporter_name) }} ({{ tournament_score_display(report.score) or '-' }})</button>
+    </form>
+    {%- endfor %}
+    <form action="{{ url_for('.match_set_result', party_id=party.id, tournament_id=tournament.id, match_id=match.id) }}" method="post" class="tournament-admin-quick-result">
+      <input type="hidden" name="idempotency_key" value="admin-result-{{ g.user.id }}-v{{ match.lock_version }}">
+      {%- for slot in slots %}
+      {%- set participant = participants_by_id.get(slot.participant_id) if slot.participant_id else none %}
+      <label>
+        <span>{{ participant.name if participant else _('open') }}</span>
+        <input class="form-control" type="number" name="slot_{{ slot.slot_no }}_points" min="0" required>
+      </label>
+      {%- endfor %}
+      <button type="submit" class="button color-primary">{{ _('Save') }}</button>
+    </form>
+    <form action="{{ url_for('.match_set_walkover', party_id=party.id, tournament_id=tournament.id, match_id=match.id) }}" method="post" class="tournament-admin-quick-walkover">
+      <input type="hidden" name="idempotency_key" value="admin-walkover-{{ g.user.id }}-v{{ match.lock_version }}">
+      <select class="form-control" name="winner_slot" aria-label="{{ _('Winner') }}">
+        {%- for slot in slots %}
+        {%- set participant = participants_by_id.get(slot.participant_id) if slot.participant_id else none %}
+        <option value="{{ slot.slot_no }}">{{ participant.name if participant else _('open') }}</option>
+        {%- endfor %}
+      </select>
+      <input class="form-control" type="text" name="comment" maxlength="500" placeholder="{{ _('Comment (required)') }}" aria-label="{{ _('Comment') }}" required>
+      <button type="submit" class="button is-outlined">{{ _('Walkover win') }}</button>
+    </form>
+  </div>
+</details>
+{%- endif %}

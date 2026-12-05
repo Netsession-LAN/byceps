@@ -63,6 +63,9 @@ class TomlConfig:
     )
     redis: RedisConfig
     smtp: SmtpConfig
+    tournament: TournamentConfig = field(
+        default_factory=lambda: TournamentConfig()
+    )
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -82,6 +85,9 @@ class BycepsConfig:
     payment_gateways: PaymentGatewaysConfig | None
     redis: RedisConfig
     smtp: SmtpConfig
+    tournament: TournamentConfig = field(
+        default_factory=lambda: TournamentConfig()
+    )
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -162,6 +168,11 @@ class JobsConfig:
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class MetricsConfig:
+    enabled: bool = False
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class TournamentConfig:
     enabled: bool = False
 
 

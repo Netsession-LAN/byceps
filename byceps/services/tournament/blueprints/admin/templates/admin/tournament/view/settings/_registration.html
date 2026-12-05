@@ -1,0 +1,9 @@
+{%- from 'admin/tournament/_field_macros.html' import render_hint_field, render_hint_radio_field %}
+<div class="tournament-admin-form-grid">
+  {{ render_hint_radio_field(form.registration_mode, _('Defines whether players register alone or as teams.')) }}
+  <div data-team-only>
+    {{ render_hint_field(form.team_size, _('Players per team.')) }}
+  </div>
+  {{ render_hint_field(form.participant_limit, _('Maximum number of participants or teams. Empty: no limit.'), min='2') }}
+  {{ render_hint_field(form.registration_deadline, _('New registrations are allowed until this point in time.')) }}
+</div>

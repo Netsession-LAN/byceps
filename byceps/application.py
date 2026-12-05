@@ -73,7 +73,9 @@ def create_api_app(
 ) -> BycepsApp:
     app = _create_app(byceps_config, app_config)
 
-    register_api_blueprints(app)
+    register_api_blueprints(
+        app, tournament_enabled=byceps_config.tournament.enabled
+    )
 
     return app
 
@@ -132,15 +134,22 @@ def _create_app(
     )
     app.byceps_feature_states['style_guide'] = style_guide_enabled
 
+    app.byceps_feature_states['tournament'] = byceps_config.tournament.enabled
+
     if app_mode.is_admin():
         register_admin_blueprints(
             app,
             metrics_enabled=metrics_enabled,
             style_guide_enabled=style_guide_enabled,
+            tournament_enabled=byceps_config.tournament.enabled,
         )
         _enable_rq_dashboard(app)
     elif app_mode.is_site():
-        register_site_blueprints(app, style_guide_enabled=style_guide_enabled)
+        register_site_blueprints(
+            app,
+            style_guide_enabled=style_guide_enabled,
+            tournament_enabled=byceps_config.tournament.enabled,
+        )
 
     templatefilters.register(app)
 

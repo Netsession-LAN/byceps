@@ -1,0 +1,75 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_extra_in_heading %}
+{% from 'macros/icons.html' import render_icon %}
+{% set current_page_party = party %}
+{% set current_tab = 'categories' %}
+{% set page_title = [_('Categories'), party.title] %}
+
+{% block body %}
+  <div class="tournament-admin-page-head block">
+    <div class="tournament-admin-page-head-main">
+      <h1 class="title">{{ _('Categories') }} {{ render_extra_in_heading(categories|length) }}</h1>
+      <p class="tournament-admin-page-head-meta">{{ _('Categories control grouping and sorting of tournaments in the admin and frontend.') }}</p>
+    </div>
+    {%- if g.user.has_permission('tournament.manage') %}
+    <a class="button" href="{{ url_for('.category_create_form', party_id=party.id) }}">{{ render_icon('add') }} <span>{{ _('Create category') }}</span></a>
+    {%- endif %}
+  </div>
+
+  <section class="box tournament-admin-form-section">
+    {%- if categories %}
+    <table class="itemlist is-vcentered is-wide tournament-admin-asset-table">
+      <thead>
+        <tr>
+          <th>{{ _('Position') }}</th>
+          <th>{{ _('Title') }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {%- for category in categories %}
+        <tr>
+          <td class="number">{{ category.position }}</td>
+          <td><strong>{{ category.title }}</strong></td>
+          <td>
+            {%- if g.user.has_permission('tournament.manage') -%}
+            <div class="dropdown">
+              <button class="dropdown-toggle button is-compact">{{ render_icon('chevron-down') }}</button>
+              <ol class="dropdown-menu">
+                <li><a class="dropdown-item" href="{{ url_for('.category_update_form', category_id=category.id) }}">{{ render_icon('edit') }} {{ _('Edit') }}</a></li>
+
+                <li class="dropdown-divider"></li>
+
+                {%- if not loop.first %}
+                <li><a class="dropdown-item" href="{{ url_for('.category_move_up', category_id=category.id) }}" data-action="category-move-up">{{ render_icon('arrow-up') }} {{ _('Move up') }}</a></li>
+                {%- else %}
+                <li><span class="dropdown-label dimmed">{{ render_icon('arrow-up') }} {{ _('Move up') }}</span></li>
+                {%- endif %}
+
+                {%- if not loop.last %}
+                <li><a class="dropdown-item" href="{{ url_for('.category_move_down', category_id=category.id) }}" data-action="category-move-down">{{ render_icon('arrow-down') }} {{ _('Move down') }}</a></li>
+                {%- else %}
+                <li><span class="dropdown-label dimmed">{{ render_icon('arrow-down') }} {{ _('Move down') }}</span></li>
+                {%- endif %}
+              </ol>
+            </div>
+            {%- endif -%}
+          </td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+    {%- else %}
+    <div class="tournament-admin-form-callout no-data-message">{{ _('No categories exist.') }}</div>
+    {%- endif %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+      onDomReady(() => {
+        post_on_click_then_reload('[data-action="category-move-up"]');
+        post_on_click_then_reload('[data-action="category-move-down"]');
+      });
+    </script>
+{% endblock %}

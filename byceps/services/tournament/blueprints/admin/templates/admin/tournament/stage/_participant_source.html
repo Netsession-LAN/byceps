@@ -1,0 +1,84 @@
+{#- Where the participants of a stage come from: the tournament or qualifiers. #}
+{%- from 'admin/tournament/_field_macros.html' import render_help %}
+        {%- set is_stage_qualifier_mode = stage_source_mode == 'stage_qualifiers' %}
+        <section class="tournament-admin-stage-source-box">
+          <h3 class="tournament-admin-form-section-title">{{ _('Participant source for this stage') }}</h3>
+          <div class="form-field">
+            <div class="tournament-admin-field-head">
+              <label class="form-label tournament-admin-form-label" for="{{ form_id|default('tournament-stage-form') }}-participant_source_mode">{{ _('Origin') }}</label>
+              {{ render_help(_('Defines whether the stage is filled from the complete tournament field or from qualifiers of previous stages.')) }}
+            </div>
+            <select
+              class="form-control"
+              id="{{ form_id|default('tournament-stage-form') }}-participant_source_mode"
+              name="participant_source_mode"
+            >
+              <option value="tournament"{% if stage_source_mode != 'stage_qualifiers' %} selected{% endif %}>{{ _('Complete tournament field') }}</option>
+              <option value="stage_qualifiers"{% if stage_source_mode == 'stage_qualifiers' %} selected{% endif %}>{{ _('Qualifiers from previous stages') }}</option>
+            </select>
+          </div>
+
+          <div data-stage-qualifier-settings{% if not is_stage_qualifier_mode %} hidden{% endif %}>
+            <div class="form-field">
+              <div class="tournament-admin-field-head">
+                <div class="form-label tournament-admin-form-label">{{ _('Source stages (previous stages)') }}</div>
+                {{ render_help(_('Here you choose from which already played stages participants advance into this stage.')) }}
+              </div>
+              {%- if available_source_stages %}
+              <div class="tournament-admin-stage-source-list">
+                {%- for source_stage in available_source_stages %}
+                <label>
+                  <input
+                    type="checkbox"
+                    name="qualifier_source_stage_ids"
+                    value="{{ source_stage.id }}"
+                    {% if not is_stage_qualifier_mode %}disabled{% endif %}
+                    {% if source_stage.id|string in selected_source_stage_ids %}checked{% endif %}
+                  >
+                  <span>{{ source_stage.order_no }}. {{ source_stage.name }}</span>
+                </label>
+                {%- endfor %}
+              </div>
+              {%- else %}
+              <div class="dimmed">{{ _('No previous stages available.') }}</div>
+              {%- endif %}
+            </div>
+
+            <div class="form-field">
+              <div class="tournament-admin-field-head">
+                <label class="form-label tournament-admin-form-label" for="{{ form_id|default('tournament-stage-form') }}-qualifier_selection_mode">{{ _('Qualification mode') }}</label>
+                {{ render_help(_('Defines whether the best participants per source stage or, for round robin groups, per group are taken over.')) }}
+              </div>
+              <select
+                class="form-control"
+                id="{{ form_id|default('tournament-stage-form') }}-qualifier_selection_mode"
+                name="qualifier_selection_mode"
+                {% if not is_stage_qualifier_mode %}disabled{% endif %}
+              >
+                <option value="per_stage"{% if stage_qualifier_selection_mode|default('per_stage') != 'per_group' %} selected{% endif %}>{{ _('Top N per source stage') }}</option>
+                <option value="per_group"{% if stage_qualifier_selection_mode|default('per_stage') == 'per_group' %} selected{% endif %}>{{ _('Top N per group') }}</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <div class="tournament-admin-field-head">
+                <label class="form-label tournament-admin-form-label" for="{{ form_id|default('tournament-stage-form') }}-qualifier_top_n">{{ _('Top N per source stage') }}</label>
+                {{ render_help(_('Specifies how many participants are taken over depending on the qualification mode. For round robin groups this can also be top N per group.')) }}
+              </div>
+              <input
+                class="form-control"
+                type="number"
+                id="{{ form_id|default('tournament-stage-form') }}-qualifier_top_n"
+                name="qualifier_top_n"
+                min="1"
+                max="128"
+                {% if not is_stage_qualifier_mode %}disabled{% endif %}
+                value="{{ stage_qualifier_top_n|default(1) }}"
+              >
+            </div>
+
+            {%- for template in tournament_slot_templates('admin.tournament.stage_form.qualifiers') %}
+            {%- include template %}
+            {%- endfor %}
+          </div>
+        </section>

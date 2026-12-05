@@ -1,0 +1,54 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_extra_in_heading %}
+{% from 'macros/icons.html' import render_icon %}
+{% set current_page_party = party %}
+{% set current_tab = 'rules' %}
+{% set page_title = [_('Rules'), party.title] %}
+
+{% block body %}
+  <div class="tournament-admin-page-head block">
+    <div class="tournament-admin-page-head-main">
+      <h1 class="title">{{ _('Rules') }} {{ render_extra_in_heading(rule_templates|length) }}</h1>
+      <p class="tournament-admin-page-head-meta">{{ _('Rule templates are assigned to tournaments centrally and control the visible rules page.') }}</p>
+    </div>
+    {%- if g.user.has_permission('tournament.manage') %}
+    <a class="button" href="{{ url_for('.rule_template_create_form', party_id=party.id) }}">{{ render_icon('add') }} <span>{{ _('Create rule template') }}</span></a>
+    {%- endif %}
+  </div>
+
+  <section class="box tournament-admin-form-section">
+    {%- if rule_templates %}
+    <table class="itemlist is-vcentered is-wide tournament-admin-asset-table">
+      <thead>
+        <tr>
+          <th>{{ _('Title') }}</th>
+          <th>{{ _('Slug') }}</th>
+          <th>{{ _('Text format') }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {%- for rule_template in rule_templates %}
+        <tr>
+          <td><strong>{{ rule_template.title }}</strong></td>
+          <td><code>{{ rule_template.slug }}</code></td>
+          <td>{{ 'HTML' if rule_template.body_format.value == 'html' else 'Markdown' }}</td>
+          <td>
+            {%- if g.user.has_permission('tournament.manage') -%}
+            <div class="dropdown">
+              <button class="dropdown-toggle button is-compact">{{ render_icon('chevron-down') }}</button>
+              <ol class="dropdown-menu">
+                <li><a class="dropdown-item" href="{{ url_for('.rule_template_update_form', rule_template_id=rule_template.id) }}">{{ render_icon('edit') }} {{ _('Edit') }}</a></li>
+              </ol>
+            </div>
+            {%- endif -%}
+          </td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+    {%- else %}
+    <div class="tournament-admin-form-callout no-data-message">{{ _('No rule templates exist.') }}</div>
+    {%- endif %}
+  </section>
+{% endblock %}

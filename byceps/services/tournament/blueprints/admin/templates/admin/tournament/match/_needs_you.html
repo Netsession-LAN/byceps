@@ -1,0 +1,24 @@
+{#- What the admins have to decide: reports to confirm, a dispute, a review. #}
+  {%- if match.state.value in ['pending_confirmation', 'needs_admin_review', 'disputed'] %}
+  <section class="box tournament-admin-form-section block">
+    {%- set is_overdue = tournament_confirmation_overdue(match) %}
+    <h3 class="tournament-admin-form-section-title">{{ _('Needs you') if match.state.value != 'pending_confirmation' or is_overdue else _('Waits for the confirmation') }}</h3>
+    {%- if match.state.value != 'pending_confirmation' %}
+    <p>{{ tournament_review_reason(match.review_reason_code) }}{% if match.review_comment %} {{ match.review_comment }}{% endif %}</p>
+    {%- if match.review_reason_code == 'participant_dropped' %}
+    {%- include 'admin/tournament/match/_dropped_walkover.html' %}
+    {%- endif %}
+    {%- elif is_overdue %}
+    <p>{{ _('The confirmation deadline has passed. Accept a report or enter the result.') }}</p>
+    {%- elif match.confirmation_deadline_at %}
+    <p>{{ _('Without an answer, the tournament admins decide after %(time)s.', time=match.confirmation_deadline_at|timeformat('short')) }}</p>
+    {%- endif %}
+    {%- for report in open_reports %}
+    {%- set reporter = report_users_by_id.get(report.actor_user_id) %}
+    <form action="{{ url_for('.match_report_accept', party_id=party.id, tournament_id=tournament.id, match_id=match.id, report_id=report.id) }}" method="post" class="block">
+      {{ reporter.screen_name if reporter else _('Unknown') }}: {{ tournament_score_display(report.score) or '-' }}
+      <button type="submit" class="button button--compact">{{ _('Accept the report of %(name)s', name=(reporter.screen_name if reporter else _('Unknown'))) }}</button>
+    </form>
+    {%- endfor %}
+  </section>
+  {%- endif %}

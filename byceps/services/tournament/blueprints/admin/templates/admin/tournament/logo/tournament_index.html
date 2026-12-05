@@ -1,0 +1,93 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'admin/tournament/logo/_subtabs.html' import render_logo_subtabs %}
+{% from 'admin/tournament/_field_macros.html' import render_field %}
+{% from 'macros/admin.html' import render_extra_in_heading %}
+{% from 'macros/icons.html' import render_icon %}
+{% set current_page_party = party %}
+{% set current_tab = 'logos' %}
+{% set page_title = [_('Logos'), _('Tournament logos'), party.title] %}
+
+{% block body %}
+  <h1 class="title">{{ _('Logos') }}</h1>
+  {{ render_logo_subtabs(party, current_logo_subtab) }}
+
+  {%- if g.user.has_permission('tournament.manage') %}
+  <form action="{{ url_for('.tournament_logo_upload', party_id=party.id) }}" method="post" enctype="multipart/form-data" class="mb">
+    <div class="tournament-admin-form-shell">
+      <section class="box tournament-admin-form-section">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <h2 class="tournament-admin-form-section-title">{{ _('Upload tournament logo') }}</h2>
+            <p class="tournament-admin-form-section-text">{{ _('Manage the selectable tournament logos for the tournament wizard and the edit form here.') }}</p>
+          </div>
+        </div>
+
+        <div class="tournament-admin-form-grid">
+          {{ render_field(upload_form.file, _('PNG, JPG or WEBP. The asset is offered as a tournament logo in the admin and user UI.')) }}
+          {{ render_field(upload_form.label, _('Internal label for the selection in the tournament form.')) }}
+        </div>
+
+        <div class="tournament-admin-form-callout">{{ _('Newly uploaded tournament logos are also available for selection system-wide in other parties and brands.') }}</div>
+
+        <div class="tournament-admin-form-actions">
+          <button type="submit" class="button color-primary">{{ _('Upload') }}</button>
+        </div>
+      </section>
+    </div>
+  </form>
+  {%- endif %}
+
+  <section class="box tournament-admin-form-section">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h2 class="tournament-admin-form-section-title">{{ _('Tournament logos') }} {{ render_extra_in_heading(logo_assets|length) }}</h2>
+        <p class="tournament-admin-form-section-text">{{ _('All logos maintained here can be assigned to tournaments centrally.') }}</p>
+      </div>
+    </div>
+
+    {%- if logo_assets %}
+    <table class="itemlist is-vcentered is-wide tournament-admin-asset-table">
+      <thead>
+        <tr>
+          <th>{{ _('Preview') }}</th>
+          <th>{{ _('Name') }}</th>
+          <th>{{ _('Origin') }}</th>
+          <th>{{ _('File') }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {%- for logo_asset in logo_assets %}
+        <tr>
+          <td>
+            <span class="tournament-admin-logo-preview">
+              <img src="{{ logo_asset.url_path }}" alt="{{ logo_asset.label }}" style="max-height: 46px; max-width: 96px; border-radius: 6px;">
+            </span>
+          </td>
+          <td><strong>{{ logo_asset.label }}</strong></td>
+          <td>{{ _('this party') if logo_asset.party_id else _('all parties') }}</td>
+          <td title="{{ logo_asset.url_path }}">{{ logo_asset.url_path.rsplit('/', 1)[-1] }}</td>
+          <td>
+            {%- if g.user.has_permission('tournament.manage') -%}
+            <div class="dropdown">
+              <button class="dropdown-toggle button is-compact">{{ render_icon('chevron-down') }}</button>
+              <ol class="dropdown-menu">
+                <li><a class="dropdown-item" href="{{ url_for('.tournament_logo_update_form', logo_asset_id=logo_asset.id) }}">{{ render_icon('edit') }} {{ _('Edit') }}</a></li>
+                <li>
+                  <form action="{{ url_for('.tournament_logo_delete', logo_asset_id=logo_asset.id) }}" method="post" style="margin: 0;" onsubmit="return confirm({{ _('Are you sure you want to delete this tournament logo?')|tojson|forceescape }});">
+                    <button type="submit" class="dropdown-item">{{ _('Delete') }}</button>
+                  </form>
+                </li>
+              </ol>
+            </div>
+            {%- endif -%}
+          </td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+    {%- else %}
+    <div class="tournament-admin-form-callout no-data-message">{{ _('No tournament logos exist.') }}</div>
+    {%- endif %}
+  </section>
+{% endblock %}

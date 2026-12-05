@@ -1,0 +1,46 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Tournaments'), tournament.title, _('Stages'), stage.name, _('Generate matches')] %}
+
+{% block before_body %}
+  {{ render_backlink(url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages', stage_id=stage.id), _('Back to stages')) }}
+  {{ super() }}
+{% endblock %}
+
+{% block body %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': tournament.title, 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='overview')},
+      {'label': _('Stages'), 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages')},
+      {'label': stage.name, 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages', stage_id=stage.id)},
+      {'label': _('Generate matches'), 'url': none},
+    ],
+    tournament.title,
+    _('Generate seeding and matches'),
+    none,
+    stage.status|tournament_label,
+    'status-' ~ stage.status.value,
+    []
+  ) }}
+
+  <div class="box block tournament-admin-form-callout tournament-admin-generation-refused">
+    <strong>{{ _('Cannot be drawn now') }}:</strong>
+    {{ refusal }}
+  </div>
+  {%- include 'admin/tournament/stage/_checkin_callout.html' %}
+
+  <div class="tournament-admin-form-actions tournament-admin-form-actions--forms">
+    {%- if can_end_checkin %}
+    <form action="{{ url_for('.checkin_end', party_id=party.id, tournament_id=tournament.id) }}" method="post">
+      <input type="hidden" name="stage_id" value="{{ stage.id }}">
+      <button type="submit" class="button color-primary">{{ _('End check-in now') }}</button>
+    </form>
+    {%- endif %}
+    <a class="button is-outlined" href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages', stage_id=stage.id) }}">{{ _('Back to stages') }}</a>
+  </div>
+{% endblock %}

@@ -1,0 +1,110 @@
+  <div class="row row--space-between block">
+    <h2 class="title">{{ _('Matches') }}</h2>
+    <span class="dimmed">{{ matches|length }}</span>
+  </div>
+
+  {%- if matches_by_stage %}
+  {%- include 'admin/tournament/view/_matches_filter.html' %}
+  {%- set ffa_stage_ids = matches_by_stage|selectattr('stage')|map(attribute='stage')|selectattr('type.value', 'in', ['ffa_simple', 'ffa_single_elimination', 'ffa_flatout2_single_elimination'])|map(attribute='id')|list %}
+
+  {%- if attention_matches %}
+  <div class="box mb tournament-admin-attention" data-match-group>
+    <div class="row row--space-between block">
+      <h3 class="title">{{ _('Needs you') }}</h3>
+      <span class="dimmed">{{ attention_matches|length }}</span>
+    </div>
+    <div class="tournament-admin-table-wrap">
+    <table class="itemlist is-vcentered is-wide tournament-admin-matches-table tournament-admin-card-table">
+    <thead>
+      <tr>
+        <th>{{ _('Match') }}</th>
+        <th>{{ _('Participants') }}</th>
+        <th>{{ pgettext('cause', 'Reason') }}</th>
+        <th>{{ _('Actions') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {%- for match in attention_matches %}
+      {%- set slots = slots_by_match_id.get(match.id, []) %}
+      {%- set is_ffa = match.stage_id in ffa_stage_ids %}
+      {%- set names = namespace(text='') %}{% for slot in slots if participants_by_id.get(slot.participant_id) %}{% set names.text = names.text ~ ' ' ~ participants_by_id.get(slot.participant_id).name %}{% endfor %}
+      <tr data-match-row data-situation="needs_you" data-stage="{{ match.stage_id }}" data-search="{{ (match_labels_by_id.get(match.id, '') ~ names.text)|lower }}">
+        <td class="tournament-admin-card-title">
+          <a href="{{ url_for('.match_view', party_id=party.id, tournament_id=tournament.id, match_id=match.id, return_to='matches') }}" class="disguised">
+            <strong>{{ match_labels_by_id.get(match.id, _('Match') ~ ' #' ~ match.match_no|string) }}</strong>
+          </a>
+        </td>
+        <td data-label="{{ _('Participants') }}">
+          {%- for slot in slots %}
+            {%- set participant = participants_by_id.get(slot.participant_id) if slot.participant_id else none %}
+            {{ participant.name if participant else '-' }}{% if not loop.last %} vs {% endif %}
+          {%- endfor %}
+        </td>
+        <td data-label="{{ pgettext('cause', 'Reason') }}">{{ _('Confirmation overdue') if match.state.value == 'pending_confirmation' else tournament_review_reason(match.review_reason_code) }}</td>
+        <td class="tournament-admin-card-actions">
+          {%- include 'admin/tournament/view/_match_quick_actions.html' %}
+          <a href="{{ url_for('.match_view', party_id=party.id, tournament_id=tournament.id, match_id=match.id, return_to='matches') }}" class="button is-compact is-outlined">{{ _('Match page') }}</a>
+        </td>
+      </tr>
+    {%- endfor %}
+    </tbody>
+    </table>
+    </div>
+  </div>
+  {%- endif %}
+
+  {%- for stage_group in matches_by_stage %}
+  {%- set stage_item = stage_group.stage %}
+  {%- set shown_matches = [] %}
+  {%- for match in stage_group.matches if match_situation_by_id.get(match.id) != 'needs_you' %}{% set _ = shown_matches.append(match) %}{% endfor %}
+  {%- if shown_matches %}
+  <div class="box mb" data-match-group>
+    <div class="row row--space-between block">
+      <h3 class="title">{{ stage_item.name if stage_item else _('Without stage') }}</h3>
+      <span class="dimmed">{{ shown_matches|length }} {{ ngettext('match', 'matches', shown_matches|length) }}</span>
+    </div>
+    <div class="tournament-admin-table-wrap">
+    <table class="itemlist is-vcentered is-wide tournament-admin-matches-table tournament-admin-card-table">
+    <thead>
+      <tr>
+        <th>{{ _('Match') }}</th>
+        <th>{{ _('Status') }}</th>
+        <th>{{ _('Scheduled for') }}</th>
+        <th>{{ _('Participants') }}</th>
+        <th>{{ _('Actions') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {%- for match in shown_matches %}
+      {%- set slots = slots_by_match_id.get(match.id, []) %}
+      {%- set is_ffa = match.stage_id in ffa_stage_ids %}
+      {%- set names = namespace(text='') %}{% for slot in slots if participants_by_id.get(slot.participant_id) %}{% set names.text = names.text ~ ' ' ~ participants_by_id.get(slot.participant_id).name %}{% endfor %}
+      <tr data-match-row data-situation="{{ match_situation_by_id.get(match.id) }}" data-stage="{{ match.stage_id }}" data-search="{{ (match_labels_by_id.get(match.id, '') ~ names.text)|lower }}">
+        <td class="tournament-admin-card-title">
+          <a href="{{ url_for('.match_view', party_id=party.id, tournament_id=tournament.id, match_id=match.id, return_to='matches') }}" class="disguised">
+            <strong>{{ match_labels_by_id.get(match.id, _('Match') ~ ' #' ~ match.match_no|string) }}</strong>
+          </a>
+        </td>
+        <td data-label="{{ _('Status') }}"><span class="tag {{ match.state|tournament_status_class }}">{{ tournament_match_state_label(match.state, slots) }}</span></td>
+        <td data-label="{{ _('Scheduled for') }}">{{ match.scheduled_at|tournament_datetime }}</td>
+        <td data-label="{{ _('Participants') }}">
+          {%- for slot in slots %}
+            {%- set participant = participants_by_id.get(slot.participant_id) if slot.participant_id else none %}
+            {{ participant.name if participant else (_('Bye') if match.state.value == 'completed' else _('open')) }}{% if not loop.last %} vs {% endif %}
+          {%- endfor %}
+        </td>
+        <td class="tournament-admin-card-actions">
+          {%- include 'admin/tournament/view/_match_quick_actions.html' %}
+          <a href="{{ url_for('.match_view', party_id=party.id, tournament_id=tournament.id, match_id=match.id, return_to='matches') }}" class="button is-compact is-outlined">{{ _('Edit') }}</a>
+        </td>
+      </tr>
+    {%- endfor %}
+    </tbody>
+    </table>
+    </div>
+  </div>
+  {%- endif %}
+  {%- endfor %}
+  {%- else %}
+  <div class="box no-data-message mb">{{ _('No matches exist.') }}</div>
+  {%- endif %}

@@ -1,0 +1,31 @@
+{%- from 'admin/tournament/_field_macros.html' import render_admin_multiselect, render_hint_check_field, render_hint_field, render_hint_radio_field %}
+<div class="tournament-admin-form-grid">
+  <div class="form-control-block">
+    <label class="form-label" for="settings-slug">{{ _('Slug') }}</label>
+    <input class="form-control" id="settings-slug" value="{{ tournament.slug }}" readonly>
+    <div class="form-caption">{{ _('URL part of the tournament. Cannot be changed after creation, so that existing links (e.g. in Discord) remain valid.') }}</div>
+  </div>
+  {{ render_hint_radio_field(form.mode, _('Basic mode of the tournament: duel or FFA. Changing it deletes the existing stages.')) }}
+  {%- if 'substitute_count' in form %}
+  {{ render_hint_field(form.substitute_count, _('Additional substitutes per team. For solo, 0 is set automatically.')) }}
+  {{ render_hint_field(form.roster_lock_at, _('From this point on, players can no longer change team rosters. The captain can still withdraw the whole team.')) }}
+  {%- endif %}
+  {{ render_hint_check_field(form.is_sponsored, _('If active, "Sponsored by" with the sponsor logo is shown below the title in the user view.')) }}
+  <div data-sponsor-only>
+    {{ render_hint_field(form.sponsor_logo_url, _('Sponsor logos are managed via Logos > Tournament sponsor logos.')) }}
+  </div>
+  {{ render_admin_multiselect(form.admin_user_ids, _('Responsible tournament admins. Only users with the matching permission are available.')) }}
+  {{ render_hint_check_field(form.visible_on_site, _('If active, the tournament is visible and directly accessible in the user UI. If disabled, it is completely hidden from regular users.')) }}
+  {%- if tournament.status.value != 'draft' %}
+  {#- Registration is only possible before the start: show the state, not a free checkbox. #}
+  <div class="form-control-block">
+    <span class="form-label">{{ form.registration_open.label.text }}</span>
+    <p>{{ _('closed: the tournament has started') }}</p>
+    {%- if form.registration_open.data %}
+    <input type="hidden" name="{{ form.registration_open.name }}" value="y">
+    {%- endif %}
+  </div>
+  {%- else %}
+  {{ render_hint_check_field(form.registration_open, _('If active, eligible users can register.')) }}
+  {%- endif %}
+</div>

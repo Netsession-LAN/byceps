@@ -1,0 +1,107 @@
+﻿{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/misc.html' import render_tag %}
+{% set current_page_party = party %}
+{% set current_tab = 'timetable' %}
+{% set page_title = [_('Tournaments'), _('Timetable'), party.title] %}
+
+{#- Same building blocks as the other party pages: page head, tabs, one
+    section with a table per day. #}
+{% block body %}
+  <div class="tournament-admin-page-head block">
+    <div class="tournament-admin-page-head-main">
+      <h1 class="title">{{ _('Timetable') }}</h1>
+      <p class="tournament-admin-page-head-meta">
+        {{ ngettext('%(num)s scheduled round', '%(num)s scheduled rounds', timetable.item_count) }}
+        · {{ ngettext('%(num)s tournament', '%(num)s tournaments', timetable.tournament_count) }}
+        · {{ ngettext('%(num)s day', '%(num)s days', timetable.available_day_count) }}
+        {%- if timetable.unscheduled_match_total %}
+        · {{ ngettext('%(num)s match without time', '%(num)s matches without time', timetable.unscheduled_match_total) }}
+        {%- endif %}
+      </p>
+    </div>
+  </div>
+
+  <ol class="tabs mb">
+    <li>{% if timetable.view_mode == 'global' %}<span class="tabs-tab tabs-tab--current">{{ _('All days') }}</span>{% else %}<a class="tabs-tab" href="{{ url_for('.timetable', party_id=party.id) }}">{{ _('All days') }}</a>{% endif %}</li>
+    {%- for day in timetable.available_days %}
+    <li>{% if timetable.selected_day == day['date'] %}<span class="tabs-tab tabs-tab--current">{{ day['label'] }}</span>{% else %}<a class="tabs-tab" href="{{ url_for('.timetable', party_id=party.id, day=day['iso']) }}">{{ day['label'] }}</a>{% endif %}</li>
+    {%- endfor %}
+  </ol>
+
+  {%- for day in timetable.agenda_days %}
+  <section class="box tournament-admin-form-section block">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h2 class="tournament-admin-form-section-title">{{ day['label'] }}{% if day['is_today'] %} {{ render_tag(_('Today'), class='color-success') }}{% endif %}</h2>
+        <p class="tournament-admin-form-section-text">
+          {{ ngettext('%(num)s round', '%(num)s rounds', day['item_count']) }}
+          · {{ ngettext('%(num)s tournament', '%(num)s tournaments', day['tournament_count']) }}
+        </p>
+      </div>
+    </div>
+    {%- if day['slots'] %}
+    <table class="itemlist is-vcentered is-wide">
+      <thead>
+        <tr>
+          <th>{{ _('Time') }}</th>
+          <th>{{ _('Tournament') }}</th>
+          <th>{{ _('Stage') }}</th>
+          <th class="number">{{ _('Round') }}</th>
+          <th class="number">{{ _('Matches') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {%- for slot in day['slots'] %}
+        {%- for item in slot['items'] %}
+        <tr>
+          <td>
+            <strong>{{ item['time_label'] }}</strong>
+            <span class="dimmed">({{ item['duration_label'] }})</span>
+            {%- if slot['is_parallel'] %} {{ render_tag(_('parallel'), class='color-info--light') }}{% endif %}
+          </td>
+          <td><a href="{{ url_for('.view', party_id=party.id, tournament_id=item['tournament'].id, tab='stages', stage_id=item['stage_id']) }}">{{ item['tournament'].title }}</a></td>
+          <td>{{ item['stage_name'] }}</td>
+          <td class="number">{{ item['round_no'] }}</td>
+          <td class="number">{{ item['match_count'] }}</td>
+        </tr>
+        {%- endfor %}
+      {%- endfor %}
+      </tbody>
+    </table>
+    {%- else %}
+    <div class="dimmed">{{ _('No scheduled rounds on this day.') }}</div>
+    {%- endif %}
+  </section>
+  {%- else %}
+  <div class="box no-data-message block">{{ _('No scheduled rounds exist.') }}</div>
+  {%- endfor %}
+
+  {%- if timetable.unscheduled_tournaments %}
+  <section class="box tournament-admin-form-section block">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h2 class="tournament-admin-form-section-title">{{ _('Matches without scheduling') }}</h2>
+        <p class="tournament-admin-form-section-text">{{ _('Matches have been generated for these tournaments, but without a start time. You set the times when generating the stage.') }}</p>
+      </div>
+    </div>
+    <table class="itemlist is-vcentered is-wide">
+      <thead>
+        <tr>
+          <th>{{ _('Tournament') }}</th>
+          <th class="number">{{ _('Matches without time') }}</th>
+          <th class="number">{{ _('Scheduled rounds') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {%- for row in timetable.unscheduled_tournaments %}
+        <tr>
+          <td><a href="{{ url_for('.view', party_id=party.id, tournament_id=row['tournament'].id, tab='stages') }}">{{ row['tournament'].title }}</a></td>
+          <td class="number">{{ row['unscheduled_match_count'] }}</td>
+          <td class="number">{{ row['scheduled_round_count'] or '-' }}</td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+  </section>
+  {%- endif %}
+{% endblock %}

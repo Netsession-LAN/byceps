@@ -1,0 +1,48 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Tournaments'), tournament.title, _('Create stage')] %}
+
+{% block before_body %}
+  {{ render_backlink(url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages'), _('Back to stages')) }}
+  {{ super() }}
+{% endblock %}
+
+{% block body %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': tournament.title, 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='overview')},
+      {'label': _('Stages'), 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages')},
+      {'label': _('Create stage'), 'url': none},
+    ],
+    tournament.title,
+    _('Create stage'),
+    _('Define game system, participant source and scheduling in a clear order.'),
+    _('New'),
+    'status-draft',
+    [
+      {'label': _('Tournament'), 'value': tournament.title},
+      {'label': _('Mode'), 'value': tournament.mode|tournament_label},
+      {'label': _('Registration type'), 'value': tournament.registration_mode|tournament_label},
+    ]
+  ) }}
+
+  {% with
+    form_action=url_for('.stage_create', party_id=party.id, tournament_id=tournament.id),
+    submit_label=_('Add stage'),
+    cancel_url=url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages'),
+    form_id='tournament-stage-create-form',
+    show_participant_source_settings=show_participant_source_settings,
+    stage_source_mode=stage_source_mode,
+    stage_qualifier_top_n=stage_qualifier_top_n,
+    stage_qualifier_selection_mode=stage_qualifier_selection_mode,
+    selected_source_stage_ids=selected_source_stage_ids,
+    available_source_stages=available_source_stages
+  %}
+    {% include 'admin/tournament/stage/_form.html' %}
+  {% endwith %}
+{% endblock %}
