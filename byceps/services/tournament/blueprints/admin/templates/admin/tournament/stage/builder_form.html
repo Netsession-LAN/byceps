@@ -1,0 +1,118 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_field_macros.html' import render_check_field, render_field %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Tournaments'), tournament.title, _('Stage builder')] %}
+
+{% block before_body %}
+  {{ render_backlink(url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages'), _('Back to stages')) }}
+  {{ super() }}
+{% endblock %}
+
+{% block body %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': tournament.title, 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='overview')},
+      {'label': _('Stages'), 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages')},
+      {'label': _('Stage builder'), 'url': none},
+    ],
+    tournament.title,
+    _('Stage builder'),
+    _('Plan the main stage and an optional preliminary round step by step. The actual preliminary round distribution is determined later from the ready participants.'),
+    _('Plan'),
+    'status-draft',
+    [
+      {'label': _('Main stage'), 'value': _('is defined first')},
+      {'label': _('Participant basis'), 'value': _('Ready participants at generation')},
+    ]
+  ) }}
+
+  <form action="{{ url_for('.stage_builder_create', party_id=party.id, tournament_id=tournament.id) }}" method="post" data-tournament-stage-builder-form>
+    <div class="tournament-admin-form-shell">
+      <section class="box tournament-admin-form-section">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <h2 class="tournament-admin-form-section-title">{{ _('Stage builder') }}</h2>
+            <p class="tournament-admin-form-section-text">{{ _('The stage builder creates the main stage and, if desired, a preliminary round. For special cases, stages can still be created freely.') }}</p>
+          </div>
+        </div>
+
+        {% if has_existing_stages %}
+        <div class="flash-message error">
+          {{ _('This tournament already has stages. The stage builder only works on empty tournaments without existing stages.') }}
+        </div>
+        {% endif %}
+
+        <div class="tournament-admin-form-grid">
+          {{ render_field(form.generation_basis, _('The matches are generated from the ready participants.')) }}
+          {{ render_field(form.main_stage_type, _('The main stage is the fixed target. From it, the stage builder derives whether and how a preliminary round is needed.')) }}
+          {{ render_field(form.main_stage_size, _('Size of the main stage. With fewer or equally many ready participants, the preliminary round is omitted automatically.')) }}
+          {{ render_check_field(form.use_preliminary, _('If enabled, a preliminary round is created automatically before the main stage if needed.')) }}
+          <div data-preliminary-field>
+            {{ render_field(form.preliminary_type, _('Round robin groups or Swiss can be used as preliminary round.')) }}
+          </div>
+          <div data-swiss-field>
+            {{ render_field(form.swiss_threshold, _('Only for Swiss preliminary rounds. 2/3/4 means: that many wins qualify, that many losses eliminate. The round count is derived automatically.')) }}
+          </div>
+          {{ render_field(form.match_duration_minutes, _('Optional match duration in minutes. Applied to the generated stages for automatic scheduling.')) }}
+          {{ render_field(form.max_matches_per_round, _('Optional limit of parallel matches per round. Empty means: all matches of a round can be scheduled simultaneously.')) }}
+          {{ render_field(form.break_between_rounds_minutes, _('Optional break between two rounds in minutes.')) }}
+        </div>
+
+        <details class="tournament-admin-inline-note">
+          <summary>{{ _('How the stage builder plans') }}</summary>
+          <div class="tournament-admin-inline-note-body">
+            <div>{{ _('The stage builder now only creates the stage structure. The actual distribution of the preliminary round is determined only during match generation from the ready participants available at that time.') }}</div>
+            <div>{{ _('Round robin groups are distributed as evenly as possible and chosen so that a fixed number of qualifiers fits into the main stage.') }}</div>
+            <div>{{ _('Swiss qualifies into the main stage via the overall standings.') }}</div>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <div class="tournament-admin-form-actions">
+      <button type="submit" class="button color-primary" {% if has_existing_stages %}disabled{% endif %}>{{ _('Generate stage plan') }}</button>
+      <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages') }}" class="button is-outlined">{{ _('Cancel') }}</a>
+    </div>
+  </form>
+
+  <script>
+    (() => {
+      const form = document.querySelector('[data-tournament-stage-builder-form]');
+      if (!form) {
+        return;
+      }
+
+      const usePreliminaryField = form.querySelector('input[name="use_preliminary"]');
+      const preliminaryTypeField = form.querySelector('select[name="preliminary_type"]');
+      const preliminaryFields = Array.from(form.querySelectorAll('[data-preliminary-field]'));
+      const swissFields = Array.from(form.querySelectorAll('[data-swiss-field]'));
+
+      const updateVisibility = () => {
+        const usePreliminary = !!usePreliminaryField?.checked;
+        preliminaryFields.forEach((element) => {
+          element.style.display = usePreliminary ? '' : 'none';
+          element.querySelectorAll('input, select, textarea').forEach((field) => {
+            field.disabled = !usePreliminary;
+          });
+        });
+
+        const useSwiss = usePreliminary && preliminaryTypeField?.value === 'swiss';
+        swissFields.forEach((element) => {
+          element.style.display = useSwiss ? '' : 'none';
+          element.querySelectorAll('input, select, textarea').forEach((field) => {
+            field.disabled = !useSwiss;
+          });
+        });
+      };
+
+      usePreliminaryField?.addEventListener('change', updateVisibility);
+      preliminaryTypeField?.addEventListener('change', updateVisibility);
+      updateVisibility();
+    })();
+  </script>
+{% endblock %}

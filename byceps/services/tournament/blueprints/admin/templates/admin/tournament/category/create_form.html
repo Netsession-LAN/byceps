@@ -1,0 +1,42 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_field_macros.html' import render_field %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'categories' %}
+{% set page_title = _('Create category') %}
+
+{% block before_body %}
+{{ render_backlink(url_for('.category_index', party_id=party.id), _('Categories')) }}
+{% endblock %}
+
+{% block body %}
+  {{ render_page_header(
+    [
+      {'label': _('Categories'), 'url': url_for('.category_index', party_id=party.id)},
+      {'label': _('Create category'), 'url': none},
+    ],
+    party.title,
+    page_title,
+    _('Categories control sorting and grouping of tournaments.')
+  ) }}
+
+  <form action="{{ url_for('.category_create', party_id=party.id) }}" method="post">
+    <div class="tournament-admin-form-shell">
+      <section class="box tournament-admin-form-section">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <h2 class="tournament-admin-form-section-title">{{ _('Basis') }}</h2>
+            <p class="tournament-admin-form-section-text">{{ _('Categories control sorting and grouping of tournaments.') }}</p>
+          </div>
+        </div>
+        {{ render_field(form.title, _('Internal and visible category name for the tournament overview.'), autofocus='autofocus') }}
+      </section>
+    </div>
+
+    <div class="tournament-admin-form-actions">
+      <button type="submit" class="button color-primary">{{ _('Create') }}</button>
+      <a href="{{ url_for('.category_index', party_id=party.id) }}" class="button is-outlined">{{ _('Cancel') }}</a>
+    </div>
+  </form>
+{% endblock %}

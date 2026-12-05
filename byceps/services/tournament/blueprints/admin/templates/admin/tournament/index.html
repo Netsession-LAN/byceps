@@ -1,0 +1,66 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_extra_in_heading %}
+{% from 'macros/icons.html' import render_icon %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set page_title = [_('Tournaments'), party.title] %}
+
+{% block body %}
+  <div class="row row--space-between block">
+    <h1 class="title">{{ _('Tournaments') }} {{ render_extra_in_heading(tournaments|length) }}</h1>
+    {%- if g.user.has_permission('tournament.manage') %}
+    <a class="button" href="{{ url_for('.create_form', party_id=party.id) }}">{{ render_icon('add') }} <span>{{ _('Create tournament') }}</span></a>
+    {%- endif %}
+  </div>
+
+  {%- if tournaments %}
+  <table class="itemlist is-vcentered is-wide tournament-admin-tourney-index-table">
+    <thead>
+      <tr>
+        <th>{{ _('Title') }}</th>
+        <th>{{ _('Category') }}</th>
+        <th>{{ _('Team size') }}</th>
+        <th>{{ _('Participants') }}</th>
+        <th>{{ _('Start') }}</th>
+        <th>{{ _('Status') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {#- grouped by status (running first), each group by start time #}
+    {%- for status in ['live', 'draft', 'closed', 'canceled'] %}
+    {%- set group = tournaments|selectattr('status.value', 'equalto', status)|list %}
+    {%- if group %}
+      <tr class="tournament-admin-tourney-index-group"><th colspan="6">{{ group[0].status|tournament_label }} ({{ group|length }})</th></tr>
+    {%- for tournament in (group|selectattr('starts_at')|sort(attribute='starts_at')|list) + (group|rejectattr('starts_at')|list) %}
+      <tr>
+        <td>
+          <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id) }}" class="disguised tournament-admin-tourney-index-link">
+            <span class="tournament-admin-tourney-index-title">{{ tournament.title }}</span>
+            {%- if tournament.subtitle %}<small class="tournament-admin-tourney-index-subtitle">{{ tournament.subtitle }}</small>{% endif %}
+          </a>
+        </td>
+        <td>{{ categories_by_id[tournament.category_id].title if tournament.category_id in categories_by_id else '-' }}</td>
+        <td>
+          {{ tournament.team_size|fallback('-') }}
+          {%- if tournament.registration_mode.value != 'solo' and tournament.substitute_count %}
+            (+{{ tournament.substitute_count }})
+          {%- endif %}
+        </td>
+        <td>
+          {{ active_participant_counts_by_tournament_id.get(tournament.id, 0) }}
+          {%- if tournament.participant_limit %}
+            / {{ tournament.participant_limit }}
+          {%- endif %}
+        </td>
+        <td>{{ tournament.starts_at|tournament_datetime }}</td>
+        <td><span class="tag {{ tournament.status|tournament_status_class }}">{{ tournament.status|tournament_label }}</span></td>
+      </tr>
+    {%- endfor %}
+    {%- endif %}
+    {%- endfor %}
+    </tbody>
+  </table>
+  {%- else %}
+  <div class="box no-data-message">{{ _('No tournaments exist.') }}</div>
+  {%- endif %}
+{% endblock %}

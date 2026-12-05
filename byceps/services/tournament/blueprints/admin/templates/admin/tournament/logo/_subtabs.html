@@ -1,0 +1,19 @@
+{% macro render_logo_subtabs(party, current_logo_subtab) -%}
+<ol class="tabs mb">
+  <li>
+    {%- if current_logo_subtab == 'tournament' -%}
+    <span class="tabs-tab tabs-tab--current">{{ _('Tournament logos') }}</span>
+    {%- else -%}
+    <a class="tabs-tab" href="{{ url_for('.tournament_logo_index', party_id=party.id) }}">{{ _('Tournament logos') }}</a>
+    {%- endif -%}
+  </li>
+  <li>
+    {%- if current_logo_subtab == 'sponsor' -%}
+    <span class="tabs-tab tabs-tab--current">{{ _('Tournament sponsor logos') }}</span>
+    {%- else -%}
+    <a class="tabs-tab" href="{{ url_for('.sponsor_logo_index', party_id=party.id) }}">{{ _('Tournament sponsor logos') }}</a>
+    {%- endif -%}
+  </li>
+  {%- include 'admin/tournament/logo/_extension_subtabs.html' ignore missing %}
+</ol>
+{%- endmacro %}

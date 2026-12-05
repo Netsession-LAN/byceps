@@ -1,0 +1,180 @@
+"""
+byceps.services.tournament.gen_flatout2_round_parts
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+FlatOut 2 round helpers: generation context of the current round,
+host-based match specs and host settings of a match.
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from datetime import datetime
+
+from sqlalchemy import select
+
+from byceps.database import db
+
+from .dbmodels import (
+    DbTournamentMatch,
+    DbTournamentMatchSlot,
+    DbTournamentStage,
+)
+from .engines.base import MatchSpec, SlotSpec
+from .ffa_qualifiers import (
+    get_ffa_single_elimination_qualifier_ids,
+)
+from .gen_flatout2_round_hosts import (
+    Flatout2CurrentRoundGenerationContext as Flatout2CurrentRoundGenerationContext,
+    get_flatout2_round_host_participant_ids as get_flatout2_round_host_participant_ids,
+)
+from .models import (
+    MatchID,
+    Participant,
+    ParticipantID,
+    Stage,
+    StageID,
+    TournamentID,
+)
+
+
+def build_flatout2_materialized_round_context(
+    stage: Stage,
+    full_specs: list[MatchSpec],
+    participants: list[Participant],
+) -> Flatout2CurrentRoundGenerationContext:
+    first_round_no = min(spec.round_no for spec in full_specs)
+    current_round_specs = [
+        spec for spec in full_specs if spec.round_no == first_round_no
+    ]
+    display_round_no = _get_flatout2_display_round_no(stage, first_round_no)
+
+    return Flatout2CurrentRoundGenerationContext(
+        current_round_no=display_round_no,
+        total_round_count=display_round_no,
+        match_nos=[spec.match_no for spec in current_round_specs],
+        participants=participants,
+        replace_existing_matches=True,
+    )
+
+
+def _get_flatout2_display_round_no(stage: Stage, first_round_no: int) -> int:
+    try:
+        return int(
+            (stage.settings or {}).get('builder_display_round_no')
+            or first_round_no
+        )
+    except TypeError, ValueError:
+        return first_round_no
+
+
+def get_flatout2_stage_db_matches(
+    tournament_id: TournamentID, stage_id: StageID
+) -> list[DbTournamentMatch]:
+    return db.session.scalars(
+        select(DbTournamentMatch)
+        .filter_by(tournament_id=tournament_id, stage_id=stage_id)
+        .order_by(
+            DbTournamentMatch.round_no.asc(),
+            DbTournamentMatch.match_no.asc(),
+        )
+    ).all()
+
+
+def get_flatout2_qualified_participants(
+    previous_round_matches: list[DbTournamentMatch],
+    participants: list[Participant],
+) -> list[Participant]:
+    slots_by_match_id: dict[MatchID, list[DbTournamentMatchSlot]] = defaultdict(
+        list
+    )
+    for db_slot in db.session.scalars(
+        select(DbTournamentMatchSlot).filter(
+            DbTournamentMatchSlot.match_id.in_(
+                [match.id for match in previous_round_matches]
+            )
+        )
+    ).all():
+        slots_by_match_id[db_slot.match_id].append(db_slot)
+
+    qualified_participant_ids: list[ParticipantID] = []
+    for previous_round_match in sorted(
+        previous_round_matches, key=lambda item: item.match_no
+    ):
+        qualified_participant_ids.extend(
+            get_ffa_single_elimination_qualifier_ids(
+                previous_round_match.id,
+                sorted(
+                    slots_by_match_id.get(previous_round_match.id, []),
+                    key=lambda item: item.slot_no,
+                ),
+                3,
+            )
+        )
+
+    participants_by_id = {
+        participant.id: participant for participant in participants
+    }
+    return [
+        participants_by_id[participant_id]
+        for participant_id in qualified_participant_ids
+        if participant_id in participants_by_id
+    ]
+
+
+def build_flatout2_host_match_spec(
+    round_no: int,
+    match_no: int,
+    participant_ids_for_match: list[ParticipantID],
+) -> MatchSpec:
+    slots = [
+        SlotSpec(
+            slot_no=slot_index + 1,
+            participant_id=participant_id,
+            source_match_no=None,
+        )
+        for slot_index, participant_id in enumerate(participant_ids_for_match)
+    ]
+    if len(slots) == 1:
+        slots.append(
+            SlotSpec(
+                slot_no=2,
+                participant_id=None,
+                source_match_no=None,
+            )
+        )
+
+    return MatchSpec(
+        round_no=round_no,
+        match_no=match_no,
+        state='ready' if len(participant_ids_for_match) >= 2 else 'pending',
+        slots=slots,
+    )
+
+
+def apply_flatout2_match_host(
+    db_match: DbTournamentMatch,
+    db_stage: DbTournamentStage,
+    host_participant_id: ParticipantID | None,
+) -> str | None:
+    """Store the host in match and stage settings; return the previous one."""
+    settings = dict(db_match.settings_json or {})
+    previous_host_participant_id = settings.get('host_participant_id')
+    if host_participant_id is None:
+        settings.pop('host_participant_id', None)
+    else:
+        settings['host_participant_id'] = str(host_participant_id)
+
+    db_match.settings_json = settings
+    db_match.updated_at = datetime.utcnow()
+    stage_settings = dict(db_stage.settings_json or {})
+    match_hosts = dict(stage_settings.get('flatout2_match_hosts') or {})
+    match_key = f'{db_match.round_no}:{db_match.match_no}'
+    if host_participant_id is None:
+        match_hosts.pop(match_key, None)
+    else:
+        match_hosts[match_key] = str(host_participant_id)
+    stage_settings['flatout2_match_hosts'] = match_hosts
+    db_stage.settings_json = stage_settings
+
+    return previous_host_participant_id

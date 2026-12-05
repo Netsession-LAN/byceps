@@ -1,0 +1,88 @@
+{#- Ranking table of a stage (or group), with legend.
+    Expects: ranking_rows, ranking_subject_label, ranking_stage_type,
+    users_by_id, tournament. -#}
+<aside class="tournament-preliminary-ranking-panel">
+  <h3 class="tournament-match-overview-round-title">{{ _('Standings') }}</h3>
+  {%- if ranking_rows %}
+  <table class="itemlist is-vcentered tournament-ranking-table{% if ranking_stage_type == 'swiss' %} tournament-ranking-table--swiss tournament-ranking-table--swiss-compact{% endif %}">
+    <thead>
+      <tr>
+        <th>{{ _('Rank') }}</th>
+        <th>{{ ranking_subject_label }}</th>
+        {%- if ranking_stage_type == 'swiss' %}
+        <th>{{ _('W') }}</th>
+        <th>{{ _('L') }}</th>
+        <th>{{ _('BH') }}</th>
+        <th>{{ _('OWS') }}</th>
+        <th>{{ _('SoS2') }}</th>
+        <th>{{ _('RD') }}</th>
+        {%- else %}
+        <th>{{ _('Pts.') }}</th>
+        <th>{{ _('RD') }}</th>
+        {%- endif %}
+      </tr>
+    </thead>
+    <tbody>
+    {%- for row in ranking_rows %}
+      {%- set participant = row.participant %}
+      {%- set participant_user = users_by_id.get(participant.user_id) if participant.user_id else none %}
+      {%- set participant_avatar_url = none %}
+      {%- if participant.type.value == 'team' and participant.logo_url %}
+        {%- set participant_avatar_url = participant.logo_url %}
+      {%- elif participant_user and participant_user.avatar_url %}
+        {%- set participant_avatar_url = participant_user.avatar_url %}
+      {%- endif %}
+      <tr>
+        <td><strong>{{ row.rank }}</strong></td>
+        <td class="tournament-ranking-participant-cell">
+          <span class="tournament-ranking-participant">
+            <span class="tournament-ranking-participant-avatar{% if not participant_avatar_url %} is-placeholder{% endif %}">
+              {%- if participant_avatar_url %}
+              <img src="{{ participant_avatar_url }}" alt="{{ _('Team logo') if participant.type.value == 'team' else _('Avatar') }}" loading="lazy">
+              {%- endif %}
+            </span>
+            {%- if participant.type.value == 'team' %}
+            <a class="tournament-ranking-participant-link" href="{{ url_for('tournament.view_team', slug=tournament.slug, participant_id=participant.id) }}">{{ participant.name }}</a>
+            {%- elif participant.user_id %}
+            <a class="tournament-ranking-participant-link" href="{{ url_for('tournament.view_player', slug=tournament.slug, participant_id=participant.id) }}">{{ participant.name }}</a>
+            {%- else %}
+            <span class="tournament-ranking-participant-name">{{ participant.name }}</span>
+            {%- endif %}
+          </span>
+        </td>
+        {%- if ranking_stage_type == 'swiss' %}
+        <td><strong>{{ row.wins }}</strong></td>
+        <td>{{ row.losses }}</td>
+        <td>{{ row.buchholz }}</td>
+        <td>{{ row.opponent_wl_sum }}</td>
+        <td>{{ row.second_order_sos }}</td>
+        <td>{{ '%+d'|format(row.round_diff) }}</td>
+        {%- else %}
+        <td><strong>{{ row.match_points }}</strong></td>
+        <td>{{ '%+d'|format(row.round_diff) }}</td>
+        {%- endif %}
+      </tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  <p class="tournament-preliminary-ranking-legend">
+    <strong>{{ _('Legend') }}:</strong>
+    {%- if ranking_stage_type == 'swiss' %}
+    {{ _('W') }} = {{ _('Wins') }},
+    {{ _('L') }} = {{ _('Losses') }},
+    {{ _('BH') }} = {{ _('Buchholz') }},
+    {{ _('OWS') }} = {{ _('Opponent W/L sum') }},
+    {{ _('SoS2') }} = {{ _('Second-order SoS') }},
+    {{ _('RD') }} = {{ _('Round difference') }},
+    {{ _('Tiebreaker') }}: {{ _('record first, then Buchholz, then opponent W/L sum, then second-order SoS, head-to-head for a true two-way tie, then RD and rounds won') }}.
+    {{ _('Walkovers count for the record, but not for SoS or RD.') }}
+    {%- else %}
+    {{ _('Pts.') }} = {{ _('3 points per win') }},
+    {{ _('RD') }} = {{ _('Round difference') }},
+    {{ _('Tiebreaker') }}: {{ _('head-to-head for a two-way tie, then RD') }}
+    {%- endif %}
+  </p>
+  {%- else %}
+  <p class="dimmed">{{ _('No standings available yet.') }}</p>
+  {%- endif %}
+</aside>

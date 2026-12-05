@@ -1,0 +1,234 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'macros/forms.html' import form_datalist %}
+{% from 'admin/tournament/_field_macros.html' import render_help %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [participant.name, tournament.title] %}
+
+{% block before_body %}
+  {{ render_backlink(url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='participants'), _('Back to participants')) }}
+  {{ super() }}
+{% endblock %}
+
+{% block body %}
+  {%- set is_team = participant.type.value == 'team' %}
+  {%- set is_dropped = participant.status.value == 'dropped' %}
+  {%- set can_manage = g.user.has_permission('tournament.manage') and not is_dropped %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': tournament.title, 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='overview')},
+      {'label': _('Participants'), 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='participants')},
+      {'label': participant.name, 'url': none},
+    ],
+    tournament.title,
+    participant.name,
+    _('Manage team details, roles and admin actions centrally in one place.') if is_team else _('Manage participant status and admin actions centrally in one place.'),
+    participant.status|tournament_label,
+    participant.status|tournament_status_class,
+    [
+      {'label': _('Type'), 'value': participant.type|tournament_label},
+      {'label': _('Status'), 'value': participant.status|tournament_label},
+      {'label': _('Team captain') if is_team else _('Participants'), 'value': users_by_id.get(participant.manager_user_id).screen_name if participant.manager_user_id and users_by_id.get(participant.manager_user_id) else '-'},
+      {'label': _('Check-in'), 'value': participant.checkin_state|tournament_label if tournament.checkin_open_at and tournament.checkin_close_at else '-'},
+    ]
+  ) }}
+
+  {%- if is_dropped %}
+  <div class="box block tournament-admin-form-callout">
+    <strong>{{ _('Deregistered') }}:</strong>
+    {{ _('This participant is no longer in the tournament. The details remain visible for traceability.') }}
+  </div>
+  {%- endif %}
+
+  {%- if is_team %}
+  <section class="box tournament-admin-form-section block">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h2 class="tournament-admin-form-section-title">{{ _('Team members') }}</h2>
+        <p class="tournament-admin-form-section-text">{{ _('Manage team captain, players and substitutes properly.') }}</p>
+      </div>
+    </div>
+
+    <div class="tournament-admin-team-roster-meta">
+      <div class="tournament-admin-team-roster-meta-item">
+        <span class="tournament-admin-team-roster-meta-label">{{ _('Team size') }}</span>
+        <strong>{{ tournament.team_size|fallback('-') }}</strong>
+      </div>
+      <div class="tournament-admin-team-roster-meta-item">
+        <span class="tournament-admin-team-roster-meta-label">{{ _('Substitute') }}</span>
+        <strong>{{ tournament.substitute_count|fallback(0) }}</strong>
+      </div>
+      <div class="tournament-admin-team-roster-meta-item">
+        <span class="tournament-admin-team-roster-meta-label">{{ _('Currently in team') }}</span>
+        <strong>{{ members|count }}</strong>
+      </div>
+    </div>
+
+    {%- if members %}
+    <div class="tournament-admin-table-wrap">
+      <table class="itemlist tournament-admin-team-roster-table">
+        <thead>
+          <tr>
+            <th>{{ _('Player') }}</th>
+            <th>{{ _('Role') }}</th>
+            <th>{{ _('Actions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {%- for member in members %}
+          {%- set user = users_by_id.get(member.user_id) %}
+          <tr>
+            <td class="tournament-admin-team-roster-player">
+              {{ (user.screen_name if user and user.screen_name else member.user_id)|string }}
+            </td>
+            <td>
+              <span class="tournament-admin-team-member-role-badge{% if member.role.value == 'captain' %} is-captain{% elif member.role.value == 'substitute' %} is-substitute{% endif %}">
+                {%- if member.role.value == 'captain' -%}
+                  {{ _('Team captain') }}
+                {%- elif member.role.value == 'substitute' -%}
+                  {{ _('Substitute') }}
+                {%- else -%}
+                  {{ _('Player') }}
+                {%- endif -%}
+              </span>
+            </td>
+            <td>
+              {%- if can_manage and member.role.value != 'captain' %}
+              <div class="tournament-admin-team-member-actions">
+                <form action="{{ url_for('.team_captain_set', party_id=party.id, tournament_id=tournament.id, participant_id=participant.id, return_to='participant') }}" method="post">
+                  <input type="hidden" name="return_to" value="participant">
+                  <input type="hidden" name="member_user_id" value="{{ member.user_id }}">
+                  <button type="submit" class="button is-outlined">{{ _('Make team captain') }}</button>
+                </form>
+                <form action="{{ url_for('.team_member_remove', party_id=party.id, tournament_id=tournament.id, participant_id=participant.id, member_user_id=member.user_id, return_to='participant') }}" method="post" onsubmit='return confirm({{ _('Are you sure you want to remove this team member?')|tojson }});'>
+                  <button type="submit" class="button is-outlined color-danger">{{ _('Remove') }}</button>
+                </form>
+              </div>
+              {%- else -%}
+              <span class="dimmed">{{ _('No action') }}</span>
+              {%- endif %}
+            </td>
+          </tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+    {%- else %}
+    <div class="tournament-admin-form-callout no-data-message">{{ _('No team members exist.') }}</div>
+    {%- endif %}
+
+    {%- if can_manage %}
+    <div class="tournament-admin-form-divider"></div>
+    <div class="tournament-admin-team-roster-footer">
+      <div>
+        <div class="tournament-admin-field-head">
+          <h3 class="tournament-admin-form-section-title">{{ _('Add player') }}</h3>
+          {{ render_help(_('Adds a user directly to this team by their display name.')) }}
+        </div>
+        <p class="tournament-admin-form-section-text">{{ _('Add a user to the team directly by display name.') }}</p>
+      </div>
+      <form action="{{ url_for('.team_member_add', party_id=party.id, tournament_id=tournament.id, participant_id=participant.id, return_to='participant') }}" method="post" class="tournament-admin-inline-form tournament-admin-card-form">
+        <input type="hidden" name="return_to" value="participant">
+        <input class="form-control" type="text" name="screen_name" placeholder="{{ _('Display name') }}" aria-label="{{ _('Display name') }}" list="tournament-admin-team-member-screen-names" required>
+        <button type="submit" class="button">{{ _('Add') }}</button>
+      </form>
+      {{ form_datalist('tournament-admin-team-member-screen-names', suggested_screen_names) }}
+    </div>
+    {%- endif %}
+  </section>
+  {%- endif %}
+
+  {%- if can_manage %}
+  <div class="tournament-admin-form-shell block">
+    <div class="tournament-admin-action-grid">
+      <section class="box tournament-admin-form-section">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <div class="tournament-admin-field-head">
+              <h3 class="tournament-admin-form-section-title">{{ _('Status') }}</h3>
+              {{ render_help(_('Changes the administrative participant status of this entry directly in the tournament.')) }}
+            </div>
+            <p class="tournament-admin-form-section-text">{{ _('Adjust the participant status directly.') }}</p>
+          </div>
+        </div>
+        <form action="{{ url_for('.participant_set_status', party_id=party.id, tournament_id=tournament.id, participant_id=participant.id, return_to='participant') }}" method="post" class="tournament-admin-inline-form tournament-admin-card-form">
+          <input type="hidden" name="return_to" value="participant">
+          <select class="form-control" name="status">
+            {%- for value, label in status_form.status.choices %}
+            <option value="{{ value }}"{% if participant.status.value == value %} selected{% endif %}>{{ label }}</option>
+            {%- endfor %}
+          </select>
+          <button type="submit" class="button">{{ _('Update') }}</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="tournament-admin-action-grid">
+      <section class="box tournament-admin-form-section">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <div class="tournament-admin-field-head">
+              <h3 class="tournament-admin-form-section-title">{{ _('Disqualify') }}</h3>
+              {{ render_help(_('Reason code and comment are logged and used for audit and communication.')) }}
+            </div>
+            <p class="tournament-admin-form-section-text">{{ _('Select a reason code and add a comment for audit and communication.') }}</p>
+          </div>
+        </div>
+        <form action="{{ url_for('.participant_disqualify', party_id=party.id, tournament_id=tournament.id, participant_id=participant.id, return_to='participant') }}" method="post" class="tournament-admin-stacked-form tournament-admin-card-form">
+          <input type="hidden" name="return_to" value="participant">
+          <div class="form-field">
+            <div class="tournament-admin-field-head">
+              <label class="form-label tournament-admin-form-label">{{ _('Reason code') }}</label>
+              {{ render_help(_('Choose the administrative reason code for the disqualification.')) }}
+            </div>
+            <select class="form-control" name="reason_code" required>
+              {%- for value, label in participant_disqualify_form.reason_code.choices %}
+              <option value="{{ value }}"{% if participant_disqualify_form.reason_code.data == value %} selected{% endif %}>{{ label }}</option>
+              {%- endfor %}
+            </select>
+          </div>
+          <div class="form-field">
+            <div class="tournament-admin-field-head">
+              <label class="form-label tournament-admin-form-label">{{ _('Comment') }}</label>
+              {{ render_help(_('Required reason for audit, team communication and later traceability.')) }}
+            </div>
+            <textarea class="form-control tournament-admin-compact-textarea" name="comment" rows="2" required></textarea>
+          </div>
+          <div class="tournament-admin-form-actions">
+            <button type="submit" class="button">{{ _('Disqualify') }}</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="box tournament-admin-form-section">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <div class="tournament-admin-field-head">
+              <h3 class="tournament-admin-form-section-title">{{ _('Remove participant') }}</h3>
+              {{ render_help(_('Removes the participant from the tournament administratively. The comment is mandatory and remains visible in the history.')) }}
+            </div>
+            <p class="tournament-admin-form-section-text">{{ _('Removes the participant from the tournament administratively and logs the comment.') }}</p>
+          </div>
+        </div>
+        <form action="{{ url_for('.participant_remove', party_id=party.id, tournament_id=tournament.id, participant_id=participant.id, return_to='participant') }}" method="post" class="tournament-admin-stacked-form tournament-admin-card-form" onsubmit='return confirm({{ _('Are you sure you want to remove this participant?')|tojson }});'>
+          <input type="hidden" name="return_to" value="participant">
+          <div class="form-field">
+            <div class="tournament-admin-field-head">
+              <label class="form-label tournament-admin-form-label">{{ _('Comment') }}</label>
+              {{ render_help(_('Required reason for the administrative removal from the tournament.')) }}
+            </div>
+            <textarea class="form-control tournament-admin-compact-textarea" name="comment" rows="2" required></textarea>
+          </div>
+          <div class="tournament-admin-form-actions">
+            <button type="submit" class="button is-outlined color-danger">{{ _('Remove participant') }}</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+  {%- endif %}
+{% endblock %}

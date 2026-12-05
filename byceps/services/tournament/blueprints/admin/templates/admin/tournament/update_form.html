@@ -1,0 +1,53 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Edit tournament'), tournament.title] %}
+
+{% block before_body %}
+  {{ render_backlink(url_for('.index', party_id=party.id), _('Tournaments')) }}
+  {{ super() }}
+{% endblock %}
+
+{% block body %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': tournament.title, 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id)},
+      {'label': _('Edit tournament'), 'url': none},
+    ],
+    tournament.title,
+    _('Edit tournament'),
+    _('Adjust visibility, branding, tournament format and scheduling without losing sight of the overall structure.'),
+    tournament.status|tournament_label,
+    'status-' ~ tournament.status.value,
+    [
+      {'label': _('Mode'), 'value': tournament.mode|tournament_label},
+      {'label': _('Registration type'), 'value': tournament.registration_mode|tournament_label},
+      {'label': _('Participant limit'), 'value': tournament.participant_limit|fallback('-')},
+    ]
+  ) }}
+
+  <form action="{{ url_for('.update', party_id=party.id, tournament_id=tournament.id) }}" method="post" enctype="multipart/form-data" data-tournament-admin-tourney-form
+    {%- if tournament.status.value == 'draft' and stages %} data-mode-change-confirm="{{ _('Changing the mode deletes the existing stages (%(count)s) including their matches. Continue?', count=stages|length) }}" data-current-mode="{{ tournament.mode.value }}"{% endif %}>
+    {% include 'admin/tournament/_form.html' %}
+    <div class="tournament-admin-form-actions">
+      <button type="submit" class="button color-primary">{{ _('Save') }}</button>
+      <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id) }}" class="button is-outlined">{{ _('Cancel') }}</a>
+    </div>
+  </form>
+  <script>
+    (() => {
+      const form = document.querySelector('form[data-mode-change-confirm]');
+      form?.addEventListener('submit', (event) => {
+        const mode = form.querySelector('select[name="mode"]');
+        if (mode && mode.value !== form.dataset.currentMode
+            && !confirm(form.dataset.modeChangeConfirm)) {
+          event.preventDefault();
+        }
+      });
+    })();
+  </script>
+{% endblock %}

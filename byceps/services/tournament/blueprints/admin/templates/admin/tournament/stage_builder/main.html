@@ -1,0 +1,124 @@
+﻿{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_field_macros.html' import render_field %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Tournaments'), tournament.title, _('Stage builder'), _('Main stage')] %}
+
+{% block before_body %}
+  {{ render_backlink(url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages'), _('Back to stages')) }}
+  {{ super() }}
+{% endblock %}
+
+{% block body %}
+  {% set is_ffa_builder = tournament.mode.value == 'ffa' %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': tournament.title, 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='overview')},
+      {'label': _('Stages'), 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages')},
+      {'label': _('Stage builder'), 'url': none},
+    ],
+    tournament.title,
+    _('Stage builder'),
+    _('Step 1 of 4: Define the main stage first. The stage builder derives the rest from it.') if not is_ffa_builder else _('Step 1 of 4: Define the main stage, target size and heat size for the FFA tournament.'),
+    '1/4',
+    'status-draft',
+    [
+      {'label': _('Basis'), 'value': _('Ready participants at generation')},
+    ]
+  ) }}
+  {% include 'admin/tournament/stage_builder/_steps.html' %}
+
+  <form action="{{ url_for('.stage_builder_wizard_main_submit', party_id=party.id, tournament_id=tournament.id) }}" method="post">
+    <div class="tournament-admin-form-shell">
+      <section class="box tournament-admin-form-section">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <h2 class="tournament-admin-form-section-title">{{ _('Main stage') }}</h2>
+            <p class="tournament-admin-form-section-text">
+              {%- if is_ffa_builder -%}
+              {{ _('Choose the FFA format, the target size of the main stage and the heat size. Optionally, the stage builder can then add a suitable FFA preliminary round before it.') }}
+              {%- else -%}
+              {{ _('The main stage is the fixed target. If the later number of ready participants exceeds this size, the stage builder automatically adds a suitable preliminary round before it.') }}
+              {%- endif -%}
+            </p>
+          </div>
+        </div>
+
+        <div class="tournament-admin-form-grid">
+          {{ render_field(form.generation_basis, _('The matches are generated from the participants who are ready at generation time.')) }}
+          {{ render_field(form.main_stage_type, _('Format of the main stage: single or double elimination.') if not is_ffa_builder else _('Format of the FFA main stage: FFA Single Elimination or FlatOut 2.')) }}
+          {%- if is_ffa_builder %}
+          {{ render_field(form.main_stage_size, _('Target size of the main stage. If you enable a preliminary round later, exactly this many participants qualify for the main stage.')) }}
+          <div data-ffa-heat-size-field>
+            {{ render_field(form.max_players_per_match, _('Maximum number of participants per heat. For FlatOut 2, only values from 6 to 8 make sense and are allowed.')) }}
+          </div>
+          {%- else %}
+          {{ render_field(form.main_stage_size, _('Target size of the main stage. With an equal or smaller number of ready participants, no preliminary round is needed.')) }}
+          {%- endif %}
+        </div>
+
+        {%- if is_ffa_builder %}
+        <div class="tournament-admin-inline-note-body">
+          <div>{{ _('The target size determines how many participants actually advance into the main stage in the end.') }}</div>
+          <div>{{ _('FlatOut 2 stays strict: only 6 to 8 players per heat, and the top 3 of each race qualify.') }}</div>
+        </div>
+        {%- endif %}
+      </section>
+    </div>
+
+    <div class="tournament-admin-form-actions">
+      <button type="submit" class="button color-primary">{{ _('Next') }}</button>
+      <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages') }}" class="button is-outlined">{{ _('Cancel') }}</a>
+    </div>
+  </form>
+
+  {%- if is_ffa_builder %}
+  <script>
+    (() => {
+      const stageTypeField = document.querySelector('select[name="main_stage_type"]');
+      const heatSizeField = document.querySelector('select[name="max_players_per_match"]');
+      if (!stageTypeField || !heatSizeField) {
+        return;
+      }
+
+      const allOptions = Array.from(heatSizeField.options).map((option) => ({
+        value: option.value,
+        label: option.textContent,
+      }));
+
+      const updateHeatSizeOptions = () => {
+        const isFlatout2 = stageTypeField.value === 'ffa_flatout2_single_elimination';
+        const allowedValues = isFlatout2
+          ? new Set(['6', '7', '8'])
+          : null;
+        const previousValue = heatSizeField.value;
+
+        heatSizeField.innerHTML = '';
+        allOptions.forEach((optionData) => {
+          if (allowedValues && !allowedValues.has(optionData.value)) {
+            return;
+          }
+
+          const option = document.createElement('option');
+          option.value = optionData.value;
+          option.textContent = optionData.label;
+          heatSizeField.appendChild(option);
+        });
+
+        if (allowedValues && !allowedValues.has(previousValue)) {
+          heatSizeField.value = '8';
+        } else if (previousValue) {
+          heatSizeField.value = previousValue;
+        }
+      };
+
+      stageTypeField.addEventListener('change', updateHeatSizeOptions);
+      updateHeatSizeOptions();
+    })();
+  </script>
+  {%- endif %}
+{% endblock %}
