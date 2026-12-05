@@ -20,6 +20,7 @@ from .commands.import_roles import import_roles
 from .commands.import_seats import import_seats
 from .commands.import_users import import_users
 from .commands.initialize_database import initialize_database
+from .commands.run_tournament_timers import run_tournament_timers
 from .commands.worker import worker
 
 
@@ -40,6 +41,7 @@ for func in [
     import_seats,
     import_users,
     initialize_database,
+    run_tournament_timers,
     worker,
 ]:
     cli.add_command(func)
