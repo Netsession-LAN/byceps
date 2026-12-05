@@ -10,8 +10,10 @@ from flask_babel import lazy_gettext
 from wtforms import StringField
 from wtforms.validators import InputRequired
 
-from byceps.util.l10n import LocalizedForm
+from byceps.util.turnstile import TurnstileProtectedForm
 
 
-class RequestConfirmationEmailForm(LocalizedForm):
+class RequestConfirmationEmailForm(TurnstileProtectedForm):
+    turnstile_action = 'email_confirmation_request'
+
     screen_name = StringField(lazy_gettext('Username'), [InputRequired()])
