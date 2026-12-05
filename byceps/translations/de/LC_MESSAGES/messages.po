@@ -2691,6 +2691,10 @@ msgstr "Seite nicht gefunden"
 msgid "Sorry, the request page could not be found."
 msgstr "Entschuldigung, die angeforderte Seite wurde nicht gefunden."
 
+#: byceps/services/core/blueprints/common/templates/error/request_entity_too_large.html:2
+msgid "Upload Too Large"
+msgstr "Upload zu groß"
+
 #: byceps/services/core/blueprints/common/templates/macros/forms.html:78
 #: byceps/services/page/blueprints/admin/templates/admin/page/view_version_preview.html:20
 #: byceps/services/page/blueprints/site/templates/site/page/error.html:3
@@ -5619,7 +5623,7 @@ msgstr ""
 #: byceps/services/shop/order/blueprints/admin/views.py:466
 #: byceps/services/shop/orders/blueprints/site/views.py:255
 #: byceps/services/shop/orders/blueprints/site/views.py:379
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:170
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:173
 #: byceps/services/user/blueprints/admin/views.py:675
 #: byceps/services/user/settings/blueprints/site/views.py:236
 msgid "An unexpected error occurred."
@@ -8415,7 +8419,7 @@ msgstr "Für diese Party sind keine Ticket-Kategorien vorhanden."
 msgid "Edit ticket category"
 msgstr "Ticket-Kategorie bearbeiten"
 
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:158
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:161
 msgid ""
 "The user account assigned to this ticket has been deleted. Check-in "
 "denied."
@@ -8423,7 +8427,7 @@ msgstr ""
 "Das dem Ticket zugewiesene Benutzerkonto ist gelöscht worden. Der Check-"
 "In ist nicht erlaubt."
 
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:165
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:168
 msgid ""
 "The user account assigned to this ticket has been suspended. Check-in "
 "denied."
@@ -8431,7 +8435,7 @@ msgstr ""
 "Das dem Ticket zugewiesene Benutzerkonto ist gesperrt. Der Check-In ist "
 "nicht erlaubt."
 
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:179
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:182
 #, python-format
 msgid ""
 "User <em>%(screen_name)s</em> has been checked in with ticket <a "
@@ -8440,7 +8444,7 @@ msgstr ""
 "Benutzer <em>%(screen_name)s</em> wurde mit Ticket <a "
 "href=\"%(ticket_url)s\">%(ticket_code)s</a> eingecheckt."
 
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:191
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:194
 #, python-format
 msgid ""
 "Ticket <a href=\"%(ticket_url)s\">%(ticket_code)s</a> does not occupy a "
@@ -8449,7 +8453,7 @@ msgstr ""
 "Ticket <a href=\"%(ticket_url)s\">%(ticket_code)s</a> belegt noch keinen "
 "Sitzplatz."
 
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:211
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:214
 msgid "Check-in has been reverted."
 msgstr "Der Check-In wurde rückgängig gemacht."
 
@@ -10255,6 +10259,15 @@ msgstr "Zurück"
 #: byceps/services/whereabouts/blueprints/admin/templates/admin/whereabouts/whereabouts_index.html:7
 msgid "Whereabouts"
 msgstr "Verbleibe"
+
+#: byceps/util/upload_size.py:32
+msgid "The uploaded data is too large."
+msgstr "Die hochgeladenen Daten sind zu groß."
+
+#: byceps/util/upload_size.py:35
+#, python-format
+msgid "The uploaded data is too large. At most %(max_size)s are allowed."
+msgstr "Die hochgeladenen Daten sind zu groß. Erlaubt sind höchstens %(max_size)s."
 
 #: byceps/util/views.py:74
 msgid "Please log in."
