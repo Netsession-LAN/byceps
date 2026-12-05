@@ -45,6 +45,9 @@ from byceps.services.netsession_tourney.models import (
     RegistrationMode,
     TournamentMode,
 )
+from byceps.services.netsession_tourney.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 from byceps.services.party.models import PartyID
 from byceps.util.framework.flash import flash_error, flash_success
 from byceps.util.result import Err, Ok, Result
@@ -152,10 +155,7 @@ def update_tournament_from_form(
     selection: UpdateSelection,
 ) -> Result:
     """Store the submitted tournament data."""
-    return tournament_service.update_tournament(
-        party_id,
-        tournament_id,
-        g.user.as_user(),
+    values = TournamentFieldValues(
         mode=TournamentMode(form.mode.data),
         registration_mode=RegistrationMode(form.registration_mode.data),
         title=form.title.data,
@@ -178,6 +178,12 @@ def update_tournament_from_form(
         coin_cost=form.coin_cost.data,
         coin_refund_policy=CoinRefundPolicy(form.coin_refund_policy.data),
         coin_charge_mode=_coin_charge_mode(form),
+    )
+    return tournament_service.update_tournament(
+        party_id,
+        tournament_id,
+        g.user.as_user(),
+        values,
         category_id=selection.category_id,
     )
 

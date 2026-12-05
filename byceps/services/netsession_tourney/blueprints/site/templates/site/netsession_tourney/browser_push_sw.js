@@ -1,3 +1,13 @@
+/* global self */
+
+const parsePayload = (data) => {
+  try {
+    return data.json();
+  } catch (_error) {
+    return { title: 'Turnier-Update', body: data.text() };
+  }
+};
+
 self.addEventListener('push', (event) => {
   if (!event.data) {
     return;
@@ -11,13 +21,7 @@ self.addEventListener('push', (event) => {
     return new URL(rawUrl, self.location.origin).href;
   };
 
-  let payload = {};
-  try {
-    payload = event.data.json();
-  } catch (_error) {
-    payload = { title: 'Turnier-Update', body: event.data.text() };
-  }
-
+  const payload = parsePayload(event.data);
   const title = payload.title || 'Turnier-Update';
   const options = {
     body: payload.body || '',

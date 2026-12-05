@@ -20,6 +20,7 @@ from .service_helpers import append_audit_log
 from .stage_builder_settings import (
     STAGE_BUILDER_KIND_V1,
     STAGE_BUILDER_MAIN_STAGE_SIZES,
+    validate_round_robin_builder_options,
 )
 from .stage_builder_timing import (
     StageTiming as StageTiming,
@@ -60,7 +61,7 @@ def validate_duel_builder_input(
         return structure_error
 
     if preliminary_type == StageType.round_robin_groups:
-        round_robin_error = _validate_round_robin_builder_options(
+        round_robin_error = validate_round_robin_builder_options(
             round_robin_builder_mode, round_robin_group_count
         )
         if round_robin_error is not None:
@@ -90,23 +91,6 @@ def _validate_duel_builder_structure(
         return 'Ungültige Grundlage für die Erzeugung.'
     if preliminary_type not in DUEL_PRELIMINARY_TYPES:
         return 'Dieser Vorrunden-Typ wird vom Baukasten nicht unterstützt.'
-    return None
-
-
-def _validate_round_robin_builder_options(
-    round_robin_builder_mode: str | None,
-    round_robin_group_count: int | None,
-) -> str | None:
-    if round_robin_builder_mode not in {
-        None,
-        'standard',
-        'manual_group_count',
-    }:
-        return 'Ungültige Round-Robin-Strategie.'
-    if round_robin_builder_mode == 'manual_group_count' and (
-        round_robin_group_count is None or round_robin_group_count < 2
-    ):
-        return 'Für die Expertenoption muss eine gültige Gruppenzahl gewählt werden.'
     return None
 
 

@@ -29,6 +29,7 @@ from .stage_builder_resolution import (
 )
 from .stage_builder_settings import (
     STAGE_BUILDER_MAIN_STAGE_SIZES,
+    validate_round_robin_builder_options,
 )
 from .stage_generation_base import (
     distribute_evenly,
@@ -238,29 +239,13 @@ def _validate_duel_stage_builder_preliminary_options(
         return 'Dieser Vorrunden-Typ wird vom Baukasten nicht unterstützt.'
 
     if preliminary_type == StageType.round_robin_groups:
-        return _validate_round_robin_builder_options(
+        return validate_round_robin_builder_options(
             round_robin_builder_mode, round_robin_group_count
         )
 
     if preliminary_type == StageType.swiss:
         if swiss_threshold not in SWISS_THRESHOLDS:
             return 'Swiss preliminaries require a valid threshold.'
-
-    return None
-
-
-def _validate_round_robin_builder_options(
-    round_robin_builder_mode: str | None, round_robin_group_count: int | None
-) -> str | None:
-    if round_robin_builder_mode not in {
-        None,
-        'standard',
-        'manual_group_count',
-    }:
-        return 'Ungültige Round-Robin-Strategie.'
-    if round_robin_builder_mode == 'manual_group_count':
-        if round_robin_group_count is None or round_robin_group_count < 2:
-            return 'Für die Expertenoption muss eine gültige Gruppenzahl gewählt werden.'
 
     return None
 
