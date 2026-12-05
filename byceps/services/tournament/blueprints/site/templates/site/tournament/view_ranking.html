@@ -1,0 +1,288 @@
+﻿{% extends 'layout/base.html' %}
+{% from 'site/tournament/_tournament_header.html' import render_tournament_header %}
+{% set page_title = [tournament.title, _('Ranking')] %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('tournament.static', filename='style/tournament.css') }}">
+{% endblock %}
+
+{% block subnav %}
+{% endblock %}
+
+{% block body %}
+  {{ render_tournament_header(tournament, current_tournament_page, show_bracket_tab=not hide_bracket_tab, show_preliminaries_tab=show_preliminaries_tab|default(false)) }}
+
+  <section class="tournament-panel">
+    {%- if has_ranking_data %}
+    <p class="tournament-meta">
+      <strong>
+        {%- if is_final_ranking -%}
+        {{ _('Final ranking') }}
+        {%- else -%}
+        {{ _('Provisional ranking') }}
+        {%- endif -%}
+      </strong>
+      <br>
+      <span class="dimmed">
+        {%- if is_final_ranking -%}
+        {{ _('All scored matches of this tournament are completed.') }}
+        {%- else -%}
+        {{ _('The ranking is based on the matches scored so far and may still change.') }}
+        {%- endif -%}
+      </span>
+    </p>
+    {%- endif %}
+    {%- if ranking_rows %}
+      {%- if is_ffa_scoring_tournament %}
+      <div class="tournament-match-ffa-table-wrap">
+        <table class="itemlist is-vcentered is-wide tournament-match-ffa-table tournament-ranking-ffa-table">
+          <thead>
+            <tr>
+              <th class="tournament-match-ffa-table-place-cell">{{ _('Rank') }}</th>
+              <th class="tournament-match-ffa-table-participant-cell"><span class="tournament-mobile-long-label">{{ ranking_subject_label }}</span><span class="tournament-mobile-short-label">{{ _('Part.') }}</span></th>
+              <th class="tournament-ranking-ffa-table-score-cell"><span class="tournament-mobile-long-label">{{ _('Total points') }}</span><span class="tournament-mobile-short-label">{{ _('TP') }}</span></th>
+              <th class="tournament-ranking-ffa-table-score-cell"><span class="tournament-mobile-long-label">{{ _('Rank points') }}</span><span class="tournament-mobile-short-label">{{ _('RP') }}</span></th>
+              <th class="tournament-match-ffa-table-kills-cell"><span class="tournament-mobile-long-label">{{ _('Kills') }}</span><span class="tournament-mobile-short-label">{{ _('K') }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+          {%- for row in ranking_rows %}
+            {%- set participant = row.participant %}
+            {%- set participant_user = users_by_id.get(participant.user_id) if participant.user_id else none %}
+            {%- set participant_avatar_url = none %}
+            {%- if participant.type.value == 'team' and participant.logo_url %}
+              {%- set participant_avatar_url = participant.logo_url %}
+            {%- elif participant_user and participant_user.avatar_url %}
+              {%- set participant_avatar_url = participant_user.avatar_url %}
+            {%- endif %}
+            <tr class="tournament-ranking-ffa-table-row{% if row.rank == 1 %} is-winner{% endif %}">
+              <td class="tournament-match-ffa-table-place-cell" data-label="{{ _('Rank') }}">
+                <span class="tournament-match-ffa-place-badge">{{ row.rank }}</span>
+              </td>
+              <td class="tournament-match-ffa-table-participant-cell" data-label="{{ ranking_subject_label }}">
+                <div class="tournament-match-ffa-table-participant">
+                  <span class="tournament-ranking-participant-avatar{% if not participant_avatar_url %} is-placeholder{% endif %}">
+                    {%- if participant_avatar_url %}
+                    <img src="{{ participant_avatar_url }}" alt="{{ _('Team logo') if participant.type.value == 'team' else _('Avatar') }}" loading="lazy">
+                    {%- endif %}
+                  </span>
+                  <div class="tournament-match-ffa-table-participant-main">
+                    <strong class="tournament-match-ffa-table-participant-name">
+                      {%- if participant.type.value == 'team' %}
+                      <a class="disguised" href="{{ url_for('tournament.view_team', slug=tournament.slug, participant_id=participant.id) }}">{{ participant.name }}</a>
+                      {%- elif participant.user_id %}
+                      <a class="disguised" href="{{ url_for('tournament.view_player', slug=tournament.slug, participant_id=participant.id) }}">{{ participant.name }}</a>
+                      {%- else %}
+                      {{ participant.name }}
+                      {%- endif %}
+                    </strong>
+                    <small class="tournament-match-ffa-table-participant-meta">{{ _('Seed') }} {{ participant.seed if participant.seed is not none else '-' }}</small>
+                  </div>
+                </div>
+              </td>
+              <td class="tournament-ranking-ffa-table-score-cell" data-label="{{ _('Total points') }}"><strong>{{ row.total_points }}</strong></td>
+              <td class="tournament-ranking-ffa-table-score-cell" data-label="{{ _('Rank points') }}"><strong>{{ row.points }}</strong></td>
+              <td class="tournament-match-ffa-table-kills-cell" data-label="{{ _('Kills') }}"><strong>{{ row.kills }}</strong></td>
+            </tr>
+          {%- endfor %}
+          </tbody>
+        </table>
+        <p class="tournament-mobile-legend">
+          <strong>{{ _('Legend') }}:</strong>
+          {{ _('Part.') }} = {{ ranking_subject_label }},
+          {{ _('TP') }} = {{ _('Total points') }},
+          {{ _('RP') }} = {{ _('Rank points') }},
+          {{ _('K') }} = {{ _('Kills') }}
+        </p>
+      </div>
+      {%- elif is_flatout2_tournament %}
+      <div class="tournament-match-ffa-table-wrap">
+        <table class="itemlist is-vcentered is-wide tournament-match-ffa-table tournament-ranking-ffa-table">
+          <thead>
+            <tr>
+              <th class="tournament-match-ffa-table-place-cell">{{ _('Rank') }}</th>
+              <th class="tournament-match-ffa-table-participant-cell"><span class="tournament-mobile-long-label">{{ ranking_subject_label }}</span><span class="tournament-mobile-short-label">{{ _('Part.') }}</span></th>
+              <th class="tournament-ranking-ffa-table-score-cell"><span class="tournament-mobile-long-label">{{ _('Wins') }}</span><span class="tournament-mobile-short-label">{{ _('W') }}</span></th>
+              <th class="tournament-ranking-ffa-table-score-cell"><span class="tournament-mobile-long-label">{{ _('Matches') }}</span><span class="tournament-mobile-short-label">{{ _('M') }}</span></th>
+              <th class="tournament-ranking-ffa-table-score-cell"><span class="tournament-mobile-long-label">{{ _('Best rank') }}</span><span class="tournament-mobile-short-label">{{ _('BR') }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+          {%- for row in ranking_rows %}
+            {%- set participant = row.participant %}
+            {%- set participant_user = users_by_id.get(participant.user_id) if participant.user_id else none %}
+            {%- set participant_avatar_url = none %}
+            {%- if participant.type.value == 'team' and participant.logo_url %}
+              {%- set participant_avatar_url = participant.logo_url %}
+            {%- elif participant_user and participant_user.avatar_url %}
+              {%- set participant_avatar_url = participant_user.avatar_url %}
+            {%- endif %}
+            <tr class="tournament-ranking-ffa-table-row{% if row.rank == 1 %} is-winner{% endif %}">
+              <td class="tournament-match-ffa-table-place-cell" data-label="{{ _('Rank') }}">
+                <span class="tournament-match-ffa-place-badge">{{ row.rank }}</span>
+              </td>
+              <td class="tournament-match-ffa-table-participant-cell" data-label="{{ ranking_subject_label }}">
+                <div class="tournament-match-ffa-table-participant">
+                  <span class="tournament-ranking-participant-avatar{% if not participant_avatar_url %} is-placeholder{% endif %}">
+                    {%- if participant_avatar_url %}
+                    <img src="{{ participant_avatar_url }}" alt="{{ _('Team logo') if participant.type.value == 'team' else _('Avatar') }}" loading="lazy">
+                    {%- endif %}
+                  </span>
+                  <div class="tournament-match-ffa-table-participant-main">
+                    <strong class="tournament-match-ffa-table-participant-name">
+                      {%- if participant.type.value == 'team' %}
+                      <a class="disguised" href="{{ url_for('tournament.view_team', slug=tournament.slug, participant_id=participant.id) }}">{{ participant.name }}</a>
+                      {%- elif participant.user_id %}
+                      <a class="disguised" href="{{ url_for('tournament.view_player', slug=tournament.slug, participant_id=participant.id) }}">{{ participant.name }}</a>
+                      {%- else %}
+                      {{ participant.name }}
+                      {%- endif %}
+                    </strong>
+                    <small class="tournament-match-ffa-table-participant-meta">{{ _('Seed') }} {{ participant.seed if participant.seed is not none else '-' }}</small>
+                  </div>
+                </div>
+              </td>
+              <td class="tournament-ranking-ffa-table-score-cell" data-label="{{ _('Wins') }}"><strong>{{ row.wins }}</strong></td>
+              <td class="tournament-ranking-ffa-table-score-cell" data-label="{{ _('Matches') }}"><strong>{{ row.played }}</strong></td>
+              <td class="tournament-ranking-ffa-table-score-cell" data-label="{{ _('Best rank') }}"><strong>{{ row.best_placement if row.best_placement is not none else '-' }}</strong></td>
+            </tr>
+          {%- endfor %}
+          </tbody>
+        </table>
+        <p class="tournament-mobile-legend">
+          <strong>{{ _('Legend') }}:</strong>
+          {{ _('Part.') }} = {{ ranking_subject_label }},
+          {{ _('W') }} = {{ _('Wins') }},
+          {{ _('M') }} = {{ _('Matches') }},
+          {{ _('BR') }} = {{ _('Best rank') }}
+        </p>
+      </div>
+      {%- elif is_swiss_tournament %}
+      <table class="itemlist is-vcentered tournament-ranking-table tournament-ranking-table--swiss">
+        <thead>
+          <tr>
+            <th>{{ _('Rank') }}</th>
+            <th>{{ ranking_subject_label }}</th>
+            <th><span class="tournament-ranking-heading"><span class="tournament-mobile-long-label">{{ _('Wins') }}</span><span class="tournament-mobile-short-label">{{ _('W') }}</span></span></th>
+            <th><span class="tournament-ranking-heading"><span class="tournament-mobile-long-label">{{ _('Losses') }}</span><span class="tournament-mobile-short-label">{{ _('L') }}</span></span></th>
+            <th><span class="tournament-ranking-heading"><span class="tournament-mobile-long-label">{{ _('Buchholz') }}</span><span class="tournament-mobile-short-label">{{ _('BH') }}</span></span></th>
+            <th><span class="tournament-ranking-heading"><span class="tournament-mobile-long-label">{{ _('Opponent record') }}</span><span class="tournament-mobile-short-label">{{ _('OWS') }}</span></span></th>
+            <th><span class="tournament-ranking-heading"><span class="tournament-mobile-long-label">{{ _('SoS level 2') }}</span><span class="tournament-mobile-short-label">{{ _('SoS2') }}</span></span></th>
+            <th><span class="tournament-ranking-heading"><span class="tournament-mobile-long-label">{{ _('Round diff.') }}</span><span class="tournament-mobile-short-label">{{ _('RD') }}</span></span></th>
+          </tr>
+        </thead>
+        <tbody>
+        {%- for row in ranking_rows %}
+          {%- set participant = row.participant %}
+          {%- set participant_user = users_by_id.get(participant.user_id) if participant.user_id else none %}
+          {%- set participant_avatar_url = none %}
+          {%- if participant.type.value == 'team' and participant.logo_url %}
+            {%- set participant_avatar_url = participant.logo_url %}
+          {%- elif participant_user and participant_user.avatar_url %}
+            {%- set participant_avatar_url = participant_user.avatar_url %}
+          {%- endif %}
+          <tr>
+            <td><strong>{{ row.rank }}</strong></td>
+            <td class="tournament-ranking-participant-cell">
+              <span class="tournament-ranking-participant">
+                <span class="tournament-ranking-participant-avatar{% if not participant_avatar_url %} is-placeholder{% endif %}">
+                  {%- if participant_avatar_url %}
+                  <img src="{{ participant_avatar_url }}" alt="{{ _('Team logo') if participant.type.value == 'team' else _('Avatar') }}" loading="lazy">
+                  {%- endif %}
+                </span>
+                {%- if participant.type.value == 'team' %}
+                <a
+                  class="tournament-ranking-participant-link"
+                  href="{{ url_for('tournament.view_team', slug=tournament.slug, participant_id=participant.id) }}"
+                >
+                  {{ participant.name }}
+                </a>
+                {%- elif participant.user_id %}
+                <a
+                  class="tournament-ranking-participant-link"
+                  href="{{ url_for('tournament.view_player', slug=tournament.slug, participant_id=participant.id) }}"
+                >
+                  {{ participant.name }}
+                </a>
+                {%- else %}
+                <span class="tournament-ranking-participant-name">{{ participant.name }}</span>
+                {%- endif %}
+              </span>
+            </td>
+            <td>{{ row.wins }}</td>
+            <td>{{ row.losses }}</td>
+            <td>{{ row.buchholz }}</td>
+            <td>{{ row.opponent_wl_sum }}</td>
+            <td>{{ row.second_order_sos }}</td>
+            <td>{{ '%+d'|format(row.round_diff) }}</td>
+          </tr>
+        {%- endfor %}
+        </tbody>
+      </table>
+      <p class="tournament-mobile-legend tournament-mobile-legend--swiss-ranking">
+        <strong>{{ _('Legend') }}:</strong>
+        {{ _('W') }} = {{ _('Wins') }},
+        {{ _('L') }} = {{ _('Losses') }},
+        {{ _('BH') }} = {{ _('Buchholz') }},
+        {{ _('OWS') }} = {{ _('Opponent W/L sum') }},
+        {{ _('SoS2') }} = {{ _('Second-order SoS') }},
+        {{ _('RD') }} = {{ _('Round difference') }},
+        {{ _('Tiebreaker') }}: {{ _('record first, then Buchholz, then opponent W/L sum, then second-order SoS, head-to-head for a true two-way tie, then RD and rounds won') }}.
+        {{ _('Walkovers count for the record, but not for SoS or RD.') }}
+      </p>
+      {%- else %}
+      <table class="itemlist is-vcentered tournament-ranking-table">
+        <thead>
+          <tr>
+            <th>{{ _('Rank') }}</th>
+            <th>{{ ranking_subject_label }}</th>
+          </tr>
+        </thead>
+        <tbody>
+        {%- for row in ranking_rows %}
+          {%- set participant = row.participant %}
+          {%- set participant_user = users_by_id.get(participant.user_id) if participant.user_id else none %}
+          {%- set participant_avatar_url = none %}
+          {%- if participant.type.value == 'team' and participant.logo_url %}
+            {%- set participant_avatar_url = participant.logo_url %}
+          {%- elif participant_user and participant_user.avatar_url %}
+            {%- set participant_avatar_url = participant_user.avatar_url %}
+          {%- endif %}
+          <tr>
+            <td><strong>{{ row.rank }}</strong></td>
+            <td class="tournament-ranking-participant-cell">
+              <span class="tournament-ranking-participant">
+                <span class="tournament-ranking-participant-avatar{% if not participant_avatar_url %} is-placeholder{% endif %}">
+                  {%- if participant_avatar_url %}
+                  <img src="{{ participant_avatar_url }}" alt="{{ _('Team logo') if participant.type.value == 'team' else _('Avatar') }}" loading="lazy">
+                  {%- endif %}
+                </span>
+                {%- if participant.type.value == 'team' %}
+                <a
+                  class="tournament-ranking-participant-link"
+                  href="{{ url_for('tournament.view_team', slug=tournament.slug, participant_id=participant.id) }}"
+                >
+                  {{ participant.name }}
+                </a>
+                {%- elif participant.user_id %}
+                <a
+                  class="tournament-ranking-participant-link"
+                  href="{{ url_for('tournament.view_player', slug=tournament.slug, participant_id=participant.id) }}"
+                >
+                  {{ participant.name }}
+                </a>
+                {%- else %}
+                <span class="tournament-ranking-participant-name">{{ participant.name }}</span>
+                {%- endif %}
+              </span>
+            </td>
+          </tr>
+        {%- endfor %}
+        </tbody>
+      </table>
+      {%- endif %}
+    {%- else %}
+    <p class="dimmed">{{ _('No ranking available yet. It will appear after the first scored match.') }}</p>
+    {%- endif %}
+  </section>
+{% endblock %}

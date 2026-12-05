@@ -1,0 +1,352 @@
+﻿{% extends 'layout/base.html' %}
+{% from 'site/tournament/_tournament_header.html' import render_tournament_header %}
+{% from 'macros/misc.html' import render_tag %}
+{% from 'macros/icons.html' import render_icon %}
+{% from 'macros/user.html' import render_user_avatar %}
+{% set page_title = [tournament.title, _('Tournaments')] %}
+{% set tournament_icons_url = url_for('tournament.static', filename='style/tournament_icons.svg') %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('tournament.static', filename='style/tournament.css') }}">
+{% endblock %}
+
+{% block subnav %}
+{% endblock %}
+
+{% block body %}
+  {{ render_tournament_header(tournament, current_tournament_page, show_bracket_tab=not hide_bracket_tab, show_preliminaries_tab=show_preliminaries_tab) }}
+
+  {%- set participants_label = _('Registered players') if tournament.registration_mode.value == 'solo' else _('Registered teams') %}
+  {%- set participant_limit = tournament.participant_limit if tournament.participant_limit is not none else registration_state.active_participant_count %}
+  {%- set max_team_member_count = tournament.team_size + (tournament.substitute_count or 0) if tournament.team_size is not none else none %}
+
+  <section class="tournament-panel tournament-overview-meta-panel">
+    <div class="tournament-overview-meta-grid">
+      <div class="tournament-overview-facts">
+        <div class="tournament-overview-fact">
+          <h2>{{ _('Mode') }}</h2>
+          <p>{{ stage_type_label }}</p>
+        </div>
+        <div class="tournament-overview-fact">
+          <h2>{{ _('Start') }}</h2>
+          <p class="tournament-overview-starts-at">
+            <span class="tournament-overview-starts-at-desktop">{{ starts_at_label }}</span>
+            <span class="tournament-overview-starts-at-mobile">
+              {%- for line in starts_at_mobile_lines %}
+              <span>{{ line }}</span>
+              {%- endfor %}
+            </span>
+          </p>
+        </div>
+        <div class="tournament-overview-fact">
+          <h2>{{ _('Status') }}</h2>
+          <p>{{ render_tag(public_status.label, class=public_status.class_name) }}</p>
+        </div>
+        {%- if tournament.registration_mode.value != 'solo' %}
+        <div class="tournament-overview-fact">
+          <h2>{{ _('Team size') }}</h2>
+          <p>
+            {{ tournament.team_size|fallback('-') }}
+            {%- if tournament.substitute_count %}
+              (+ max. {{ tournament.substitute_count }} Ersatzspieler)
+            {%- endif %}
+          </p>
+        </div>
+        {%- endif %}
+        {%- if coin_settings.enabled %}
+        <div class="tournament-overview-fact">
+          <h2>{{ _('Cost') }}</h2>
+          <p>
+            {{ tournament.coin_cost }} {{ _('Coins') }}
+            {%- if tournament.coin_cost > 0 %}
+            <br>
+            <span class="dimmed">
+              {%- if tournament.coin_refund_policy.value == 'until_end_of_round_1' -%}
+                {{ _('Refund up to and including round 1') }}
+              {%- else -%}
+                {{ _('Refund until the end of the tournament') }}
+              {%- endif -%}
+            </span>
+            {%- endif %}
+          </p>
+        </div>
+        {%- endif %}
+      </div>
+
+      <aside class="tournament-overview-side-column">
+        <section class="tournament-overview-admins">
+          <h2>{{ _('Admins') }}</h2>
+          {%- if admin_users %}
+          <ul class="tournament-overview-admin-list">
+            {%- for admin_user in admin_users %}
+            <li class="tournament-overview-admin-item">
+              {{ render_user_avatar(admin_user, size=32) }}
+              <span class="tournament-overview-admin-name">
+                <a href="{{ url_for('user_profile.view', user_id=admin_user.id) }}">{{ admin_user.screen_name }}</a>
+              </span>
+            </li>
+            {%- endfor %}
+          </ul>
+          {%- else %}
+          <p class="dimmed">-</p>
+          {%- endif %}
+        </section>
+
+        {%- if g.user.authenticated %}
+        <section class="tournament-overview-user-panel">
+          <h2>{{ _('My participation') if tournament.registration_mode.value == 'solo' else _('My team') }}</h2>
+
+          {%- if current_user_tournament_membership %}
+            {%- set current_participant = current_user_tournament_membership.participant %}
+            {%- if current_participant.type.value == 'team' %}
+            <div class="tournament-overview-user-team-card">
+              <span class="tournament-overview-user-team-avatar{% if not current_participant.logo_url %} is-placeholder{% endif %}">
+                {%- if current_participant.logo_url %}
+                <img src="{{ current_participant.logo_url }}" alt="{{ current_participant.name }}" loading="lazy">
+                {%- endif %}
+              </span>
+
+              <div class="tournament-overview-user-team-main">
+                <div class="tournament-overview-user-team-head">
+                  <div class="tournament-overview-user-team-title-row">
+                    <a href="{{ url_for('tournament.view_team', slug=tournament.slug, participant_id=current_participant.id) }}" class="tournament-overview-user-team-link">
+                      {{ current_participant.name }}
+                    </a>
+                    <span class="tournament-overview-user-team-role-icon" aria-hidden="true" title="{{ current_user_team_role_label }}">
+                      <svg class="icon" focusable="false">
+                        <use href="{{ tournament_icons_url }}#{{ current_user_team_role_icon_id }}"></use>
+                      </svg>
+                    </span>
+                  </div>
+                  <a
+                    href="{{ url_for('tournament.view_team', slug=tournament.slug, participant_id=current_participant.id) }}"
+                    class="button is-outlined tournament-overview-user-team-edit"
+                    aria-label="{{ _('Open team') }}"
+                    title="{{ _('Open team') }}"
+                  >
+                    {{ render_icon('edit') }}
+                  </a>
+                </div>
+              </div>
+            </div>
+            {%- endif %}
+
+            {%- set checkin_phase = tournament|tournament_checkin_phase %}
+            {%- if checkin_phase %}
+            {%- set membership_member = current_user_tournament_membership.member %}
+            <div class="tournament-overview-checkin">
+              <h3>{{ _('Check-in') }}</h3>
+              {%- if current_participant.checkin_state.value == 'checked_in' %}
+              <p><span class="tournament-open-matches-state is-ready">{{ _('Checked in') }}</span></p>
+              {%- elif checkin_phase == 'open' %}
+              <p>{{ _('Open until %(time)s. Whoever does not check in will not be placed in the bracket.', time=tournament.checkin_close_at|timeformat('short')) }}</p>
+              {%- if not membership_member or membership_member.role.value == 'captain' %}
+              <form action="{{ url_for('tournament.check_in_participant', slug=tournament.slug) }}" method="post">
+                <button type="submit" class="button color-primary">{{ _('I am here – check in') }}</button>
+              </form>
+              {%- else %}
+              <p class="dimmed">{{ _('Your captain checks the team in.') }}</p>
+              {%- endif %}
+              {%- elif checkin_phase == 'before' %}
+              <p>{{ _('Opens on %(date)s at %(time)s.', date=tournament.checkin_open_at|dateformat, time=tournament.checkin_open_at|timeformat('short')) }}</p>
+              {%- else %}
+              <p class="dimmed">{{ _('Check-in missed – not in the bracket.') }}</p>
+              {%- endif %}
+            </div>
+            {%- endif %}
+
+            <div class="tournament-overview-user-matches">
+              <h3>{{ _('My matches') }}</h3>
+              {%- if current_user_overview_matches %}
+              <div class="tournament-overview-user-matches-wrap">
+                <table class="itemlist is-vcentered is-wide tournament-overview-user-matches-table">
+                  <tbody>
+                    {%- for row in current_user_overview_matches %}
+                    <tr
+                      class="tournament-match-overview-row tournament-overview-user-match-row"
+                      data-href="{{ row.url }}"
+                      tabindex="0"
+                      role="link"
+                      aria-label="{{ row.match_label }}"
+                    >
+                      <td>
+                        <a class="tournament-overview-user-match-link" href="{{ row.url }}">{{ row.match_label }}</a>
+                        <div class="tournament-overview-user-match-meta">{{ row.stage_name }}</div>
+                      </td>
+                      <td>
+                        <strong>{{ row.opponent_label }}</strong>
+                        <div class="tournament-overview-user-match-meta">{{ row.scheduled_at_label }}</div>
+                      </td>
+                      <td class="tournament-overview-user-match-status">
+                        <strong>{{ row.state_label }}</strong>
+                      </td>
+                    </tr>
+                    {%- endfor %}
+                  </tbody>
+                </table>
+              </div>
+              {%- else %}
+              <p class="dimmed">{{ _('You currently have no matches in this tournament.') }}</p>
+              {%- endif %}
+            </div>
+          {%- else %}
+          <p class="dimmed">{{ _('You are currently not registered for this tournament.') }}</p>
+          {%- endif %}
+        </section>
+        {%- endif %}
+      </aside>
+    </div>
+  </section>
+
+  {%- if prizes %}
+  <section class="tournament-panel mt tournament-overview-prizes-panel">
+    <h2 class="tournament-overview-prizes-title">{{ _('Prizes') }}</h2>
+
+    <div class="tournament-overview-prizes-table-wrap">
+      <table class="tournament-overview-prizes-table">
+        <tbody>
+          {%- for prize in prizes %}
+          <tr>
+            <th scope="row">{{ _('Place') }} {{ prize.position }}</th>
+            <td>{{ prize.body_html }}</td>
+          </tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {%- endif %}
+
+  <section class="tournament-panel mt">
+    <h2 class="tournament-overview-participants-title">
+      {{ participants_label }}
+      <span class="tournament-overview-participants-count">
+        {{ registration_state.active_participant_count }} / {{ participant_limit }}
+      </span>
+    </h2>
+
+    {%- if participants %}
+    <ul class="tournament-overview-participant-grid">
+      {%- for participant in participants|sort(attribute='name') %}
+      {%- set member_count = members_by_participant_id.get(participant.id, [])|length %}
+      {%- set participant_user = users_by_id.get(participant.user_id) if participant.user_id else none %}
+      {%- set avatar_url = participant.logo_url if participant.type.value == 'team' else (participant_user.avatar_url if participant_user else none) %}
+      <li class="tournament-overview-participant-item">
+        <span class="tournament-overview-participant-avatar{% if not avatar_url %} is-placeholder{% endif %}">
+          {%- if avatar_url %}
+          <img src="{{ avatar_url }}" alt="{{ participant.name }}" loading="lazy">
+          {%- endif %}
+        </span>
+        <span class="tournament-overview-participant-main">
+          {%- if participant.type.value == 'team' %}
+          <a href="{{ url_for('tournament.view_team', slug=tournament.slug, participant_id=participant.id) }}" class="tournament-overview-participant-link">
+            <span class="tournament-overview-participant-name">{{ participant.name }}</span>
+            <span class="tournament-overview-participant-meta">
+              ({{ member_count }} / {{ max_team_member_count|fallback('-') }})
+            </span>
+          </a>
+          {%- elif participant.user_id %}
+          <a href="{{ url_for('tournament.view_player', slug=tournament.slug, participant_id=participant.id) }}" class="tournament-overview-participant-link">
+            <span class="tournament-overview-participant-name">
+              {{ participant_user.screen_name if participant_user else participant.name }}
+            </span>
+          </a>
+          {%- else %}
+          {{ participant.name }}
+          {%- endif %}
+        </span>
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- else %}
+    <p class="dimmed">{{ _('No participants yet.') }}</p>
+    {%- endif %}
+  </section>
+
+  {%- if registration_state.can_register or registration_state.can_unregister or registration_state.is_full or captain_team or registration_state.insufficient_coins %}
+  <section class="tournament-panel mt tournament-overview-actions">
+    {%- if coin_settings.enabled and current_user_coin_balance %}
+    <p class="tournament-meta tournament-overview-coins-meta">{{ _('Your available coins') }}: <strong class="tournament-overview-coins-value">{{ current_user_coin_balance.available_coins }}</strong></p>
+    {%- endif %}
+    {%- if captain_team and registration_state.can_unregister %}
+    <div class="button-row tournament-overview-manage-row">
+      <a href="{{ url_for('tournament.view_team', slug=tournament.slug, participant_id=captain_team.id) }}" class="button color-primary">{{ _('Manage team') }}</a>
+      <form action="{{ url_for('tournament.unregister', slug=tournament.slug) }}" method="post">
+        <button type="submit" class="button is-outlined">{{ _('Unregister and delete team') }}</button>
+      </form>
+    </div>
+    {%- elif captain_team %}
+    <a href="{{ url_for('tournament.view_team', slug=tournament.slug, participant_id=captain_team.id) }}" class="button color-primary">{{ _('Manage team') }}</a>
+    {%- elif registration_state.can_register and tournament.registration_mode.value == 'solo' %}
+    <form action="{{ url_for('tournament.register', slug=tournament.slug) }}" method="post">
+      <button type="submit" class="button color-primary">{{ _('Register') }}</button>
+    </form>
+    {%- elif registration_state.can_register and tournament.registration_mode.value == 'mixed' %}
+    <div class="button-row">
+      <form action="{{ url_for('tournament.register', slug=tournament.slug) }}" method="post">
+        <button type="submit" class="button color-primary">{{ _('Register solo') }}</button>
+      </form>
+      <a href="{{ url_for('tournament.create_team_form', slug=tournament.slug) }}" class="button">{{ _('Register team / invite code') }}</a>
+    </div>
+    {%- elif registration_state.can_register %}
+    <a href="{{ url_for('tournament.create_team_form', slug=tournament.slug) }}" class="button color-primary">{{ _('Register team / invite code') }}</a>
+    {%- elif registration_state.can_unregister %}
+    <form action="{{ url_for('tournament.unregister', slug=tournament.slug) }}" method="post">
+      <button type="submit" class="button is-outlined">{{ _('Unregister') }}</button>
+    </form>
+    {%- if coin_settings.enabled and tournament.coin_cost > 0 %}
+    <p class="tournament-meta">
+      {%- if registration_state.refund_available -%}
+        {{ _('If you unregister, the coins are currently refunded.') }}
+      {%- else -%}
+        {{ _('If you unregister, the coins are no longer refunded.') }}
+      {%- endif -%}
+    </p>
+    {%- endif %}
+    {%- elif registration_state.is_full %}
+    <strong>{{ _('Registration not possible, the tournament is full.') }}</strong>
+    {%- elif registration_state.insufficient_coins %}
+    <strong>{{ _('Registration not possible, not enough coins available.') }}</strong>
+    {%- endif %}
+  </section>
+  {%- endif %}
+
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script>
+    (() => {
+      const rows = document.querySelectorAll('.tournament-overview-user-match-row[data-href]');
+      const isInteractiveTarget = (target) =>
+        target instanceof Element
+        && Boolean(target.closest('a, button, input, select, textarea, label, form'));
+
+      for (const row of rows) {
+        row.addEventListener('click', (event) => {
+          if (isInteractiveTarget(event.target)) {
+            return;
+          }
+
+          const href = row.dataset.href;
+          if (href) {
+            window.location.assign(href);
+          }
+        });
+
+        row.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') {
+            return;
+          }
+
+          event.preventDefault();
+
+          const href = row.dataset.href;
+          if (href) {
+            window.location.assign(href);
+          }
+        });
+      }
+    })();
+  </script>
+{% endblock %}

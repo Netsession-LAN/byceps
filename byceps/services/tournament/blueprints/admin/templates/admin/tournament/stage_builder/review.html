@@ -1,0 +1,152 @@
+﻿{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Tournaments'), tournament.title, _('Stage builder'), _('Review')] %}
+{% set stage_type_labels = {
+  'single_elimination': 'Single Elimination',
+  'double_elimination': 'Double Elimination',
+  'double_elimination_double_grand_final': 'Double Elimination + Double Grand Final',
+  'ffa_single_elimination': 'FFA Single Elimination',
+  'ffa_flatout2_single_elimination': 'FlatOut 2',
+  'round_robin_groups': 'Round Robin Groups',
+  'swiss': 'Swiss',
+} %}
+
+{% block before_body %}
+  {{ render_backlink(url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages'), _('Back to stages')) }}
+  {{ super() }}
+{% endblock %}
+
+{% block body %}
+  {% set is_ffa_builder = tournament.mode.value == 'ffa' %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': tournament.title, 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='overview')},
+      {'label': _('Stages'), 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages')},
+      {'label': _('Stage builder'), 'url': none},
+    ],
+    tournament.title,
+    _('Stage builder'),
+    _('Step 4 of 4: Review the planned structure and the current stage builder preview before creating the stages.'),
+    '4/4',
+    'status-draft',
+    [
+    ]
+  ) }}
+  {% include 'admin/tournament/stage_builder/_steps.html' %}
+
+  <div class="tournament-admin-form-shell">
+    <section class="box tournament-admin-form-section">
+      <div class="tournament-admin-form-section-head">
+        <div>
+          <h2 class="tournament-admin-form-section-title">{{ _('Planned stage plan') }}</h2>
+          <p class="tournament-admin-form-section-text">{{ _('These stages will be created. The actual preliminary round distribution is calculated later from the ready participants.') }}</p>
+        </div>
+      </div>
+
+      <dl class="tournament-admin-review-grid">
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Generation basis') }}</dt>
+          <dd class="tournament-admin-review-value">{{ _('Ready participants') }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Main stage type') }}</dt>
+          <dd class="tournament-admin-review-value">{{ stage_type_labels.get(state.main_stage_type, state.main_stage_type) }}</dd>
+        </div>
+        {% if is_ffa_builder %}
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Main stage size') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.main_stage_size }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Players per heat') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.max_players_per_match|fallback('-') }}</dd>
+        </div>
+        {% else %}
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Main stage size') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.main_stage_size }}</dd>
+        </div>
+        {% endif %}
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Preliminary round') }}</dt>
+          <dd class="tournament-admin-review-value">
+            {%- if state.use_preliminary -%}
+              {{ stage_type_labels.get(state.preliminary_type, state.preliminary_type) }}
+            {%- else -%}
+              {{ _('none') }}
+            {%- endif -%}
+          </dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Match duration') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.match_duration_minutes|fallback('-') }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Max. matches per round') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.max_matches_per_round|fallback('-') }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Break between rounds') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.break_between_rounds_minutes|fallback(0) }}</dd>
+        </div>
+        {% if not is_ffa_builder and state.use_preliminary and state.preliminary_type == 'round_robin_groups' %}
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Round robin strategy') }}</dt>
+          <dd class="tournament-admin-review-value">
+            {%- if state.round_robin_builder_mode == 'manual_group_count' -%}
+              {{ _('Expert option: manual group count') }}
+            {%- else -%}
+              {{ _('Recommended default') }}
+            {%- endif -%}
+          </dd>
+        </div>
+        {% if state.round_robin_builder_mode == 'manual_group_count' %}
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Group count') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.round_robin_group_count }}</dd>
+        </div>
+        {% endif %}
+        {% endif %}
+        {% if not is_ffa_builder and state.use_preliminary and state.preliminary_type == 'swiss' %}
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Swiss threshold') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.swiss_threshold }}/{{ state.swiss_threshold }}</dd>
+        </div>
+        {% endif %}
+      </dl>
+    </section>
+
+    {% if stage_builder_preview_summary %}
+      <section class="box tournament-admin-form-section">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <h2 class="tournament-admin-form-section-title">{{ stage_builder_preview_summary.title }}</h2>
+            <p class="tournament-admin-form-section-text">{{ _('This preview uses the current number of ready participants in the tournament.') }}</p>
+          </div>
+        </div>
+
+        {% if stage_builder_preview_summary.error|default %}
+        <div class="flash-message error">{{ stage_builder_preview_summary.error|default('') }}</div>
+        {% else %}
+        <div class="tournament-admin-inline-note-body">
+          {% for line in stage_builder_preview_summary.lines %}
+          <div>{{ line }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </section>
+    {% endif %}
+  </div>
+
+  <form action="{{ url_for('.stage_builder_wizard_review_submit', party_id=party.id, tournament_id=tournament.id) }}" method="post">
+    <div class="tournament-admin-form-actions">
+      <a href="{{ url_for('.stage_builder_wizard_timing', party_id=party.id, tournament_id=tournament.id) }}" class="button is-outlined">{{ _('Back') }}</a>
+      <button type="submit" class="button color-primary">{{ _('Generate stage plan') }}</button>
+    </div>
+  </form>
+{% endblock %}

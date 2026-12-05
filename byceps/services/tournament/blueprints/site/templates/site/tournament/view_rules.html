@@ -1,0 +1,22 @@
+{% extends 'layout/base.html' %}
+{% from 'site/tournament/_tournament_header.html' import render_tournament_header %}
+{% set page_title = [tournament.title, _('Rules')] %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('tournament.static', filename='style/tournament.css') }}">
+{% endblock %}
+
+{% block subnav %}
+{% endblock %}
+
+{% block body %}
+  {{ render_tournament_header(tournament, current_tournament_page, crumb_label=_('Rules'), show_bracket_tab=not hide_bracket_tab, show_preliminaries_tab=show_preliminaries_tab|default(false)) }}
+  <div class="tournament-panel tournament-overview-rules-panel">
+    {%- if rules_html %}
+    <h2 class="tournament-overview-rules-title">{{ _('Rules') }}</h2>
+    <div class="tournament-overview-rules-content">{{ rules_html }}</div>
+    {%- else %}
+    <p class="dimmed">{{ _('No rules provided.') }}</p>
+    {%- endif %}
+  </div>
+{% endblock %}

@@ -313,6 +313,17 @@ assigned_permissions = [
 ]
 
 [[roles]]
+id = 'tournament_admin'
+title = 'Turniersystem verwalten'
+assigned_permissions = [
+    'tournament.admin',
+    'tournament.manage',
+    'tournament.participate',
+    'tournament.report_result',
+    'tournament.view',
+]
+
+[[roles]]
 id = 'user_admin'
 title = 'Benutzer verwalten'
 assigned_permissions = [
