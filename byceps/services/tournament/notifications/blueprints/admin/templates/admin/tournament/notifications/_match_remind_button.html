@@ -1,0 +1,7 @@
+{#- Matches tab: remind the participants of a match that is ready to
+    play. #}
+{%- if can_referee and tournament.status.value == 'live' and match.state.value == 'ready' %}
+<form action="{{ url_for('.match_remind', party_id=party.id, tournament_id=tournament.id, match_id=match.id) }}" method="post" data-match-remind>
+  <button type="submit" class="button is-compact is-outlined" title="{{ _('Sends the notification that the match is ready to both sides again.') }}">{{ _('Remind') }}</button>
+</form>
+{%- endif %}
