@@ -71,7 +71,7 @@
           <td><strong>{{ logo_asset.label }}</strong></td>
           <td>
             {%- if logo_asset.target_url %}
-            <a href="{{ logo_asset.target_url }}" target="_blank" rel="noopener">{{ logo_asset.target_url }}</a>
+            <a href="{{ logo_asset.target_url }}" target="_blank" rel="noopener">{{ logo_asset.target_url }}</a>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - http(s) only, see sponsor_link #}
             {%- else %}
             <span class="dimmed">-</span>
             {%- endif %}

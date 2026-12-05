@@ -138,7 +138,7 @@
           <dt class="tournament-admin-review-label">{{ _('Logo') }}</dt>
           <dd class="tournament-admin-review-value">
             {%- if state.logo_url -%}
-              <a class="tournament-admin-review-link" href="{{ state.logo_url }}" target="_blank" rel="noopener">{{ state.logo_url }}</a>
+              <a class="tournament-admin-review-link" href="{{ state.logo_url }}" target="_blank" rel="noopener">{{ state.logo_url }}</a>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - path of an uploaded asset, checked on save #}
             {%- else -%}
               -
             {%- endif %}
@@ -148,7 +148,7 @@
           <dt class="tournament-admin-review-label">{{ _('Sponsor logo') }}</dt>
           <dd class="tournament-admin-review-value">
             {%- if state.is_sponsored and state.sponsor_logo_url -%}
-              <a class="tournament-admin-review-link" href="{{ state.sponsor_logo_url }}" target="_blank" rel="noopener">{{ state.sponsor_logo_url }}</a>
+              <a class="tournament-admin-review-link" href="{{ state.sponsor_logo_url }}" target="_blank" rel="noopener">{{ state.sponsor_logo_url }}</a>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - path of an uploaded asset, checked on save #}
             {%- else -%}
               -
             {%- endif %}

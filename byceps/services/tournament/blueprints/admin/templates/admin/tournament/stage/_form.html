@@ -191,7 +191,7 @@
 
     <div class="tournament-admin-form-actions">
       <button type="submit" class="button color-primary">{{ submit_label }}</button>
-      <a href="{{ cancel_url }}" class="button is-outlined">{{ _('Cancel') }}</a>
+      <a href="{{ cancel_url }}" class="button is-outlined">{{ _('Cancel') }}</a>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
     </div>
   </form>
 </div>

@@ -102,7 +102,7 @@
 {% macro render_tournament_subnav_item(url, label, icon_id, id, current_page_id) -%}
   {%- with is_current = (id == current_page_id) -%}
     <li>
-      <a class="tabs-tab{% if is_current %} tabs-tab--current{% endif %}" href="{{ url }}"{% if is_current %} aria-current="page"{% endif %}>
+      <a class="tabs-tab{% if is_current %} tabs-tab--current{% endif %}" href="{{ url }}"{% if is_current %} aria-current="page"{% endif %}>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
         <svg class="icon tournament-subnav-icon" aria-hidden="true" focusable="false">
           <use href="{{ tournament_icons_url }}#{{ icon_id }}"></use>
         </svg>

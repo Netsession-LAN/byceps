@@ -3,7 +3,7 @@
     {%- for item in breadcrumbs %}
       {%- if not loop.first %}<span>&rsaquo;</span>{% endif -%}
       {%- if item.url -%}
-      <a href="{{ item.url }}">{{ item.label }}</a>
+      <a href="{{ item.url }}">{{ item.label }}</a>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
       {%- else -%}
       <span>{{ item.label }}</span>
       {%- endif -%}
