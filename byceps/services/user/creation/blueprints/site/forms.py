@@ -15,7 +15,7 @@ from wtforms.validators import InputRequired, Length, ValidationError
 from byceps.services.consent.models import ConsentSubject, ConsentSubjectID
 from byceps.services.core.blueprints.common.forms import ScreenNameValidator
 from byceps.services.user import screen_name_validator, user_service
-from byceps.util.l10n import LocalizedForm
+from byceps.util.turnstile import TurnstileProtectedForm
 
 
 EMAIL_ADDRESS_PATTERN = re.compile(r'^.+?@.+?\..+?$')
@@ -36,7 +36,9 @@ def validate_screen_name_availability(form, field):
         raise ValidationError(lazy_gettext('This username is not available.'))
 
 
-class UserCreateForm(LocalizedForm):
+class UserCreateForm(TurnstileProtectedForm):
+    turnstile_action = 'user_create'
+
     screen_name = StringField(
         lazy_gettext('Username'),
         [
