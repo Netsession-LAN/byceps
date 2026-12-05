@@ -25,6 +25,8 @@ BYCEPS comes with a command-line tool for some tasks.
      - :ref:`Import users <Import Users>`
    * - ``byceps initialize-database``
      - :ref:`Initialize database <Initialize Database>`
+   * - ``byceps run-tournament-timers``
+     - :ref:`Run tournament timers <Run Tournament Timers>`
    * - ``flask shell``
      - :ref:`Run interactive shell <Run Interactive Shell>`
 
@@ -288,3 +290,26 @@ accessing the database (hopefully limiting the amount of accidental damage).
 .. code-block:: console
 
     $ uv run flask shell
+
+
+Run Tournament Timers
+=====================
+
+``byceps run-tournament-timers`` runs the time-driven tasks of the
+tournament system, e.g. it sends results the opponent did not confirm in
+time to the admins for review.
+
+Run it once:
+
+.. code-block:: console
+
+    $ uv run byceps run-tournament-timers
+
+Or keep it running and repeat the tasks every 60 seconds:
+
+.. code-block:: console
+
+    $ uv run byceps run-tournament-timers --every 60
+
+It reads the configuration file given in the environment variable
+``BYCEPS_CONFIG_FILE``.
