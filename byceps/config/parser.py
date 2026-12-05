@@ -72,6 +72,7 @@ def parse_config(
     byceps_config = BycepsConfig(
         data_path=data_path,
         locale=toml_config.locale,
+        max_content_length=toml_config.max_content_length,
         propagate_exceptions=toml_config.propagate_exceptions,
         secret_key=toml_config.secret_key,
         testing=testing,
