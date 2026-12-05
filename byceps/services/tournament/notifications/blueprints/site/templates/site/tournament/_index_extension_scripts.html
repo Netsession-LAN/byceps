@@ -1,0 +1,319 @@
+{%- if notification_prompt_enabled %}
+<script>
+  (() => {
+    const panel = document.querySelector('[data-notification-panel]');
+    if (!panel) {
+      return;
+    }
+
+    const browserEnableButton = panel.querySelector('[data-browser-push-enable]');
+    const browserDisableButton = panel.querySelector('[data-browser-push-disable]');
+    const discordEnableButton = panel.querySelector('[data-discord-dm-enable]');
+    const discordDisableButton = panel.querySelector('[data-discord-dm-disable]');
+    const browserStatusNode = panel.querySelector('[data-browser-push-status]');
+    const discordStatusNode = panel.querySelector('[data-discord-dm-status]');
+    const topSlot = document.querySelector('[data-notification-slot="top"]');
+    const bottomSlot = document.querySelector('[data-notification-slot="bottom"]');
+
+    const browserAvailable = panel.dataset.browserAvailable === 'true';
+    const browserPublicKey = panel.dataset.browserPublicKey;
+    const browserSubscribeUrl = panel.dataset.browserSubscribeUrl;
+    const browserUnsubscribeUrl = panel.dataset.browserUnsubscribeUrl;
+    const browserWorkerUrl = panel.dataset.browserWorkerUrl;
+    const browserWorkerScope = panel.dataset.browserWorkerScope;
+    const browserHasServerSubscription = panel.dataset.browserHasServerSubscription === 'true';
+
+    const discordAvailable = panel.dataset.discordAvailable === 'true';
+    const discordSubscribeUrl = panel.dataset.discordSubscribeUrl;
+    const discordUnsubscribeUrl = panel.dataset.discordUnsubscribeUrl;
+    const discordAccountConnected = panel.dataset.discordAccountConnected === 'true';
+
+    const state = {
+      browserEnabled: false,
+      discordEnabled: panel.dataset.discordHasSubscription === 'true',
+      showBrowserStatus: false,
+      showDiscordStatus: false,
+    };
+
+    const placePanel = () => {
+      const target = (state.browserEnabled || state.discordEnabled) ? bottomSlot : topSlot;
+      if (!target || panel.parentElement === target) {
+        return;
+      }
+      target.appendChild(panel);
+    };
+
+    const render = () => {
+      placePanel();
+
+      browserEnableButton.hidden = !browserAvailable || state.browserEnabled;
+      browserDisableButton.hidden = !browserAvailable || !state.browserEnabled;
+      discordEnableButton.hidden = !discordAvailable || state.discordEnabled;
+      discordDisableButton.hidden = !discordAvailable || !state.discordEnabled;
+      browserStatusNode.hidden = !state.showBrowserStatus || !browserStatusNode.textContent.trim();
+      discordStatusNode.hidden = !state.showDiscordStatus || !discordStatusNode.textContent.trim();
+    };
+
+    const setBrowserStatus = (text, visible = false) => {
+      browserStatusNode.textContent = text;
+      state.showBrowserStatus = visible;
+    };
+
+    const setDiscordStatus = (text, visible = false) => {
+      discordStatusNode.textContent = text;
+      state.showDiscordStatus = visible;
+    };
+
+    const urlBase64ToUint8Array = (base64String) => {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      return Uint8Array.from(rawData, (char) => char.charCodeAt(0));
+    };
+
+    const getBrowserPushRegistration = async (ensureRegistered = false) => {
+      const directRegistration = await navigator.serviceWorker.getRegistration(browserWorkerScope);
+      if (directRegistration) {
+        return directRegistration;
+      }
+
+      if (!ensureRegistered) {
+        return null;
+      }
+
+      return navigator.serviceWorker.register(browserWorkerUrl, { scope: browserWorkerScope });
+    };
+
+    const persistBrowserSubscriptionOnServer = async (subscription) => {
+      const response = await fetch(browserSubscribeUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(subscription.toJSON()),
+        credentials: 'same-origin',
+      });
+
+      if (!response.ok) {
+        throw new Error('subscribe_failed');
+      }
+    };
+
+    const syncBrowserState = async () => {
+      if (!browserAvailable) {
+        render();
+        return;
+      }
+
+      if (
+        !('serviceWorker' in navigator) ||
+        !('PushManager' in window) ||
+        !('Notification' in window)
+      ) {
+        state.browserEnabled = false;
+        setBrowserStatus({{ _('This browser does not support push notifications.')|tojson }}, true);
+        browserEnableButton.disabled = true;
+        render();
+        return;
+      }
+
+      const permission = Notification.permission;
+      if (permission === 'denied') {
+        state.browserEnabled = false;
+        setBrowserStatus({{ _('Browser notifications are blocked in the browser.')|tojson }}, true);
+        render();
+        return;
+      }
+
+      const registration = await getBrowserPushRegistration(false);
+      const localSubscription = registration
+        ? await registration.pushManager.getSubscription()
+        : null;
+
+      if (localSubscription) {
+        try {
+          await persistBrowserSubscriptionOnServer(localSubscription);
+          state.browserEnabled = true;
+          setBrowserStatus({{ _('Browser notifications are active in this browser.')|tojson }});
+          render();
+          return;
+        } catch (_error) {
+          state.browserEnabled = false;
+          setBrowserStatus({{ _('This browser is registered locally but could not be synchronized with the server.')|tojson }}, true);
+          render();
+          return;
+        }
+      }
+
+      state.browserEnabled = false;
+      if (permission === 'granted') {
+        setBrowserStatus(
+          browserHasServerSubscription
+            ? {{ _('Browser notifications are only active in other browsers or on other devices.')|tojson }}
+            : {{ _('This browser has no active notification subscription yet.')|tojson }}
+        );
+      } else {
+        setBrowserStatus(
+          browserHasServerSubscription
+            ? {{ _('Browser notifications are only active in other browsers or on other devices.')|tojson }}
+            : {{ _('Browser notifications are not enabled yet.')|tojson }}
+        );
+      }
+      render();
+    };
+
+    const registerBrowserSubscription = async () => {
+      const registration = await getBrowserPushRegistration(true);
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(browserPublicKey),
+        });
+      }
+
+      await persistBrowserSubscriptionOnServer(subscription);
+      state.browserEnabled = true;
+      setBrowserStatus({{ _('Browser notifications are active in this browser.')|tojson }});
+      render();
+    };
+
+    const unregisterBrowserSubscription = async () => {
+      const registration = await getBrowserPushRegistration(false);
+      if (!registration) {
+        state.browserEnabled = false;
+        setBrowserStatus({{ _('Browser notifications are disabled for this browser. The browser permission remains granted.')|tojson }});
+        render();
+        return;
+      }
+
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        state.browserEnabled = false;
+        setBrowserStatus({{ _('Browser notifications are disabled for this browser. The browser permission remains granted.')|tojson }});
+        render();
+        return;
+      }
+
+      const response = await fetch(browserUnsubscribeUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ endpoint: subscription.endpoint }),
+        credentials: 'same-origin',
+      });
+
+      if (!response.ok) {
+        throw new Error('unsubscribe_failed');
+      }
+
+      const unsubscribed = await subscription.unsubscribe();
+      const remainingSubscription = await registration.pushManager.getSubscription();
+      if (!unsubscribed || remainingSubscription) {
+        throw new Error('local_unsubscribe_failed');
+      }
+
+      state.browserEnabled = false;
+      setBrowserStatus({{ _('Browser notifications are disabled for this browser. The browser permission remains granted.')|tojson }});
+      render();
+    };
+
+    const subscribeDiscord = async () => {
+      const response = await fetch(discordSubscribeUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+      });
+
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        const error = new Error(payload.message || payload.error || 'subscribe_failed');
+        error.code = payload.error || 'subscribe_failed';
+        throw error;
+      }
+
+      state.discordEnabled = true;
+      setDiscordStatus({{ _('Discord notifications are active.')|tojson }});
+      render();
+    };
+
+    const unsubscribeDiscord = async () => {
+      const response = await fetch(discordUnsubscribeUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+      });
+
+      if (!response.ok) {
+        throw new Error('unsubscribe_failed');
+      }
+
+      state.discordEnabled = false;
+      setDiscordStatus({{ _('Discord notifications are disabled.')|tojson }});
+      render();
+    };
+
+    browserEnableButton.addEventListener('click', async () => {
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+          state.browserEnabled = false;
+          setBrowserStatus({{ _('Browser notifications were not allowed.')|tojson }}, true);
+          render();
+          return;
+        }
+        await registerBrowserSubscription();
+      } catch (_error) {
+        state.browserEnabled = false;
+        setBrowserStatus({{ _('Browser notifications could not be enabled.')|tojson }}, true);
+        render();
+      }
+    });
+
+    browserDisableButton.addEventListener('click', async () => {
+      try {
+        await unregisterBrowserSubscription();
+      } catch (_error) {
+        setBrowserStatus({{ _('Browser notifications could not be disabled.')|tojson }}, true);
+        render();
+      }
+    });
+
+    discordEnableButton.addEventListener('click', async () => {
+      try {
+        await subscribeDiscord();
+      } catch (error) {
+        if (!discordAccountConnected || error.code === 'discord_not_connected') {
+          setDiscordStatus({{ _('Please connect your Discord account before enabling Discord notifications.')|tojson }}, true);
+        } else if (error.code === 'not_eligible') {
+          setDiscordStatus({{ _('No Discord notifications are currently available for your current tournament participations.')|tojson }}, true);
+        } else {
+          setDiscordStatus({{ _('Discord notifications could not be enabled.')|tojson }}, true);
+        }
+        render();
+      }
+    });
+
+    discordDisableButton.addEventListener('click', async () => {
+      try {
+        await unsubscribeDiscord();
+      } catch (_error) {
+        setDiscordStatus({{ _('Discord notifications could not be disabled.')|tojson }}, true);
+        render();
+      }
+    });
+
+    if (discordAvailable) {
+      setDiscordStatus(
+        state.discordEnabled
+          ? {{ _('Discord notifications are active.')|tojson }}
+          : discordAccountConnected
+            ? {{ _('Discord notifications are not enabled yet.')|tojson }}
+            : {{ _('Discord account is not connected yet.')|tojson }}
+      );
+    }
+
+    render();
+    syncBrowserState();
+  })();
+</script>
+{%- endif %}
