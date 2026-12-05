@@ -1,0 +1,190 @@
+  <section class="tournament-bracket-view tournament-admin-stage-bracket-view">
+    <div class="tournament-panel tournament-bracket">
+      <div class="tournament-bracket-controls">
+        <button
+          type="button"
+          class="button tournament-bracket-fullscreen-toggle"
+          data-action="toggle-bracket-fullscreen"
+          aria-pressed="false"
+          aria-label="{{ _('Toggle fullscreen') }}"
+          title="{{ _('Toggle fullscreen') }}"
+          hidden
+        >
+          <span class="icon-expand" aria-hidden="true">
+            <svg class="icon"><use xlink:href="{{ tournament_icons_url }}#expand"></use></svg>
+          </span>
+          <span class="icon-compress" aria-hidden="true">
+            <svg class="icon"><use xlink:href="{{ tournament_icons_url }}#compress"></use></svg>
+          </span>
+        </button>
+      </div>
+      {%- for bracket_section in selected_stage_swiss_bracket_sections %}
+      <section class="tournament-bracket-section">
+        {%- if bracket_section.title %}
+        <h4 class="title tournament-bracket-section-title">{{ bracket_section.title }}</h4>
+        {%- endif %}
+        <div class="tournament-swiss-board">
+          <div class="tournament-swiss-stage">
+          <svg class="tournament-swiss-lines" aria-hidden="true"></svg>
+          {%- for round in bracket_section.rounds %}
+          <section class="tournament-swiss-column{% if round.is_sidecar %} is-sidecar{% endif %}">
+            <header class="tournament-swiss-column-head">
+              <h5 class="tournament-swiss-column-title">{{ round.display_title }}</h5>
+            </header>
+            <div class="tournament-swiss-column-body">
+              {%- for block in round.blocks %}
+              {%- if block.kind == 'pool' %}
+              {%- set pool = block.item %}
+              <article
+                class="tournament-swiss-pool tournament-swiss-pool--{{ pool.tone }}"
+                data-swiss-node-id="{{ pool.id }}"
+                data-swiss-row-position="{{ pool.row_position }}"
+                data-swiss-winner-target-id="{{ pool.winner_target_id }}"
+                data-swiss-loser-target-id="{{ pool.loser_target_id }}"
+              >
+                <header class="tournament-swiss-pool-head">
+                  <span class="tournament-swiss-pool-label">{{ pool.label }}</span>
+                  <span class="tournament-swiss-pool-meta">{{ ngettext('%(num)s player', '%(num)s players', pool.participant_count) if tournament.registration_mode.value == 'solo' else ngettext('%(num)s team', '%(num)s teams', pool.participant_count) }}</span>
+                </header>
+                <div class="tournament-swiss-pool-body">
+                  {%- for item in pool.matches %}
+                  {%- set top_slot = item.slots[0] if item.slots|length > 0 else none %}
+                  {%- set bottom_slot = item.slots[1] if item.slots|length > 1 else none %}
+                  {%- set top_participant = top_slot.participant if top_slot else none %}
+                  {%- set bottom_participant = bottom_slot.participant if bottom_slot else none %}
+                  {%- set top_slot_image_url = none %}
+                  {%- if top_participant and top_participant.type.value == 'team' and top_participant.logo_url %}
+                    {%- set top_slot_image_url = top_participant.logo_url %}
+                  {%- elif top_participant and top_participant.user_id %}
+                    {%- set top_slot_user = selected_stage_users_by_id.get(top_participant.user_id) %}
+                    {%- if top_slot_user and top_slot_user.avatar_url %}
+                      {%- set top_slot_image_url = top_slot_user.avatar_url %}
+                    {%- endif %}
+                  {%- endif %}
+                  {%- set bottom_slot_image_url = none %}
+                  {%- if bottom_participant and bottom_participant.type.value == 'team' and bottom_participant.logo_url %}
+                    {%- set bottom_slot_image_url = bottom_participant.logo_url %}
+                  {%- elif bottom_participant and bottom_participant.user_id %}
+                    {%- set bottom_slot_user = selected_stage_users_by_id.get(bottom_participant.user_id) %}
+                    {%- if bottom_slot_user and bottom_slot_user.avatar_url %}
+                      {%- set bottom_slot_image_url = bottom_slot_user.avatar_url %}
+                    {%- endif %}
+                  {%- endif %}
+                  <a
+                    class="tournament-swiss-match{% if item.result %} is-completed{% endif %}"
+                    href="{{ url_for('.match_view', party_id=party.id, tournament_id=tournament.id, match_id=item.match.id, return_to='stages', stage_id=selected_stage.id) }}"
+                    title="{{ item.match_label }}"
+                  >
+                    <div class="tournament-swiss-match-meta">
+                      <span class="tournament-swiss-match-label">{{ item.match_label }}</span>
+                      <span class="tournament-swiss-match-state">{{ item.match.state|tournament_label }}</span>
+                    </div>
+                    <div class="tournament-swiss-match-slots">
+                      <span
+                        class="tournament-swiss-match-slot{% if item.result and item.result.winner_slot == 1 %} is-winner{% endif %}"
+                        {% if top_participant %}data-participant-id="{{ top_participant.id }}"{% endif %}
+                      >
+                        {%- if top_slot and top_slot.is_bye %}
+                        <span class="tournament-bracket-name tournament-bracket-name--bye tournament-bye-label">{{ _('Bye') }}</span>
+                        {%- elif not top_participant %}
+                        <span class="tournament-bracket-name tournament-bracket-name--tbd">{{ _('open') }}</span>
+                        {%- else %}
+                        <span class="tournament-bracket-slot-main">
+                          <span class="tournament-bracket-avatar{% if not top_slot_image_url %} is-placeholder{% endif %}">
+                            {%- if top_slot_image_url %}
+                            <img src="{{ top_slot_image_url }}" alt="{{ _('Logo') }}" loading="lazy">
+                            {%- endif %}
+                          </span>
+                          <span class="tournament-bracket-name{% if item.result and item.result.winner_slot == 1 %} tournament-bracket-name--winner{% endif %}">
+                            {{ top_participant.name if top_participant else _('open') }}
+                          </span>
+                        </span>
+                        <span class="tournament-bracket-slot-right">
+                          {%- if top_slot and top_slot.points %}
+                          <span class="tournament-bracket-points">{{ top_slot.points }}</span>
+                          {%- endif %}
+                        </span>
+                        {%- endif %}
+                      </span>
+                      <span
+                        class="tournament-swiss-match-slot{% if item.result and item.result.winner_slot == 2 %} is-winner{% endif %}"
+                        {% if bottom_participant %}data-participant-id="{{ bottom_participant.id }}"{% endif %}
+                      >
+                        {%- if bottom_slot and bottom_slot.is_bye %}
+                        <span class="tournament-bracket-name tournament-bracket-name--bye tournament-bye-label">{{ _('Bye') }}</span>
+                        {%- elif not bottom_participant %}
+                        <span class="tournament-bracket-name tournament-bracket-name--tbd">{{ _('open') }}</span>
+                        {%- else %}
+                        <span class="tournament-bracket-slot-main">
+                          <span class="tournament-bracket-avatar{% if not bottom_slot_image_url %} is-placeholder{% endif %}">
+                            {%- if bottom_slot_image_url %}
+                            <img src="{{ bottom_slot_image_url }}" alt="{{ _('Logo') }}" loading="lazy">
+                            {%- endif %}
+                          </span>
+                          <span class="tournament-bracket-name{% if item.result and item.result.winner_slot == 2 %} tournament-bracket-name--winner{% endif %}">
+                            {{ bottom_participant.name if bottom_participant else _('open') }}
+                          </span>
+                        </span>
+                        <span class="tournament-bracket-slot-right">
+                          {%- if bottom_slot and bottom_slot.points %}
+                          <span class="tournament-bracket-points">{{ bottom_slot.points }}</span>
+                          {%- endif %}
+                        </span>
+                        {%- endif %}
+                      </span>
+                    </div>
+                  </a>
+                  {%- endfor %}
+                </div>
+              </article>
+              {%- else %}
+              {%- set outcome = block.item %}
+              <article
+                class="tournament-swiss-outcome tournament-swiss-outcome--{{ outcome.tone }}"
+                data-swiss-node-id="{{ outcome.id }}"
+                data-swiss-row-position="{{ outcome.row_position }}"
+              >
+                <header class="tournament-swiss-outcome-head">{{ outcome.label }}</header>
+                <div class="tournament-swiss-outcome-body">
+                  {%- if outcome.participants %}
+                  <div class="tournament-swiss-outcome-list">
+                    {%- for row in outcome.participants %}
+                    <div
+                      class="tournament-swiss-outcome-entry"
+                      data-participant-id="{{ row.participant.id }}"
+                    >
+                      <span class="tournament-bracket-slot-main">
+                        <span class="tournament-bracket-avatar{% if not row.image_url %} is-placeholder{% endif %}">
+                          {%- if row.image_url %}
+                          <img src="{{ row.image_url }}" alt="{{ row.image_alt or _('Logo') }}" loading="lazy">
+                          {%- endif %}
+                        </span>
+                        <span class="tournament-bracket-name">{{ row.participant.name }}</span>
+                      </span>
+                      <span class="tournament-bracket-slot-right">
+                        <span class="tournament-bracket-points">{{ row.points }}</span>
+                      </span>
+                    </div>
+                    {%- endfor %}
+                    {%- for _pending in range(outcome.pending_count) %}
+                    <div class="tournament-swiss-outcome-entry is-tbd">
+                      <span class="tournament-bracket-name tournament-bracket-name--tbd">{{ _('open') }}</span>
+                    </div>
+                    {%- endfor %}
+                  </div>
+                  {%- else %}
+                  {{ ngettext('%(num)s player', '%(num)s players', outcome.count) if tournament.registration_mode.value == 'solo' else ngettext('%(num)s team', '%(num)s teams', outcome.count) }}
+                  {%- endif %}
+                </div>
+              </article>
+              {%- endif %}
+              {%- endfor %}
+            </div>
+          </section>
+          {%- endfor %}
+          </div>
+        </div>
+      </section>
+      {%- endfor %}
+    </div>
+  </section>

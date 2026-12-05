@@ -1,0 +1,48 @@
+{% extends 'layout/base.html' %}
+{% from 'site/tournament/_tournament_header.html' import render_tournament_header %}
+{% set page_title = [tournament.title, _('Register team')] %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('tournament.static', filename='style/tournament.css') }}">
+{% endblock %}
+
+{% block subnav %}
+{% endblock %}
+
+{% block body %}
+  {{ render_tournament_header(tournament, 'overview', crumb_label=_('Register team'), show_bracket_tab=not hide_bracket_tab, show_preliminaries_tab=show_preliminaries_tab|default(false)) }}
+
+  <section class="tournament-grid two-cols tournament-team-registration-grid">
+    <section class="tournament-panel">
+      <h2 class="tournament-team-registration-title">{{ _('Create team') }}</h2>
+      <p class="dimmed tournament-team-registration-copy">{{ _('Create a new team and register it for this tournament right away. The team logo can be set afterwards in the settings.') }}</p>
+
+      <form action="{{ url_for('tournament.create_team', slug=tournament.slug) }}" method="post" enctype="multipart/form-data" class="tournament-inline-form">
+        <label class="form-label" for="name">{{ _('Team name') }}</label>
+        <input id="name" class="form-control" type="text" name="name" maxlength="120" required autofocus>
+
+        <div class="button-row tournament-team-registration-actions">
+          <button type="submit" class="button color-primary">{{ _('Create team') }}</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="tournament-panel">
+      <h2 class="tournament-team-registration-title">{{ _('Enter invite code') }}</h2>
+      <p class="dimmed tournament-team-registration-copy">{{ _('If a team already exists, join it here with the invite code.') }}</p>
+
+      <form action="{{ url_for('tournament.join_team', slug=tournament.slug) }}" method="post" class="tournament-inline-form">
+        <label class="form-label" for="invite_code">{{ _('Invite code') }}</label>
+        <input id="invite_code" class="form-control" type="text" name="invite_code" maxlength="32" required>
+
+        <div class="button-row tournament-team-registration-actions">
+          <button type="submit" class="button color-primary">{{ _('Join team') }}</button>
+        </div>
+      </form>
+    </section>
+  </section>
+
+  <div class="button-row mt">
+    <a href="{{ url_for('tournament.view_overview', slug=tournament.slug) }}" class="button is-outlined">{{ _('Back') }}</a>
+  </div>
+{% endblock %}

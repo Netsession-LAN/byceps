@@ -1,0 +1,116 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_field_macros.html' import render_admin_multiselect, render_check_field, render_field %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Create tournament'), _('Basic data')] %}
+
+{% block before_body %}
+  {{ render_backlink(url_for('.index', party_id=party.id), _('Tournaments')) }}
+  {{ super() }}
+{% endblock %}
+
+{% block body %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': _('Create tournament'), 'url': none},
+      {'label': _('Basic data'), 'url': none},
+    ],
+    party.title,
+    _('Create tournament'),
+    _('Step 2 of 4: Assign title, URL, logos and other visible master data. Optionally, you can prepare the Discord forum thread right away.'),
+    '2/4',
+    'status-draft',
+    [
+    ]
+  ) }}
+  {% include 'admin/tournament/wizard/_steps.html' %}
+
+  <form action="{{ url_for('.create_wizard_details_submit', party_id=party.id) }}" method="post">
+    <div class="tournament-admin-form-shell">
+      <section class="box tournament-admin-form-section">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <h2 class="tournament-admin-form-section-title">{{ _('Basic data') }}</h2>
+            <p class="tournament-admin-form-section-text">{{ _('This information is visible in the admin and later on the tournament page.') }}</p>
+          </div>
+        </div>
+
+        <div class="tournament-admin-form-grid">
+          {{ render_field(form.title, _('Visible main title of the tournament.'), autofocus='autofocus') }}
+          {{ render_field(form.slug, _('Unique URL part of the tournament, for example cs2-5on5. Preferably do not change it after creation.')) }}
+          {{ render_field(form.subtitle, _('Optional subtitle, for example mode, skill bracket or note.')) }}
+          {{ render_field(form.game, _('Game or discipline, for example CS2, Valorant or FIFA.')) }}
+          {{ render_field(form.tournament_logo_url, _('Tournament logos are managed via Logos > Tournament logos.')) }}
+          {{ render_check_field(form.is_sponsored, _('If active, "Sponsored by" with the sponsor logo is shown below the title in the user view.')) }}
+          <div id="tournament-sponsor-logo-field">
+            {{ render_field(form.sponsor_logo_url, _('Sponsor logos are managed via Logos > Tournament sponsor logos.')) }}
+          </div>
+          {{ render_field(form.rules_template_slug, _('Optional rule template for displaying the tournament rules in the frontend.')) }}
+        </div>
+      </section>
+
+      {%- include 'admin/tournament/wizard/_details_extension.html' ignore missing %}
+    </div>
+
+    <div class="tournament-admin-form-actions">
+      <a href="{{ url_for('.create_wizard_format', party_id=party.id) }}" class="button is-outlined">{{ _('Back') }}</a>
+      <button type="submit" class="button color-primary">{{ _('Next') }}</button>
+    </div>
+  </form>
+
+  <script>
+    (() => {
+      const formElement = document.querySelector('form');
+      if (!formElement) {
+        return;
+      }
+
+      const titleInput = formElement.querySelector('input[name="title"]');
+      const slugInput = formElement.querySelector('input[name="slug"]');
+      if (!titleInput || !slugInput) {
+        return;
+      }
+
+      const slugify = (value) => {
+        return value
+          .toLowerCase()
+          .normalize('NFKD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .substring(0, 60);
+      };
+
+      let autoMode = !slugInput.value;
+
+      const updateSlug = () => {
+        if (!autoMode) {
+          return;
+        }
+        slugInput.value = slugify(titleInput.value);
+      };
+
+      titleInput.addEventListener('input', updateSlug);
+      slugInput.addEventListener('input', () => {
+        const generated = slugify(titleInput.value);
+        autoMode = !slugInput.value || slugInput.value === generated;
+      });
+
+      updateSlug();
+
+      const sponsoredField = formElement.querySelector('input[name="is_sponsored"]');
+      const sponsorLogoField = document.getElementById('tournament-sponsor-logo-field');
+      if (sponsoredField && sponsorLogoField) {
+        const updateSponsorVisibility = () => {
+          sponsorLogoField.style.display = sponsoredField.checked ? '' : 'none';
+        };
+        sponsoredField.addEventListener('change', updateSponsorVisibility);
+        updateSponsorVisibility();
+      }
+    })();
+  </script>
+{% endblock %}

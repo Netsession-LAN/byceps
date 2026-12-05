@@ -1,0 +1,66 @@
+﻿{% from 'macros/forms.html' import form_field_errors %}
+
+{% macro render_help(text) -%}
+  <details class="tournament-admin-help">
+    <summary class="tournament-admin-help-summary" title="{{ _('Show explanation') }}">i</summary>
+    <div class="tournament-admin-help-popover">{{ text }}</div>
+  </details>
+{%- endmacro %}
+
+{% macro render_field(field, help_text, class='', label=none) -%}
+  {%- set extra_class = ' tournament-admin-number-input' if field.type in ['IntegerField', 'DecimalField', 'FloatField'] else '' -%}
+  <div class="form-control-block{% if field.errors %} invalid{% endif %}">
+    <div class="tournament-admin-field-head">
+      {{ field.label(label, class='form-label tournament-admin-form-label') }}
+      {{ render_help(help_text) }}
+    </div>
+    {{ field(class=('form-control ' + class + extra_class).strip(), **kwargs) }}
+    {{ form_field_errors(field) }}
+  </div>
+{%- endmacro %}
+
+{% macro render_check_field(field, help_text, label=none) -%}
+  <div class="form-control-block{% if field.errors %} invalid{% endif %} tournament-admin-check-field">
+    {#- the checkbox carries its label as a sentence, help next to it #}
+    <div class="tournament-admin-field-head">
+      <label class="form-check-label">{{ field() }} <span>{{ label or field.label.text }}</span></label>
+      {{ render_help(help_text) }}
+    </div>
+    {{ form_field_errors(field) }}
+  </div>
+{%- endmacro %}
+
+{% macro render_admin_multiselect(field, help_text) -%}
+  <div class="form-control-block{% if field.errors %} invalid{% endif %}">
+    <div class="tournament-admin-field-head">
+      <span class="form-label tournament-admin-form-label">{{ field.label.text }}</span>
+      {{ render_help(help_text) }}
+    </div>
+
+    <details class="tournament-admin-multiselect" data-admin-multiselect>
+      <summary class="tournament-admin-multiselect-summary">
+        <span class="tournament-admin-multiselect-summary-text" data-admin-summary>
+          {{ field.label.text }}
+        </span>
+      </summary>
+
+      <div class="tournament-admin-multiselect-panel">
+        {%- for choice in field %}
+        <label class="tournament-admin-multiselect-option">
+          <input
+            type="checkbox"
+            name="{{ field.name }}"
+            value="{{ choice.data }}"
+            data-label="{{ choice.label.text }}"
+            {% if choice.checked %}checked{% endif %}
+          >
+          <span>{{ choice.label.text }}</span>
+        </label>
+        {%- endfor %}
+      </div>
+    </details>
+
+    <div class="tournament-admin-selected-tags" data-admin-tags></div>
+    {{ form_field_errors(field) }}
+  </div>
+{%- endmacro %}

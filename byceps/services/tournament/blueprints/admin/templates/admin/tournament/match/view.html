@@ -1,0 +1,586 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_field_macros.html' import render_help %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Tournaments'), tournament.title, _('Matches') if parent_return_to == 'matches' else _('Stages'), match_label] %}
+
+{% block before_body %}
+  {{ render_backlink(back_url, back_label) }}{% include 'admin/tournament/match/_round_nav.html' %}
+  {{ super() }}
+{% endblock %}
+
+{% block body %}
+  {%- set slots_editable = tournament.status.value == 'draft' and not result and match.state.value in ['pending', 'ready'] %}{#- the server allows slot changes only in a draft, before any result #}
+  {%- set slot_1 = slots[0] if slots|length > 0 else none %}
+  {%- set slot_2 = slots[1] if slots|length > 1 else none %}
+  {%- set is_ffa_scoring = stage and stage.type.value in ['ffa_simple', 'ffa_single_elimination'] %}
+  {%- set is_flatout2_result_match = stage and stage.type.value == 'ffa_flatout2_single_elimination' %}
+  {%- set participant_1 = participants_by_id.get(slot_1.participant_id) if slot_1 and slot_1.participant_id else none %}
+  {%- set participant_2 = participants_by_id.get(slot_2.participant_id) if slot_2 and slot_2.participant_id else none %}
+  {%- set occupied_slot_count = slots|selectattr('participant_id')|list|length %}
+  {%- set slot_scores = result.score.get('slots', {}) if result and result.score else {} %}
+  {%- set slot_placements = result.ranking.get('placements', {}) if result and result.ranking else {} %}
+  {%- set slot_points = result.ranking.get('points', {}) if result and result.ranking else {} %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': tournament.title, 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='overview')},
+      {'label': _('Matches') if parent_return_to == 'matches' else _('Stages'), 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='matches') if parent_return_to == 'matches' else url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages')},
+      {'label': stage.name, 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages', stage_id=stage.id)} if parent_return_to != 'matches' and stage else none,
+      {'label': match_label, 'url': none},
+    ]|reject('equalto', none)|list,
+    tournament.title,
+    (stage.name ~ ' · ' if stage else '') ~ match_label,
+    _('Match status, slot lineup and admin interventions for this single match.'),
+    match.state|tournament_label,
+    match.state|tournament_status_class,
+    [
+      {'label': _('Stage'), 'value': stage.name if stage else '-'},
+      {'label': _('Scheduled for'), 'value': match.scheduled_at|tournament_datetime},
+      {'label': _('Round'), 'value': match.round_no},
+      {'label': _('Match no.'), 'value': match.match_no},
+    ]
+  ) }}
+
+  <section class="box tournament-admin-form-section block">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h2 class="tournament-admin-form-section-title">{{ _('Slot overview') }}</h2>
+        <p class="tournament-admin-form-section-text">{{ _('Overview of the current lineup and result status of this match.') }}</p>
+      </div>
+    </div>
+
+    {%- if not is_ffa_scoring and not is_flatout2_result_match %}
+    <div class="tournament-admin-match-duel">
+      <article class="tournament-admin-match-party-card{% if result and result.winner_slot == 1 %} is-winner{% endif %}">
+        <span class="tournament-admin-match-party-label">{{ _('Slot') }} 1</span>
+        <strong class="tournament-admin-match-party-name">{{ participant_1.name if participant_1 else (_('Bye') if match.state.value == 'completed' else _('open')) }}</strong>
+        <span class="tournament-admin-match-party-meta">
+          {% if slot_1 and slot_1.source_match_slot_id %}{{ _('Assigned automatically') }}{% elif slots_editable %}{{ _('Manually manageable') }}{% endif %}
+        </span>
+      </article>
+
+      <div class="tournament-admin-match-duel-vs">
+        <span>VS</span>
+        {%- if result and result.score and result.score.get('display') %}
+        <small>{{ result.score.get('display') }}</small>
+        {%- endif %}
+      </div>
+
+      <article class="tournament-admin-match-party-card{% if result and result.winner_slot == 2 %} is-winner{% endif %}">
+        <span class="tournament-admin-match-party-label">{{ _('Slot') }} 2</span>
+        <strong class="tournament-admin-match-party-name">{{ participant_2.name if participant_2 else (_('Bye') if match.state.value == 'completed' else _('open')) }}</strong>
+        <span class="tournament-admin-match-party-meta">
+          {% if slot_2 and slot_2.source_match_slot_id %}{{ _('Assigned automatically') }}{% elif slots_editable %}{{ _('Manually manageable') }}{% endif %}
+        </span>
+      </article>
+    </div>
+    {%- elif is_ffa_scoring %}
+    <table class="itemlist is-vcentered is-wide tournament-admin-match-slot-table">
+      <thead>
+        <tr>
+          <th>{{ _('Slot') }}</th>
+          <th>{{ _('Participants') }}</th>
+          <th>{{ _('Place') }}</th>
+          <th>{{ _('Points') }}</th>
+          <th>{{ _('Kills') }}</th>
+          <th>{{ _('Status') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {%- for slot in slots %}
+        {%- set participant = participants_by_id.get(slot.participant_id) if slot.participant_id else none %}
+        <tr>
+          <td>{{ slot.slot_no }}</td>
+          <td>{{ participant.name if participant else _('open') }}</td>
+          <td>{{ slot_placements.get(slot.slot_no|string, slot_placements.get(slot.slot_no, '-')) }}</td>
+          <td>{{ slot_points.get(slot.slot_no|string, slot_points.get(slot.slot_no, '-')) }}</td>
+          <td>{{ slot_scores.get(slot.slot_no|string, slot_scores.get(slot.slot_no, '-')) }}</td>
+          <td>
+            {%- if result and result.winner_slot == slot.slot_no %}
+              {{ _('Won') }}
+            {%- elif participant %}
+              <span class="dimmed">{{ _('Participants') }}</span>
+            {%- else %}
+              <span class="dimmed">{{ _('open') }}</span>
+            {%- endif %}
+          </td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+    {%- else %}
+    <table class="itemlist is-vcentered is-wide tournament-admin-match-slot-table">
+      <thead>
+        <tr>
+          <th>{{ _('Slot') }}</th>
+          <th>{{ _('Participants') }}</th>
+          <th>{{ _('Rank') }}</th>
+          <th>{{ _('Points') }}</th>
+          <th>{{ _('Status') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {%- for slot in slots %}
+        {%- set participant = participants_by_id.get(slot.participant_id) if slot.participant_id else none %}
+        <tr>
+          <td>{{ slot.slot_no }}</td>
+          <td>{{ participant.name if participant else _('open') }}</td>
+          <td>{{ slot_placements.get(slot.slot_no|string, slot_placements.get(slot.slot_no, '-')) }}</td>
+          <td>{{ slot_points.get(slot.slot_no|string, slot_points.get(slot.slot_no, 0)) }}</td>
+          <td>
+            {%- if result and result.winner_slot == slot.slot_no %}
+              {{ _('Won') }}
+            {%- elif participant %}
+              <span class="dimmed">{{ _('Participants') }}</span>
+            {%- else %}
+              <span class="dimmed">{{ _('open') }}</span>
+            {%- endif %}
+          </td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+    {%- endif %}
+
+    {%- if result %}
+    {%- include 'admin/tournament/match/_result_line.html' %}
+    {%- endif %}
+  </section>
+
+  {%- if is_flatout2_stage %}
+  <section class="box tournament-admin-form-section block">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h2 class="tournament-admin-form-section-title">{{ _('FlatOut 2 setup') }}</h2>
+        <p class="tournament-admin-form-section-text">{{ _('Host selection for this match and the race setup of the current round.') }}</p>
+      </div>
+    </div>
+
+    {%- if match.round_no < ((stage.settings or {}).get('round_count') or 0)|int %}
+    <div class="tournament-admin-form-callout">
+      <strong>{{ _('Important:') }}</strong>
+      {{ _('The top 3 of each heat qualify for the next round.') }}
+    </div>
+    {%- endif %}
+
+    {%- if can_referee %}
+    <form action="{{ url_for('.match_host_set', party_id=party.id, tournament_id=tournament.id, match_id=match.id) }}" method="post" class="tournament-admin-stacked-form tournament-admin-card-form">
+      <div class="form-field">
+        <div class="tournament-admin-field-head">
+          <label class="form-label tournament-admin-form-label">{{ _('Host') }}</label>
+          {{ render_help(_('The selected host receives a separate notification with the race data of this round.')) }}
+        </div>
+        <select class="form-control" name="host_participant_id">
+          <option value="">{{ _('Please choose') }}</option>
+          {%- for slot in slots %}{%- set participant = participants_by_id.get(slot.participant_id) if slot.participant_id else none %}
+            {%- if participant %}
+            <option value="{{ participant.id }}"{% if current_host_participant_id == participant.id|string %} selected{% endif %}>{{ participant.name }}</option>
+            {%- endif %}{%- endfor %}
+        </select>
+      </div>
+      <div class="button-row">
+        <button type="submit" class="button">{{ _('Save host') }}</button>
+      </div>
+    </form>
+    {%- endif %}
+
+    <table class="itemlist is-vcentered is-wide mt">
+      <thead>
+        <tr>
+          <th>{{ _('Race') }}</th>
+          <th>{{ _('Mode') }}</th>
+          <th>{{ _('Track') }}</th>
+          <th>{{ _('Vehicle') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {%- for race in flatout2_round_races %}
+        <tr>
+          <td>{{ _('Race') }} {{ loop.index }}</td>
+          <td>{{ race.mode_label if race.mode_label else '-' }}</td>
+          <td>{{ race.track if race.track else '-' }}</td>
+          <td>{{ race.vehicle if race.vehicle else '-' }}</td>
+        </tr>
+      {%- else %}
+        <tr>
+          <td colspan="4" class="dimmed">{{ _('No race setup has been stored for this round yet.') }}</td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+  </section>
+  {%- endif %}
+
+  {%- if can_referee %}
+  {%- if slots_editable and g.user.has_permission('tournament.manage') %}
+  <section class="box tournament-admin-form-section block">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <div class="tournament-admin-field-head">
+          <h2 class="tournament-admin-form-section-title">{{ _('Slot lineup') }}</h2>
+          {{ render_help(_('Only slots without a feeder link can be edited manually. Feeder slots are filled automatically from previous matches.')) }}
+        </div>
+        <p class="tournament-admin-form-section-text">{{ _('Here you can correct open or manually managed slots and optionally add a comment.') }}</p>
+      </div>
+    </div>
+
+    <table class="itemlist is-vcentered is-wide tournament-admin-match-slot-table">
+      <thead>
+        <tr>
+          <th>{{ _('Slot') }}</th>
+          <th>{{ _('Participants') }}</th>
+          <th>{{ _('Hint') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {%- for slot in slots %}
+        <tr>
+          <td>{{ slot.slot_no }}</td>
+          <td>
+            <form action="{{ url_for('.match_slot_set', party_id=party.id, tournament_id=tournament.id, match_id=match.id, slot_no=slot.slot_no, return_to='match', parent_return_to=parent_return_to, parent_stage_id=parent_stage_id) }}" method="post" class="tournament-admin-match-slot-form">
+              <input type="hidden" name="return_to" value="match">
+              <input type="hidden" name="parent_return_to" value="{{ parent_return_to }}">
+              {%- if parent_stage_id %}
+              <input type="hidden" name="parent_stage_id" value="{{ parent_stage_id }}">
+              {%- endif %}
+              <div class="tournament-admin-match-slot-form-fields">
+                <select class="form-control" name="participant_id"{% if slot.source_match_slot_id %} disabled{% endif %}>
+                  <option value="">{{ _('Bye / open') }}</option>
+                  {%- for participant in participants %}
+                  <option value="{{ participant.id }}"{% if participant.id == slot.participant_id %} selected{% endif %}>{{ participant.name }}</option>
+                  {%- endfor %}
+                </select>
+                <input class="form-control" type="text" name="comment" placeholder="{{ _('Comment (optional)') }}">
+              </div>
+              <button type="submit" class="button is-compact"{% if slot.source_match_slot_id %} disabled{% endif %}>{{ _('Save') }}</button>
+            </form>
+          </td>
+          <td>
+            {%- if slot.source_match_slot_id %}
+            <span class="dimmed">{{ _('Automatic') }}</span>
+            {%- else %}
+            <span class="dimmed">-</span>
+            {%- endif %}
+          </td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+  </section>
+  {%- endif %}
+  <div class="tournament-admin-action-grid block">
+    {%- if match.state.value != 'pending' %}<section class="box tournament-admin-form-section">
+      <div class="tournament-admin-form-section-head">
+        <div>
+          <div class="tournament-admin-field-head">
+            <h3 class="tournament-admin-form-section-title">{{ _('Correct result') if match.state.value == 'completed' else (_('Resolve dispute: enter result') if match.state.value in ['disputed', 'needs_admin_review'] else _('Submit result')) }}</h3>
+            {%- if is_flatout2_result_match %}
+            {{ render_help(_('Sets or overrides a match result. For FlatOut 2, the total points per participant are recorded; the match ranking is calculated automatically from them.')) }}
+            {%- elif is_ffa_scoring %}
+            {{ render_help(_('Sets or overrides a match result. For FFA scoring stages, in-game placement and kills are recorded per slot. Tournament points are derived automatically from the stage scheme.')) }}
+            {%- else %}
+            {{ render_help(_('Sets or overrides a match result for this duel.')) }}
+            {%- endif %}
+          </div>
+        </div>
+      </div>
+      <form action="{{ url_for('.match_set_result', party_id=party.id, tournament_id=tournament.id, match_id=match.id, return_to='match', parent_return_to=parent_return_to, parent_stage_id=parent_stage_id) }}" method="post" class="tournament-admin-stacked-form tournament-admin-card-form">
+        <input type="hidden" name="return_to" value="match"><input type="hidden" name="idempotency_key" value="admin-result-{{ g.user.id }}-v{{ match.lock_version }}">
+        <input type="hidden" name="parent_return_to" value="{{ parent_return_to }}">
+        {%- if parent_stage_id %}
+        <input type="hidden" name="parent_stage_id" value="{{ parent_stage_id }}">
+        {%- endif %}
+        {%- if not is_ffa_scoring and not is_flatout2_result_match %}
+        <div class="tournament-admin-match-score-grid">
+          <div class="form-field">
+            <div class="tournament-admin-field-head">
+              <label class="form-label tournament-admin-form-label">{{ participant_1.name if participant_1 else (_('Slot') ~ ' 1') }}</label>
+              {{ render_help(_('Score for the left side of this match.')) }}
+            </div>
+            <input class="form-control tournament-admin-number-input" type="number" name="slot_1_points" min="0" max="999" required>
+          </div>
+          <div class="form-field">
+            <div class="tournament-admin-field-head">
+              <label class="form-label tournament-admin-form-label">{{ participant_2.name if participant_2 else (_('Slot') ~ ' 2') }}</label>
+              {{ render_help(_('Score for the right side of this match.')) }}
+            </div>
+            <input class="form-control tournament-admin-number-input" type="number" name="slot_2_points" min="0" max="999" required>
+          </div>
+        </div>
+        {%- elif is_ffa_scoring %}
+        <table class="itemlist is-vcentered is-wide tournament-admin-match-slot-table">
+          <thead>
+            <tr>
+              <th>{{ _('Slot') }}</th>
+              <th>{{ _('Participants') }}</th>
+              <th>{{ _('In-game placement') }}</th>
+              <th>{{ _('Kills') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+          {%- for slot in slots %}
+            {%- set participant = participants_by_id.get(slot.participant_id) if slot.participant_id else none %}
+            {%- if participant %}
+            <tr>
+              <td>{{ slot.slot_no }}</td>
+              <td>{{ participant.name }}</td>
+              <td>
+                <select
+                  class="form-control"
+                  name="placement_slot_{{ slot.slot_no }}"
+                  data-ffa-placement-select
+                  data-slot-no="{{ slot.slot_no }}"
+                  required
+                >
+                  <option value="">{{ _('Please choose') }}</option>
+                  {%- set selected_placement = slot_placements.get(slot.slot_no|string, slot_placements.get(slot.slot_no, '')) %}
+                  {%- for placement in range(1, occupied_slot_count + 1) %}
+                  <option value="{{ placement }}"{% if selected_placement|string == placement|string %} selected{% endif %}>{{ _('Place') }} {{ placement }}</option>
+                  {%- endfor %}
+                </select>
+              </td>
+              <td>
+                <input
+                  class="form-control tournament-admin-number-input"
+                  type="number"
+                  name="kills_slot_{{ slot.slot_no }}"
+                  min="0"
+                  max="999"
+                  value="{{ slot_scores.get(slot.slot_no|string, slot_scores.get(slot.slot_no, '')) }}"
+                  required
+                >
+              </td>
+            </tr>
+            {%- endif %}
+          {%- endfor %}
+          </tbody>
+        </table>
+        {%- else %}
+        <table class="itemlist is-vcentered is-wide tournament-admin-match-slot-table">
+          <thead>
+            <tr>
+              <th>{{ _('Slot') }}</th>
+              <th>{{ _('Participants') }}</th>
+              <th>{{ _('Points') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+          {%- for slot in slots %}
+            {%- set participant = participants_by_id.get(slot.participant_id) if slot.participant_id else none %}
+            {%- if participant %}
+            <tr>
+              <td>{{ slot.slot_no }}</td>
+              <td>{{ participant.name }}</td>
+              <td>
+                <input
+                  class="form-control tournament-admin-number-input"
+                  type="number"
+                  name="points_slot_{{ slot.slot_no }}"
+                  min="0"
+                  max="9999"
+                  value="{{ slot_points.get(slot.slot_no|string, slot_points.get(slot.slot_no, '')) }}"
+                  required
+                >
+              </td>
+            </tr>
+            {%- endif %}
+          {%- endfor %}
+          </tbody>
+        </table>
+        {%- endif %}
+        <div class="form-field">
+          <div class="tournament-admin-field-head">
+            <label class="form-label tournament-admin-form-label">{{ _('Comment') }}</label>
+            {{ render_help(_('Required when an existing result is corrected. The comment serves as an audit note in the history.')) }}
+          </div>
+          <textarea class="form-control tournament-admin-compact-textarea" name="comment" rows="2" placeholder="{{ _('Required when correcting an existing result') }}" aria-label="{{ _('Required when correcting an existing result') }}"></textarea>
+        </div>
+        <div class="tournament-admin-form-actions">
+          <button type="submit" class="button color-primary">{{ _('Submit result') }}</button>
+        </div>
+      </form>
+    </section>{%- endif %}
+    {%- if result %}
+    <section class="box tournament-admin-form-section">
+      <div class="tournament-admin-form-section-head">
+        <div class="tournament-admin-field-head">
+          <h3 class="tournament-admin-form-section-title">{{ _('Delete result') }}</h3>
+          {{ render_help(_('Removes this result again. Automatically generated follow-up results are removed as well; manually reported follow-up results block the operation.')) }}
+        </div>
+      </div>
+      <form action="{{ url_for('.match_delete_result', party_id=party.id, tournament_id=tournament.id, match_id=match.id, return_to='match', parent_return_to=parent_return_to, parent_stage_id=parent_stage_id) }}" method="post" class="tournament-admin-stacked-form tournament-admin-card-form" onsubmit="return confirm('{{ _('Really delete the saved result?') }}');">
+        <input type="hidden" name="return_to" value="match">
+        <input type="hidden" name="parent_return_to" value="{{ parent_return_to }}">
+        {%- if parent_stage_id %}
+        <input type="hidden" name="parent_stage_id" value="{{ parent_stage_id }}">
+        {%- endif %}
+        <p class="tournament-admin-form-section-text">{{ _('Useful to revert automatically generated bye results or erroneous admin input.') }}</p>
+        <div class="tournament-admin-form-actions">
+          <button type="submit" class="button is-outlined color-danger">{{ _('Delete result') }}</button>
+        </div>
+      </form>
+    </section>
+    {%- endif %}
+    {%- if not is_ffa_scoring and not is_flatout2_result_match and match.state.value != 'completed' %}
+    <section class="box tournament-admin-form-section">
+      <div class="tournament-admin-form-section-head">
+        <div class="tournament-admin-field-head">
+          <h3 class="tournament-admin-form-section-title">{{ _('Set walkover win') }}</h3>
+          {{ render_help(_('A walkover win means that one side wins without a match being played, for example on a no-show. A comment is mandatory.')) }}
+        </div>
+      </div>
+      <form action="{{ url_for('.match_set_walkover', party_id=party.id, tournament_id=tournament.id, match_id=match.id, return_to='match', parent_return_to=parent_return_to, parent_stage_id=parent_stage_id) }}" method="post" class="tournament-admin-stacked-form tournament-admin-card-form">
+        <input type="hidden" name="return_to" value="match"><input type="hidden" name="idempotency_key" value="admin-walkover-{{ g.user.id }}-v{{ match.lock_version }}">
+        <input type="hidden" name="parent_return_to" value="{{ parent_return_to }}">
+        {%- if parent_stage_id %}
+        <input type="hidden" name="parent_stage_id" value="{{ parent_stage_id }}">
+        {%- endif %}
+        <div class="form-field">
+          <div class="tournament-admin-field-head">
+            <label class="form-label tournament-admin-form-label">{{ _('Winner') }}</label>
+            {{ render_help(_('Choose the slot that should receive the walkover win.')) }}
+          </div>
+          <select class="form-control" name="winner_slot" required>
+            <option value="">{{ _('Please choose') }}</option>
+            {%- for slot in slots %}
+              {%- set participant = participants_by_id.get(slot.participant_id) if slot.participant_id else none %}
+              {%- if participant %}
+              <option value="{{ slot.slot_no }}">{{ participant.name }}</option>
+              {%- endif %}
+            {%- endfor %}
+          </select>
+        </div>
+        <div class="form-field">
+          <div class="tournament-admin-field-head">
+            <label class="form-label tournament-admin-form-label">{{ _('Comment') }}</label>
+            {{ render_help(_('Required field for the documented reason of the walkover win.')) }}
+          </div>
+          <textarea class="form-control tournament-admin-compact-textarea" name="comment" rows="2" required></textarea>
+        </div>
+        <div class="tournament-admin-form-actions">
+          <button type="submit" class="button">{{ _('Save walkover win') }}</button>
+        </div>
+      </form>
+    </section>
+    {%- endif %}
+  </div>
+  {%- if match.state.value != 'completed' %}<details class="block"><summary>{{ _('More actions: reschedule, open dispute') }}</summary><div class="tournament-admin-action-grid">
+    <section class="box tournament-admin-form-section">
+      <div class="tournament-admin-form-section-head">
+        <div class="tournament-admin-field-head">
+          <h3 class="tournament-admin-form-section-title">{{ _('Reschedule') }}</h3>
+          {{ render_help(_('Sets a new start time for the match. The change is logged as an admin action.')) }}
+        </div>
+      </div>
+      <form action="{{ url_for('.match_reschedule', party_id=party.id, tournament_id=tournament.id, match_id=match.id, return_to='match', parent_return_to=parent_return_to, parent_stage_id=parent_stage_id) }}" method="post" class="tournament-admin-stacked-form tournament-admin-card-form">
+        <input type="hidden" name="return_to" value="match">
+        <input type="hidden" name="parent_return_to" value="{{ parent_return_to }}">
+        {%- if parent_stage_id %}
+        <input type="hidden" name="parent_stage_id" value="{{ parent_stage_id }}">
+        {%- endif %}
+        <div class="form-field">
+          <div class="tournament-admin-field-head">
+            <label class="form-label tournament-admin-form-label">{{ _('Scheduled for') }}</label>
+            {{ render_help(_('New scheduled start time for the match.')) }}
+          </div>
+          <input class="form-control" type="datetime-local" name="scheduled_at" required>
+        </div>
+        <div class="form-field">
+          <div class="tournament-admin-field-head">
+            <label class="form-label tournament-admin-form-label">{{ _('Comment') }}</label>
+            {{ render_help(_('Required comment that records the reason for the rescheduling.')) }}
+          </div>
+          <textarea class="form-control tournament-admin-compact-textarea" name="comment" rows="2" required></textarea>
+        </div>
+        <div class="tournament-admin-form-actions">
+          <button type="submit" class="button">{{ _('Save rescheduling') }}</button>
+        </div>
+      </form>
+    </section>
+    <section class="box tournament-admin-form-section">
+      <div class="tournament-admin-form-section-head">
+        <div class="tournament-admin-field-head">
+          <h3 class="tournament-admin-form-section-title">{{ _('Open dispute') }}</h3>
+          {{ render_help(_('Opens a dispute for this match administratively. Reason code and comment are logged.')) }}
+        </div>
+      </div>
+      <form action="{{ url_for('.match_dispute', party_id=party.id, tournament_id=tournament.id, match_id=match.id, return_to='match', parent_return_to=parent_return_to, parent_stage_id=parent_stage_id) }}" method="post" class="tournament-admin-stacked-form tournament-admin-card-form">
+        <input type="hidden" name="return_to" value="match">
+        <input type="hidden" name="parent_return_to" value="{{ parent_return_to }}">
+        {%- if parent_stage_id %}
+        <input type="hidden" name="parent_stage_id" value="{{ parent_stage_id }}">
+        {%- endif %}
+        <div class="form-field">
+          <div class="tournament-admin-field-head">
+            <label class="form-label tournament-admin-form-label">{{ _('Reason code') }}</label>
+            {{ render_help(_('Choose the matching administrative reason code for the dispute.')) }}
+          </div>
+          <select class="form-control" name="reason_code" required>
+            {%- for value, label in match_dispute_form.reason_code.choices %}
+            <option value="{{ value }}"{% if match_dispute_form.reason_code.data == value %} selected{% endif %}>{{ label }}</option>
+            {%- endfor %}
+          </select>
+        </div>
+        <div class="form-field">
+          <div class="tournament-admin-field-head">
+            <label class="form-label tournament-admin-form-label">{{ _('Comment') }}</label>
+            {{ render_help(_('Required field for the human-readable reason of the dispute.')) }}
+          </div>
+          <textarea class="form-control tournament-admin-compact-textarea" name="comment" rows="2" required></textarea>
+        </div>
+        <div class="tournament-admin-form-actions">
+          <button type="submit" class="button">{{ _('Save dispute') }}</button>
+        </div>
+      </form>
+    </section>
+  </div></details>{%- endif %}
+  {%- endif %}
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <script>
+    (() => {
+      const placementSelects = Array.from(
+        document.querySelectorAll('[data-ffa-placement-select]')
+      );
+      if (!placementSelects.length) {
+        return;
+      }
+
+      const updatePlacementOptions = () => {
+        const selectedValues = new Map(
+          placementSelects
+            .map((select) => [select, select.value])
+            .filter(([, value]) => Boolean(value))
+        );
+
+        for (const select of placementSelects) {
+          const ownValue = selectedValues.get(select) || '';
+          for (const option of Array.from(select.options)) {
+            if (!option.value) {
+              option.disabled = false;
+              continue;
+            }
+
+            const isTakenElsewhere = placementSelects.some(
+              (otherSelect) =>
+                otherSelect !== select && otherSelect.value === option.value
+            );
+            option.disabled = isTakenElsewhere && option.value !== ownValue;
+          }
+        }
+      };
+
+      for (const select of placementSelects) {
+        select.addEventListener('change', updatePlacementOptions);
+      }
+
+      updatePlacementOptions();
+    })();
+  </script>
+{% endblock %}
+
