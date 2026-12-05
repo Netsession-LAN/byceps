@@ -44,6 +44,17 @@ services:
     networks:
       - byceps
 
+  # Tournament system (`[tournament] enabled = true`); start with
+  # `docker compose --profile tournament up`.
+  byceps-tournament-timers:
+    <<: *byceps-base
+    environment:
+      <<: *byceps-base-env
+    command: uv run --no-sync byceps run-tournament-timers --every 60
+    profiles: ["tournament"]
+    networks:
+      - byceps
+
   web:
     image: nginx
     volumes:
