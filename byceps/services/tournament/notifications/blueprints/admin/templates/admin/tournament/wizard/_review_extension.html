@@ -19,7 +19,7 @@
           <dt class="tournament-admin-review-label">{{ _('Discord forum image') }}</dt>
           <dd class="tournament-admin-review-value">
             {%- if state.get('discord_forum_image_url') -%}
-              <a class="tournament-admin-review-link" href="{{ state.get('discord_forum_image_url') }}" target="_blank" rel="noopener">{{ state.get('discord_forum_image_url') }}</a>
+              <a class="tournament-admin-review-link" href="{{ state.get('discord_forum_image_url') }}" target="_blank" rel="noopener">{{ state.get('discord_forum_image_url') }}</a>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - path of an uploaded asset, checked on save #}
             {%- else -%}
               -
             {%- endif %}
