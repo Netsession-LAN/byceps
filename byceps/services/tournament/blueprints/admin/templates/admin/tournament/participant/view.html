@@ -104,7 +104,7 @@
                   <input type="hidden" name="member_user_id" value="{{ member.user_id }}">
                   <button type="submit" class="button is-outlined">{{ _('Make team captain') }}</button>
                 </form>
-                <form action="{{ url_for('.team_member_remove', party_id=party.id, tournament_id=tournament.id, participant_id=participant.id, member_user_id=member.user_id, return_to='participant') }}" method="post" onsubmit='return confirm({{ _('Are you sure you want to remove this team member?')|tojson }});'>
+                <form action="{{ url_for('.team_member_remove', party_id=party.id, tournament_id=tournament.id, participant_id=participant.id, member_user_id=member.user_id, return_to='participant') }}" method="post" onsubmit="return confirm({{ _('Are you sure you want to remove this team member?')|tojson|forceescape }});">
                   <button type="submit" class="button is-outlined color-danger">{{ _('Remove') }}</button>
                 </form>
               </div>
@@ -214,7 +214,7 @@
             <p class="tournament-admin-form-section-text">{{ _('Removes the participant from the tournament administratively and logs the comment.') }}</p>
           </div>
         </div>
-        <form action="{{ url_for('.participant_remove', party_id=party.id, tournament_id=tournament.id, participant_id=participant.id, return_to='participant') }}" method="post" class="tournament-admin-stacked-form tournament-admin-card-form" onsubmit='return confirm({{ _('Are you sure you want to remove this participant?')|tojson }});'>
+        <form action="{{ url_for('.participant_remove', party_id=party.id, tournament_id=tournament.id, participant_id=participant.id, return_to='participant') }}" method="post" class="tournament-admin-stacked-form tournament-admin-card-form" onsubmit="return confirm({{ _('Are you sure you want to remove this participant?')|tojson|forceescape }});">
           <input type="hidden" name="return_to" value="participant">
           <div class="form-field">
             <div class="tournament-admin-field-head">

@@ -164,7 +164,7 @@
       <form
         action="{{ url_for('.cancel', party_id=party.id, tournament_id=tournament.id) }}"
         method="post"
-        onsubmit='return confirm({{ _('Cancel the tournament? All participants get their coins back. This cannot be undone.')|tojson }});'
+        onsubmit="return confirm({{ _('Cancel the tournament? All participants get their coins back. This cannot be undone.')|tojson|forceescape }});"
       >
         <button type="submit" class="button is-outlined color-danger">{{ _('Cancel tournament') }}</button>
       </form>
@@ -179,7 +179,7 @@
       <form
         action="{{ url_for('.cancel', party_id=party.id, tournament_id=tournament.id) }}"
         method="post"
-        onsubmit='return confirm({{ _('Cancel the tournament? All participants get their coins back. This cannot be undone.')|tojson }});'
+        onsubmit="return confirm({{ _('Cancel the tournament? All participants get their coins back. This cannot be undone.')|tojson|forceescape }});"
       >
         <button type="submit" class="button is-outlined color-danger">{{ _('Cancel tournament') }}</button>
       </form>
@@ -187,7 +187,7 @@
       {%- if tournament.status.name in ('draft', 'canceled') %}<form
         action="{{ url_for('.delete', party_id=party.id, tournament_id=tournament.id) }}"
         method="post"
-        onsubmit='return confirm({{ _('Delete the tournament permanently? Stages, participants, matches and results will be lost.')|tojson }});'
+        onsubmit="return confirm({{ _('Delete the tournament permanently? Stages, participants, matches and results will be lost.')|tojson|forceescape }});"
       >
         <button type="submit" class="button is-outlined color-danger">{{ _('Delete') }}</button>
       </form>{%- endif %}

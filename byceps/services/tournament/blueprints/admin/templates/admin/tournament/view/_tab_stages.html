@@ -148,7 +148,7 @@
                 {%- else %}
                   {%- set delete_confirm = _('Really delete this stage?') %}
                 {%- endif %}
-                <form action="{{ url_for('.stage_delete', party_id=party.id, tournament_id=tournament.id, stage_id=stage.id) }}" method="post" onsubmit='return confirm({{ delete_confirm|tojson }});'>
+                <form action="{{ url_for('.stage_delete', party_id=party.id, tournament_id=tournament.id, stage_id=stage.id) }}" method="post" onsubmit="return confirm({{ delete_confirm|tojson|forceescape }});">
                   <button type="submit" class="button is-compact is-outlined color-danger">{{ _('Delete') }}</button>
                 </form>
                 {%- endif %}
@@ -203,7 +203,7 @@
                     {%- endif %}
                   {%- endif %}
                   {%- if tournament.status.value == 'draft' %}
-                  <form action="{{ url_for('.stage_delete', party_id=party.id, tournament_id=tournament.id, stage_id=stage.id) }}" method="post" onsubmit='return confirm({{ _('Really delete this stage?')|tojson }});'>
+                  <form action="{{ url_for('.stage_delete', party_id=party.id, tournament_id=tournament.id, stage_id=stage.id) }}" method="post" onsubmit="return confirm({{ _('Really delete this stage?')|tojson|forceescape }});">
                     <button type="submit" class="button is-compact is-outlined color-danger">{{ _('Delete') }}</button>
                   </form>
                   {%- endif %}
