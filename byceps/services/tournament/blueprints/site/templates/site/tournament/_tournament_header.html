@@ -44,7 +44,7 @@
         <span class="tournament-sponsor-label">{{ _('Sponsored by') }}</span>
         {%- if tournament.sponsor_logo_url %}
         {%- if tournament.sponsor_logo_target_url %}
-        <a href="{{ tournament.sponsor_logo_target_url }}" target="_blank" rel="noopener">
+        <a href="{{ tournament.sponsor_logo_target_url }}" target="_blank" rel="noopener">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - http(s) only, see sponsor_link #}
         {%- endif %}
         <img
           src="{{ tournament.sponsor_logo_url }}"

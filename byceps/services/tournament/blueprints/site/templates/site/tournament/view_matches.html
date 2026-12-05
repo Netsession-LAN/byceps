@@ -22,7 +22,7 @@
           {%- if tab_row.is_current %}
           <span class="tabs-tab tabs-tab--current">{{ tab_row.title or (_('Section') ~ ' ' ~ loop.index) }}</span>
           {%- else %}
-          <a class="tabs-tab" href="{{ tab_row.url }}">{{ tab_row.title or (_('Section') ~ ' ' ~ loop.index) }}</a>
+          <a class="tabs-tab" href="{{ tab_row.url }}">{{ tab_row.title or (_('Section') ~ ' ' ~ loop.index) }}</a>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
           {%- endif %}
         </li>
         {%- endfor %}
@@ -57,13 +57,13 @@
               {%- set match_url = row.url if row.url is defined else (none if row.is_placeholder|default(false) else url_for('tournament.view_match', slug=tournament.slug, match_id=row.match.id)) %}
               <tr
                 class="tournament-match-overview-row{% if row.is_struck %} is-struck{% endif %}"
-                {% if match_url %}data-href="{{ match_url }}"{% endif %}
+                {% if match_url %}data-href="{{ match_url }}"{% endif %}{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                 {% if match_url %}tabindex="0" role="link"{% endif %}
                 aria-label="{{ row.match_label }}"
               >
                 <td class="tournament-match-overview-match-cell tournament-match-overview-match-cell--ffa">
                   {%- if match_url %}
-                  <a class="tournament-match-overview-cell-link tournament-match-overview-match-link" href="{{ match_url }}">
+                  <a class="tournament-match-overview-cell-link tournament-match-overview-match-link" href="{{ match_url }}">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                     {{ row.match_label }}{% if row.is_struck %} ({{ _('dropped') }}){% endif %}
                   </a>
                   {%- else %}
@@ -72,7 +72,7 @@
                 </td>
                 <td class="tournament-match-overview-summary-cell">
                   {%- if match_url %}
-                  <a class="tournament-match-overview-cell-link tournament-match-overview-summary-link" href="{{ match_url }}">
+                  <a class="tournament-match-overview-cell-link tournament-match-overview-summary-link" href="{{ match_url }}">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                   {%- else %}
                   <span class="tournament-match-overview-cell-link tournament-match-overview-summary-link">
                   {%- endif %}
@@ -93,7 +93,7 @@
                 </td>
                 <td class="tournament-match-overview-score-cell tournament-match-overview-score-cell--ffa">
                   {%- if match_url %}
-                  <a class="tournament-match-overview-cell-link tournament-match-overview-score-link" href="{{ match_url }}">
+                  <a class="tournament-match-overview-cell-link tournament-match-overview-score-link" href="{{ match_url }}">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                   {%- else %}
                   <span class="tournament-match-overview-cell-link tournament-match-overview-score-link">
                   {%- endif %}
@@ -119,18 +119,18 @@
               {%- set match_url = url_for('tournament.view_match', slug=tournament.slug, match_id=row.match.id) %}
               <tr
                 class="tournament-match-overview-row{% if row.is_struck %} is-struck{% endif %}"
-                data-href="{{ match_url }}"
+                data-href="{{ match_url }}"{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                 tabindex="0"
                 role="link"
                 aria-label="{{ row.match_label }}"
               >
                 <td class="tournament-match-overview-match-cell">
-                  <a class="tournament-match-overview-cell-link tournament-match-overview-match-link" href="{{ match_url }}">
+                  <a class="tournament-match-overview-cell-link tournament-match-overview-match-link" href="{{ match_url }}">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                     {{ row.match_label }}{% if row.is_struck %} ({{ _('dropped') }}){% endif %}
                   </a>
                 </td>
                 <td class="tournament-match-overview-team-cell tournament-match-overview-team-cell--left">
-                  <a class="tournament-match-overview-cell-link tournament-match-overview-team-link tournament-match-overview-team-link--left" href="{{ match_url }}">
+                  <a class="tournament-match-overview-cell-link tournament-match-overview-team-link tournament-match-overview-team-link--left" href="{{ match_url }}">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                     <span class="tournament-match-overview-team-name{% if row.left.is_bye %} tournament-bye-label{% endif %}">{{ row.left.name }}</span>
                     {%- if row.left.show_avatar %}
                     <span class="tournament-match-overview-team-avatar{% if not row.left.image_url %} is-placeholder{% endif %}">
@@ -147,14 +147,14 @@
                   </a>
                 </td>
                 <td class="tournament-match-overview-score-cell">
-                  <a class="tournament-match-overview-cell-link tournament-match-overview-score-link" href="{{ match_url }}">
+                  <a class="tournament-match-overview-cell-link tournament-match-overview-score-link" href="{{ match_url }}">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                     <span class="tournament-match-overview-score{% if row.has_result %} is-completed{% else %} is-pending{% endif %}">
                       {{ row.score_display }}
                     </span>
                   </a>
                 </td>
                 <td class="tournament-match-overview-team-cell tournament-match-overview-team-cell--right">
-                  <a class="tournament-match-overview-cell-link tournament-match-overview-team-link tournament-match-overview-team-link--right" href="{{ match_url }}">
+                  <a class="tournament-match-overview-cell-link tournament-match-overview-team-link tournament-match-overview-team-link--right" href="{{ match_url }}">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                     <span class="tournament-match-overview-trophy{% if row.right.is_winner %} is-visible{% endif %}">
                       <svg class="icon" aria-hidden="true" focusable="false">
                         <use href="{{ tournament_icons_url }}#trophy"></use>
@@ -221,18 +221,18 @@
               {%- set match_url = url_for('tournament.view_match', slug=tournament.slug, match_id=row.match.id) %}
               <tr
                 class="tournament-match-overview-row{% if row.is_struck %} is-struck{% endif %}"
-                data-href="{{ match_url }}"
+                data-href="{{ match_url }}"{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                 tabindex="0"
                 role="link"
                 aria-label="{{ row.match_label }}"
               >
                 <td class="tournament-match-overview-match-cell">
-                  <a class="tournament-match-overview-cell-link tournament-match-overview-match-link" href="{{ match_url }}">
+                  <a class="tournament-match-overview-cell-link tournament-match-overview-match-link" href="{{ match_url }}">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                     {{ row.match_label }}{% if row.is_struck %} ({{ _('dropped') }}){% endif %}
                   </a>
                 </td>
                 <td class="tournament-match-overview-team-cell tournament-match-overview-team-cell--left">
-                  <a class="tournament-match-overview-cell-link tournament-match-overview-team-link tournament-match-overview-team-link--left" href="{{ match_url }}">
+                  <a class="tournament-match-overview-cell-link tournament-match-overview-team-link tournament-match-overview-team-link--left" href="{{ match_url }}">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                     <span class="tournament-match-overview-team-name{% if row.left.is_bye %} tournament-bye-label{% endif %}">{{ row.left.name }}</span>
                     {%- if row.left.show_avatar %}
                     <span class="tournament-match-overview-team-avatar{% if not row.left.image_url %} is-placeholder{% endif %}">
@@ -249,14 +249,14 @@
                   </a>
                 </td>
                 <td class="tournament-match-overview-score-cell">
-                  <a class="tournament-match-overview-cell-link tournament-match-overview-score-link" href="{{ match_url }}">
+                  <a class="tournament-match-overview-cell-link tournament-match-overview-score-link" href="{{ match_url }}">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                     <span class="tournament-match-overview-score{% if row.has_result %} is-completed{% else %} is-pending{% endif %}">
                       {{ row.score_display }}
                     </span>
                   </a>
                 </td>
                 <td class="tournament-match-overview-team-cell tournament-match-overview-team-cell--right">
-                  <a class="tournament-match-overview-cell-link tournament-match-overview-team-link tournament-match-overview-team-link--right" href="{{ match_url }}">
+                  <a class="tournament-match-overview-cell-link tournament-match-overview-team-link tournament-match-overview-team-link--right" href="{{ match_url }}">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                     <span class="tournament-match-overview-trophy{% if row.right.is_winner %} is-visible{% endif %}">
                       <svg class="icon" aria-hidden="true" focusable="false">
                         <use href="{{ tournament_icons_url }}#trophy"></use>
@@ -285,13 +285,13 @@
               {%- set match_url = row.url if row.url is defined else (none if row.is_placeholder|default(false) else url_for('tournament.view_match', slug=tournament.slug, match_id=row.match.id)) %}
               <tr
                 class="tournament-match-overview-row{% if row.is_struck %} is-struck{% endif %}"
-                {% if match_url %}data-href="{{ match_url }}"{% endif %}
+                {% if match_url %}data-href="{{ match_url }}"{% endif %}{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                 {% if match_url %}tabindex="0" role="link"{% endif %}
                 aria-label="{{ row.match_label }}"
               >
                 <td class="tournament-match-overview-match-cell tournament-match-overview-match-cell--ffa">
                   {%- if match_url %}
-                  <a class="tournament-match-overview-cell-link tournament-match-overview-match-link" href="{{ match_url }}">
+                  <a class="tournament-match-overview-cell-link tournament-match-overview-match-link" href="{{ match_url }}">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                     {{ row.match_label }}{% if row.is_struck %} ({{ _('dropped') }}){% endif %}
                   </a>
                   {%- else %}
@@ -302,7 +302,7 @@
                 </td>
                 <td class="tournament-match-overview-summary-cell">
                   {%- if match_url %}
-                  <a class="tournament-match-overview-cell-link tournament-match-overview-summary-link" href="{{ match_url }}">
+                  <a class="tournament-match-overview-cell-link tournament-match-overview-summary-link" href="{{ match_url }}">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                   {%- else %}
                   <span class="tournament-match-overview-cell-link tournament-match-overview-summary-link">
                   {%- endif %}
@@ -323,7 +323,7 @@
                 </td>
                 <td class="tournament-match-overview-score-cell tournament-match-overview-score-cell--ffa">
                   {%- if match_url %}
-                  <a class="tournament-match-overview-cell-link tournament-match-overview-score-link" href="{{ match_url }}">
+                  <a class="tournament-match-overview-cell-link tournament-match-overview-score-link" href="{{ match_url }}">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                   {%- else %}
                   <span class="tournament-match-overview-cell-link tournament-match-overview-score-link">
                   {%- endif %}

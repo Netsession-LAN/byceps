@@ -81,7 +81,7 @@
             >
               <div class="tournament-bracket-match-meta">
                 {%- if match_url %}
-                <a href="{{ match_url }}" class="disguised tournament-bracket-match-label">
+                <a href="{{ match_url }}" class="disguised tournament-bracket-match-label">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                   {{ item.match_label }}
                 </a>
                 {%- else %}
@@ -141,7 +141,7 @@
             >
               <div class="tournament-bracket-match-meta">
                 {%- if match_url %}
-                <a href="{{ match_url }}" class="disguised tournament-bracket-match-label">
+                <a href="{{ match_url }}" class="disguised tournament-bracket-match-label">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                   {{ item.match_label }}
                 </a>
                 {%- else %}
@@ -218,7 +218,7 @@
           <article class="tournament-match-overview-ffa-card{% if row.is_struck %} is-struck{% endif %}">
             <header class="tournament-match-overview-ffa-head">
               <div class="tournament-match-overview-ffa-head-main">
-                <a href="{{ match_url }}" class="tournament-match-overview-match-link">{{ row.match_label }}</a>
+                <a href="{{ match_url }}" class="tournament-match-overview-match-link">{{ row.match_label }}</a>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                 <span class="tournament-match-overview-ffa-meta">{{ row.participants|length }} {{ _('Participants') }}</span>
               </div>
               <span class="tournament-match-overview-score{% if row.has_result %} is-completed{% else %} is-pending{% endif %}">
@@ -484,7 +484,7 @@
             >
               <div class="tournament-bracket-match-meta">
                 {%- if match_url %}
-                <a href="{{ match_url }}" class="disguised tournament-bracket-match-label">
+                <a href="{{ match_url }}" class="disguised tournament-bracket-match-label">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                   {{ item.match_label }}
                 </a>
                 {%- else %}

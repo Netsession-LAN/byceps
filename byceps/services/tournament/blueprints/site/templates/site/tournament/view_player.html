@@ -30,7 +30,7 @@
       </a>
 
       {%- if seat_data and seat_data.url %}
-      <a href="{{ seat_data.url }}" target="_blank" rel="noopener noreferrer" class="tournament-player-meta-link">
+      <a href="{{ seat_data.url }}" target="_blank" rel="noopener noreferrer" class="tournament-player-meta-link">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
         {{ render_icon('seating-area') }} {{ seat_data.label }}
       </a>
       {%- elif seat_data %}
@@ -60,13 +60,13 @@
           {%- set match_url = url_for('tournament.view_match', slug=tournament.slug, match_id=row.match.id) %}
           <tr
             class="tournament-team-history-row"
-            data-href="{{ match_url }}"
+            data-href="{{ match_url }}"{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
             tabindex="0"
             role="link"
             aria-label="{{ row.match_label }}"
           >
             <td>
-              <a href="{{ match_url }}">{{ row.match_label }}</a>
+              <a href="{{ match_url }}">{{ row.match_label }}</a>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
             </td>
             <td>
               {{ row.placement if row.placement is not none else '-' }}
@@ -108,13 +108,13 @@
           {%- set match_url = url_for('tournament.view_match', slug=tournament.slug, match_id=row.match.id) %}
           <tr
             class="tournament-team-history-row"
-            data-href="{{ match_url }}"
+            data-href="{{ match_url }}"{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
             tabindex="0"
             role="link"
             aria-label="{{ row.match_label }}"
           >
             <td>
-              <a href="{{ match_url }}">{{ row.match_label }}</a>
+              <a href="{{ match_url }}">{{ row.match_label }}</a>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
             </td>
             <td>
               {{ row.placement if row.placement is not none else '-' }}
@@ -148,13 +148,13 @@
         {%- set match_url = url_for('tournament.view_match', slug=tournament.slug, match_id=row.match.id) %}
         <tr
           class="tournament-team-history-row"
-          data-href="{{ match_url }}"
+          data-href="{{ match_url }}"{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
           tabindex="0"
           role="link"
           aria-label="{{ row.match_label }}"
         >
           <td>
-            <a href="{{ match_url }}">
+            <a href="{{ match_url }}">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
               {{ row.match_label }}
             </a>
           </td>

@@ -164,13 +164,13 @@
                     {%- for row in current_user_overview_matches %}
                     <tr
                       class="tournament-match-overview-row tournament-overview-user-match-row"
-                      data-href="{{ row.url }}"
+                      data-href="{{ row.url }}"{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                       tabindex="0"
                       role="link"
                       aria-label="{{ row.match_label }}"
                     >
                       <td>
-                        <a class="tournament-overview-user-match-link" href="{{ row.url }}">{{ row.match_label }}</a>
+                        <a class="tournament-overview-user-match-link" href="{{ row.url }}">{{ row.match_label }}</a>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
                         <div class="tournament-overview-user-match-meta">{{ row.stage_name }}</div>
                       </td>
                       <td>
