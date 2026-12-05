@@ -1,0 +1,45 @@
+{%- if notification_prompt_enabled %}
+<div data-notification-slot="top"></div>
+{%- endif %}
+
+{%- if notification_prompt_enabled %}
+<section
+  class="tournament-panel tournament-browser-push-panel block"
+  data-notification-panel
+  data-browser-available="{{ 'true' if browser_push_prompt_enabled else 'false' }}"
+  data-browser-public-key="{{ browser_push_vapid_public_key or '' }}"
+  data-browser-subscribe-url="{{ url_for('tournament.browser_push_subscribe') }}"
+  data-browser-unsubscribe-url="{{ url_for('tournament.browser_push_unsubscribe') }}"
+  data-browser-worker-url="{{ url_for('tournament.browser_push_service_worker') }}"
+  data-browser-worker-scope="{{ url_for('tournament.index') }}"
+  data-browser-has-server-subscription="{{ 'true' if browser_push_has_subscription else 'false' }}"
+  data-discord-available="{{ 'true' if discord_dm_prompt_enabled else 'false' }}"
+  data-discord-subscribe-url="{{ url_for('tournament.discord_dm_subscribe') }}"
+  data-discord-unsubscribe-url="{{ url_for('tournament.discord_dm_unsubscribe') }}"
+  data-discord-has-subscription="{{ 'true' if discord_dm_has_subscription else 'false' }}"
+  data-discord-account-connected="{{ 'true' if discord_account_connected else 'false' }}"
+>
+  <div class="tournament-browser-push-copy">
+    <h2 class="tournament-browser-push-title">{{ _('Notifications') }}</h2>
+    <p class="tournament-browser-push-text">
+      {{ _('Receive important updates about your tournaments and matches once you are involved.') }}
+    </p>
+  </div>
+  <div class="tournament-browser-push-actions">
+    <button type="button" class="button color-primary" data-discord-dm-enable hidden>
+      {{ _('Enable Discord') }}
+    </button>
+    <button type="button" class="button is-outlined" data-discord-dm-disable hidden>
+      {{ _('Disable Discord') }}
+    </button>
+    <button type="button" class="button color-primary" data-browser-push-enable hidden>
+      {{ _('Enable browser') }}
+    </button>
+    <button type="button" class="button is-outlined" data-browser-push-disable hidden>
+      {{ _('Disable browser') }}
+    </button>
+    <small class="dimmed" data-browser-push-status></small>
+    <small class="dimmed" data-discord-dm-status></small>
+  </div>
+</section>
+{%- endif %}
