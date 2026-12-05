@@ -1,0 +1,10 @@
+{%- from 'admin/tournament/_field_macros.html' import render_hint_check_field, render_hint_field %}
+<div class="tournament-admin-form-grid">
+  {{ render_hint_check_field(form.use_checkin, _('Participants confirm shortly before the start that they are there. Off: no check-in times.')) }}
+  <div data-checkin-times>
+    {{ render_hint_field(form.checkin_open_at, _('Start of the check-in window. Checking in is possible only from then on.')) }}
+  </div>
+  <div data-checkin-times>
+    {{ render_hint_field(form.checkin_close_at, _('End of the check-in window. Who has not checked in by then is shown as not checked in and is marked as missed when the matches are generated.')) }}
+  </div>
+</div>

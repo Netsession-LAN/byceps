@@ -1,0 +1,48 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% from 'admin/tournament/_field_macros.html' import render_field %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Tournaments'), tournament.title, _('Edit prize'), _('Place') ~ ' ' ~ prize.position] %}
+
+{% block before_body %}
+{{ render_backlink(url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='prizes'), _('Back to prizes')) }}
+{{ super() }}
+{% endblock %}
+
+{% block body %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': tournament.title, 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='overview')},
+      {'label': _('Prizes'), 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='prizes')},
+      {'label': _('Place') ~ ' ' ~ prize.position, 'url': none},
+    ],
+    tournament.title,
+    _('Edit prize') ~ ': ' ~ _('Place') ~ ' ' ~ prize.position,
+    _('Edit placement, description and format of this prize in a clean editor.')
+  ) }}
+
+  <form action="{{ url_for('.tournament_prize_update', party_id=party.id, tournament_id=tournament.id, prize_id=prize.id) }}" method="post">
+    <div class="tournament-admin-form-shell">
+      <section class="box tournament-admin-form-section">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <h2 class="tournament-admin-form-section-title">{{ _('Prize definition') }}</h2>
+            <p class="tournament-admin-form-section-text">{{ _('Define placement, content and format of a prize.') }}</p>
+          </div>
+        </div>
+        {{ render_field(form.position, _('Numeric placement of this prize, e.g. 1 for place 1.'), autofocus='autofocus') }}
+        {{ render_field(form.body_format, _('Choose whether the description is stored as HTML or Markdown.')) }}
+        {{ render_field(form.body, _('Description of the prize. May contain money, hardware, vouchers or notes.'), rows=12) }}
+      </section>
+    </div>
+
+    <div class="tournament-admin-form-actions">
+      <button type="submit" class="button color-primary">{{ _('Save') }}</button>
+      <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='prizes') }}" class="button is-outlined">{{ _('Cancel') }}</a>
+    </div>
+  </form>
+{% endblock %}

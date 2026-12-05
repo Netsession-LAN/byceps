@@ -1,0 +1,162 @@
+{#- Track and vehicle choices per round when preparing a FlatOut 2 stage. -#}
+{% if flatout2_generation_state %}
+  <script>
+    (() => {
+      const trackChoicesByMode = {{ flatout2_generation_state.track_choices_by_mode|tojson }};
+      const vehicleChoicesByMode = {{ flatout2_generation_state.vehicle_choices_by_mode|tojson }};
+      const roundCountField = document.querySelector('[data-flatout2-round-count]');
+      const roundSections = Array.from(
+        document.querySelectorAll('[data-flatout2-round-section]')
+      );
+      const matchCountFields = Array.from(
+        document.querySelectorAll('[data-flatout2-match-count]')
+      );
+      const raceCountFields = Array.from(
+        document.querySelectorAll('[data-flatout2-race-count]')
+      );
+      const raceRows = Array.from(
+        document.querySelectorAll('[data-flatout2-race-row]')
+      );
+
+      const buildOptions = (selectField, values, selectedValue) => {
+        const normalizedSelectedValue = selectedValue || '';
+        const sortedValues = [...values].sort((a, b) =>
+          a.localeCompare(b, 'de', { sensitivity: 'base' })
+        );
+        selectField.innerHTML = '';
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = {{ _('Please choose')|tojson }};
+        selectField.appendChild(placeholder);
+
+        sortedValues.forEach((value) => {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = value;
+          option.selected = value === normalizedSelectedValue;
+          selectField.appendChild(option);
+        });
+
+        if (normalizedSelectedValue && !sortedValues.includes(normalizedSelectedValue)) {
+          selectField.value = '';
+        }
+      };
+
+      const syncRaceOptionLists = (row) => {
+        const modeField = row.querySelector('[data-flatout2-mode]');
+        const trackField = row.querySelector('[data-flatout2-track]');
+        const vehicleField = row.querySelector('[data-flatout2-vehicle]');
+        if (!modeField || !trackField || !vehicleField) {
+          return;
+        }
+
+        const selectedMode = modeField.value || '';
+        const currentTrack = trackField.dataset.selectedValue || '';
+        const currentVehicle = vehicleField.dataset.selectedValue || '';
+        const trackChoices = trackChoicesByMode[selectedMode] || [];
+        const vehicleChoices = vehicleChoicesByMode[selectedMode] || [];
+
+        buildOptions(trackField, trackChoices, currentTrack);
+        buildOptions(vehicleField, vehicleChoices, currentVehicle);
+
+        trackField.dataset.selectedValue = trackField.value || '';
+        vehicleField.dataset.selectedValue = vehicleField.value || '';
+      };
+
+      const syncRoundSections = () => {
+        const selectedRoundCount = Number(roundCountField?.value || '0');
+        roundSections.forEach((section) => {
+          const roundNo = Number(section.dataset.roundNo || '0');
+          const isActive = roundNo <= selectedRoundCount;
+          section.hidden = !isActive;
+          section.style.display = isActive ? '' : 'none';
+          section.querySelectorAll('select, input').forEach((field) => {
+            field.disabled = !isActive;
+          });
+        });
+      };
+
+      const syncMatchCards = (selectField) => {
+        const roundNo = selectField.dataset.roundNo;
+        const selectedCount = Number(selectField.value || '0');
+        document
+          .querySelectorAll(`[data-flatout2-match-card][data-round-no="${roundNo}"]`)
+          .forEach((card) => {
+            const matchNo = Number(card.dataset.matchNo || '0');
+            const isActive = matchNo <= selectedCount;
+            card.hidden = !isActive;
+            card.style.display = isActive ? '' : 'none';
+            card.querySelectorAll('select, input').forEach((field) => {
+              field.disabled = !isActive;
+            });
+          });
+      };
+
+      const syncRoundRaceRows = (selectField) => {
+        const roundNo = selectField.dataset.roundNo;
+        const selectedCount = Number(selectField.value || '0');
+        document
+          .querySelectorAll(`[data-flatout2-race-row][data-round-no="${roundNo}"]`)
+          .forEach((row) => {
+            const raceNo = Number(row.dataset.raceNo || '0');
+            const isActive = raceNo <= selectedCount;
+            row.hidden = !isActive;
+            row.style.display = isActive ? '' : 'none';
+            row.querySelectorAll('select').forEach((field) => {
+              field.disabled = !isActive;
+            });
+          });
+      };
+
+      if (roundCountField) {
+        roundCountField.addEventListener('change', syncRoundSections);
+        syncRoundSections();
+      }
+
+      matchCountFields.forEach((field) => {
+        field.addEventListener('change', () => syncMatchCards(field));
+        syncMatchCards(field);
+      });
+
+      raceCountFields.forEach((field) => {
+        field.addEventListener('change', () => syncRoundRaceRows(field));
+        syncRoundRaceRows(field);
+      });
+
+      raceRows.forEach((row) => {
+        const modeField = row.querySelector('[data-flatout2-mode]');
+        const trackField = row.querySelector('[data-flatout2-track]');
+        const vehicleField = row.querySelector('[data-flatout2-vehicle]');
+        if (trackField) {
+          trackField.dataset.selectedValue = trackField.getAttribute('data-selected-value') || '';
+        }
+        if (vehicleField) {
+          vehicleField.dataset.selectedValue = vehicleField.getAttribute('data-selected-value') || '';
+        }
+        if (modeField) {
+          modeField.addEventListener('change', () => {
+            if (trackField) {
+              trackField.dataset.selectedValue = '';
+            }
+            if (vehicleField) {
+              vehicleField.dataset.selectedValue = '';
+            }
+            syncRaceOptionLists(row);
+          });
+        }
+        if (trackField) {
+          trackField.addEventListener('change', () => {
+            trackField.dataset.selectedValue = trackField.value || '';
+          });
+        }
+        if (vehicleField) {
+          vehicleField.addEventListener('change', () => {
+            vehicleField.dataset.selectedValue = vehicleField.value || '';
+          });
+        }
+        syncRaceOptionLists(row);
+      });
+    })();
+  </script>
+  {% endif %}

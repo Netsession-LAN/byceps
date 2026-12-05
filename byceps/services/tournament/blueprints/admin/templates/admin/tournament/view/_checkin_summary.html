@@ -1,0 +1,29 @@
+{#- The check-in at a glance: how many have checked in, the window, a
+    reason that keeps every participant from being checked in, and
+    "End check-in now" while it is open. #}
+{%- set checkin_counts = tournament_checkin_counts(tournament) %}
+{%- set checkin_phase = tournament_admin_checkin_phase(tournament) %}
+{%- if checkin_counts and checkin_phase and tournament.status.value in ('draft', 'live') %}
+<div class="box mb row row--space-between row--wrap tournament-admin-checkin-summary">
+  <div>
+    <strong>{{ _('Check-in') }}:</strong>
+    {{ _('%(checked_in)s of %(total)s participants checked in.', checked_in=checkin_counts[0], total=checkin_counts[1]) }}
+    {%- if checkin_phase.value == 'before' %}
+    {{ _('Opens at %(time)s.', time=tournament.checkin_open_at|tournament_datetime) }}
+    {%- elif checkin_phase.value == 'open' %}
+    {{ _('Open until %(time)s.', time=tournament.checkin_close_at|tournament_datetime) }}
+    {%- else %}
+    {{ _('Ended at %(time)s.', time=tournament.checkin_close_at|tournament_datetime) }}
+    {%- endif %}
+    {%- if shared_checkin_refusal|default(none) %}
+    <div class="dimmed tournament-admin-refusal-text">{{ shared_checkin_refusal }}</div>
+    {%- endif %}
+  </div>
+  {%- if checkin_phase.value == 'open' and g.user.has_permission('tournament.manage') %}
+  <form action="{{ url_for('.checkin_end', party_id=party.id, tournament_id=tournament.id) }}" method="post">
+    <input type="hidden" name="return_to" value="participants">
+    <button type="submit" class="button is-compact">{{ _('End check-in now') }}</button>
+  </form>
+  {%- endif %}
+</div>
+{%- endif %}

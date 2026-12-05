@@ -1,0 +1,95 @@
+{#- Settings of the tournament: one small form per section, each with
+    its own button. Who may not change them sees the values only. #}
+{%- if settings_tab.editable %}
+<p class="tournament-admin-settings-nav">
+  {%- for section, form in settings_tab.sections %}
+  <a href="#{{ section.name }}">{{ section.label() }}</a>{% if not loop.last %} · {% endif %}
+  {%- endfor %}
+</p>
+{%- for section, form in settings_tab.sections %}
+{%- if section.name == 'advanced' %}
+<details class="box tournament-admin-form-section tournament-admin-settings-advanced" id="{{ section.name }}"{% if form.errors %} open{% endif %}>
+  <summary class="tournament-admin-form-section-title">{{ section.label() }}</summary>
+{%- else %}
+<section class="box tournament-admin-form-section" id="{{ section.name }}">
+  <h2 class="tournament-admin-form-section-title">{{ section.label() }}</h2>
+{%- endif %}
+  <form action="{{ url_for('.settings_update', party_id=party.id, tournament_id=tournament.id, section_name=section.name) }}" method="post" data-settings-section="{{ section.name }}"
+    {%- if section.name == 'advanced' and tournament.status.value == 'draft' and stages %} data-mode-change-confirm="{{ _('Changing the mode deletes the existing stages (%(count)s) including their matches. Continue?', count=stages|length) }}" data-current-mode="{{ tournament.mode.value }}"{% endif %}>
+    {%- include 'admin/tournament/view/settings/_' ~ section.name ~ '.html' %}
+    <div class="tournament-admin-form-actions">
+      <button type="submit" class="button color-primary">{{ _('Save') }}</button>
+    </div>
+  </form>
+  {%- if section.name == 'registration' %}
+  {%- for template in tournament_slot_templates('admin.tournament.settings.registration') %}
+  {%- include template %}
+  {%- endfor %}
+  {%- endif %}
+{%- if section.name == 'advanced' %}
+</details>
+{%- else %}
+</section>
+{%- endif %}
+{%- endfor %}
+{%- else %}
+{%- if settings_tab.refusal %}
+<div class="box block tournament-admin-form-callout">{{ settings_tab.refusal }}</div>
+{%- endif %}
+{%- include 'admin/tournament/view/settings/_readonly.html' %}
+{%- endif %}
+{%- for template in tournament_slot_templates('admin.tournament.settings') %}
+{%- include template %}
+{%- endfor %}
+<script>
+  (() => {
+    // Show the team-only fields only for teams, the times only with check-in.
+    const toggle = (form, selector, isShown) => {
+      form.querySelectorAll(selector).forEach((element) => {
+        element.hidden = !isShown();
+      });
+    };
+    document.querySelectorAll('form[data-settings-section]').forEach((form) => {
+      const update = () => {
+        const mode = form.querySelector('input[name="registration_mode"]:checked');
+        toggle(form, '[data-team-only]', () => mode && mode.value === 'team');
+        const checkin = form.querySelector('input[name="use_checkin"]');
+        toggle(form, '[data-checkin-times]', () => checkin && checkin.checked);
+        const sponsored = form.querySelector('input[name="is_sponsored"]');
+        toggle(form, '[data-sponsor-only]', () => sponsored && sponsored.checked);
+      };
+      form.addEventListener('change', update);
+      update();
+      form.querySelectorAll('[data-admin-multiselect]').forEach((select) => {
+        const summary = select.querySelector('[data-admin-summary]');
+        const tags = select.parentElement.querySelector('[data-admin-tags]');
+        const showSelection = () => {
+          const labels = Array.from(select.querySelectorAll('input:checked'))
+            .map((input) => input.dataset.label || input.value);
+          summary.textContent = labels.length === 0
+            ? {{ _('Select admins')|tojson }}
+            : labels.length === 1
+              ? {{ _('1 admin selected')|tojson }}
+              : `${labels.length} ${ {{ _('admins selected')|tojson }} }`;
+          tags.replaceChildren(...labels.map((label) => {
+            const tag = document.createElement('span');
+            tag.className = 'tournament-admin-selected-tag';
+            tag.textContent = label;
+            return tag;
+          }));
+        };
+        select.addEventListener('change', showSelection);
+        showSelection();
+      });
+      if (form.dataset.modeChangeConfirm) {
+        form.addEventListener('submit', (event) => {
+          const mode = form.querySelector('input[name="mode"]:checked');
+          if (mode && mode.value !== form.dataset.currentMode
+              && !confirm(form.dataset.modeChangeConfirm)) {
+            event.preventDefault();
+          }
+        });
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,115 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_field_macros.html' import render_hint_field, render_hint_radio_field %}
+{% from 'macros/forms.html' import form_field_errors %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Create tournament'), party.title] %}
+
+{% block before_body %}
+  {{ render_backlink(url_for('.index', party_id=party.id), _('Tournaments')) }}
+  {{ super() }}
+{% endblock %}
+
+{% block body %}
+  <p class="dimmed mb tournament-admin-breadcrumbs">
+    <a href="{{ url_for('.index', party_id=party.id) }}">{{ _('Tournaments') }}</a>
+    <span>&rsaquo;</span>
+    <span>{{ _('Create tournament') }}</span>
+  </p>
+  <h1 class="title">{{ _('Create tournament') }}</h1>
+
+  {%- if copyable_tournaments %}
+  <form action="{{ url_for('.copy', party_id=party.id) }}" method="post" class="box tournament-admin-form-section block">
+    <h2 class="tournament-admin-form-section-title">{{ _('Copy an existing tournament') }}</h2>
+    <p class="tournament-admin-form-section-text">{{ _('Takes over the settings and the structure (stages, their links and settings), not the participants, matches, results and round times. Settings of extensions, e.g. sub-fields or ticket assignments, are not copied either. The copy is a draft: not visible on the website, registration closed.') }}</p>
+    <div class="tournament-admin-form-actions">
+      <select class="form-control" name="source_tournament_id" aria-label="{{ _('Tournament to copy') }}" required>
+        <option value="">{{ _('Choose a tournament') }}</option>
+        {%- for tournament in copyable_tournaments %}
+        <option value="{{ tournament.id }}">{{ tournament.title }}</option>
+        {%- endfor %}
+      </select>
+      <button type="submit" class="button">{{ _('Copy') }}</button>
+    </div>
+  </form>
+  <h2 class="title">{{ _('Or create a new tournament') }}</h2>
+  {%- endif %}
+
+  <form action="{{ url_for('.create', party_id=party.id) }}" method="post" data-tournament-admin-create-form>
+    <div class="tournament-admin-form-shell">
+      <section class="box tournament-admin-form-section">
+        <h2 class="tournament-admin-form-section-title">{{ _('Basic data') }}</h2>
+        <div class="tournament-admin-form-grid">
+          {{ render_hint_field(form.title, _('Visible main title of the tournament.'), autofocus='autofocus') }}
+          {{ render_hint_field(form.game, _('Game or discipline, for example CS2, Valorant or FIFA.')) }}
+          <div>
+            {{ render_hint_field(form.category_id, _('Category for sorting and display in the user view.')) }}
+            <a href="{{ url_for('.category_create_form', party_id=party.id) }}">+ {{ _('New category') }}</a>
+          </div>
+          {{ render_hint_field(form.starts_at, _('Planned tournament start. Preset: the start of the party.')) }}
+        </div>
+      </section>
+
+      <section class="box tournament-admin-form-section">
+        <h2 class="tournament-admin-form-section-title">{{ _('Participants') }}</h2>
+        <div class="tournament-admin-form-grid">
+          {{ render_hint_radio_field(form.registration_mode, _('Defines whether players register alone or as teams.')) }}
+          <div data-team-only{% if form.registration_mode.data != 'team' %} hidden{% endif %}>
+            {{ render_hint_field(form.team_size, _('Players per team.')) }}
+          </div>
+          {{ render_hint_field(form.participant_limit, _('Maximum number of participants or teams. Empty: no limit.'), min='2') }}
+        </div>
+      </section>
+
+      <section class="box tournament-admin-form-section">
+        <h2 class="tournament-admin-form-section-title">{{ _('Format') }}</h2>
+        <div class="tournament-admin-form-grid">
+          <div class="form-control-block{% if form.structure_template.errors %} invalid{% endif %}">
+            <span class="form-label">{{ form.structure_template.label.text }}</span>
+            <div class="form-control-radios">
+              {%- for template in structure_templates %}
+              {%- if loop.first or template.mode != loop.previtem.mode %}
+              <strong class="tournament-admin-structure-mode">{{ template.mode|tournament_label }}</strong>
+              {%- endif %}
+              <label class="form-radio-label">
+                <input type="radio" name="{{ form.structure_template.name }}" value="{{ template.key }}"{% if form.structure_template.data == template.key %} checked{% endif %}>
+                <span>{{ template.label() }} <span class="dimmed">{{ template.description() }}</span></span>
+              </label>
+              {%- endfor %}
+            </div>
+            <div class="form-caption">{{ _('Creates the stages with default values. They can be adjusted in the tab "Structure" afterwards.') }}</div>
+            {{ form_field_errors(form.structure_template) }}
+          </div>
+        </div>
+        <details class="tournament-admin-inline-note">
+          <summary>{{ _('Advanced') }}</summary>
+          <div class="tournament-admin-form-grid">
+            {{ render_hint_field(form.slug, _('Unique URL part of the tournament, for example cs2-5on5. Empty: made from the title. Cannot be changed after creation.')) }}
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <div class="tournament-admin-form-actions">
+      <button type="submit" class="button color-primary">{{ _('Create tournament') }}</button>
+      <a href="{{ url_for('.index', party_id=party.id) }}" class="button is-outlined">{{ _('Cancel') }}</a>
+    </div>
+    <p class="dimmed">{{ _('The new tournament is a draft: not visible on the website, registration closed. Everything else is preset and can be changed in the settings.') }}</p>
+  </form>
+  <script>
+    (() => {
+      const form = document.querySelector('form[data-tournament-admin-create-form]');
+      const teamOnly = form.querySelector('[data-team-only]');
+      const update = () => {
+        const mode = form.querySelector('input[name="registration_mode"]:checked');
+        teamOnly.hidden = !mode || mode.value !== 'team';
+      };
+      form.querySelectorAll('input[name="registration_mode"]').forEach(
+        (input) => input.addEventListener('change', update)
+      );
+      update();
+    })();
+  </script>
+{% endblock %}

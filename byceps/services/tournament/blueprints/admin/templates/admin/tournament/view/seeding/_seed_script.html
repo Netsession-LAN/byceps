@@ -1,0 +1,182 @@
+{#- Live update of the seeds while editing; asks before replacing
+  existing matches. #}
+  {% if not is_incremental_swiss_generation and not is_flatout2_manual_stage %}
+  <script>
+    (() => {
+      const isLockedAutoSeeding = {{ is_locked_auto_seeding|tojson }};
+      if (isLockedAutoSeeding) {
+        return;
+      }
+      const seedingForm = document.querySelector('.tournament-admin-seeding-form');
+      if (!seedingForm) {
+        return;
+      }
+
+      const rows = Array.from(
+        seedingForm.querySelectorAll('.tournament-admin-seeding-table tbody tr[data-participant-id]')
+      );
+      const autoSeedInputsContainer = seedingForm.querySelector('[data-role="auto-seed-inputs"]');
+      const validationBox = seedingForm.querySelector('[data-role="seed-validation"]');
+      const rerollButton = seedingForm.querySelector('[data-action="reroll-auto-seeds"]');
+      const resetButton = seedingForm.querySelector('[data-action="reset-manual-seeds"]');
+      const invalidManualMessage = {{ _('Manual seeds must start at 1 without gaps and must not contain duplicates.')|tojson }};
+
+      const shuffle = (items) => {
+        const copy = [...items];
+        for (let i = copy.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const renderAutoSeedInputs = () => {
+        autoSeedInputsContainer.innerHTML = '';
+        rows
+          .slice()
+          .sort((left, right) => Number(left.dataset.autoSeed) - Number(right.dataset.autoSeed))
+          .forEach((row) => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'auto_seed_participant_ids';
+            input.value = row.dataset.participantId;
+            autoSeedInputsContainer.appendChild(input);
+          });
+      };
+
+      const setValidationState = (message) => {
+        if (!message) {
+          validationBox.hidden = true;
+          validationBox.textContent = '';
+          return;
+        }
+        validationBox.hidden = false;
+        validationBox.textContent = message;
+      };
+
+      const refreshFinalSeeds = () => {
+        const manualAssignments = [];
+        let invalid = false;
+
+        rows.forEach((row) => {
+          const input = row.querySelector('[data-role="manual-seed"]');
+          const rawValue = input.value.trim();
+          input.classList.remove('is-invalid');
+          row.classList.remove('is-invalid');
+
+          if (!rawValue) {
+            return;
+          }
+
+          const seed = Number(rawValue);
+          if (!Number.isInteger(seed) || seed < 1 || seed > rows.length) {
+            invalid = true;
+            input.classList.add('is-invalid');
+            row.classList.add('is-invalid');
+            return;
+          }
+
+          manualAssignments.push({ row, seed });
+        });
+
+        const sortedManualSeeds = manualAssignments
+          .map((assignment) => assignment.seed)
+          .sort((left, right) => left - right);
+        const expectedManualSeeds = Array.from(
+          { length: manualAssignments.length },
+          (_unused, index) => index + 1
+        );
+        if (
+          sortedManualSeeds.length !== expectedManualSeeds.length ||
+          sortedManualSeeds.some((seed, index) => seed !== expectedManualSeeds[index])
+        ) {
+          invalid = true;
+          manualAssignments.forEach(({ row }) => {
+            row.classList.add('is-invalid');
+            row.querySelector('[data-role="manual-seed"]').classList.add('is-invalid');
+          });
+        }
+
+        const autoOrderedRows = rows
+          .slice()
+          .sort((left, right) => Number(left.dataset.autoSeed) - Number(right.dataset.autoSeed));
+        const manualOrderedRows = manualAssignments
+          .slice()
+          .sort((left, right) => left.seed - right.seed)
+          .map((assignment) => assignment.row);
+        const finalRows = invalid
+          ? autoOrderedRows
+          : manualOrderedRows.concat(
+              autoOrderedRows.filter((row) => !manualOrderedRows.includes(row))
+            );
+
+        finalRows.forEach((row, index) => {
+          const finalSeedBadge = row.querySelector('[data-role="final-seed"]');
+          const sourceLabel = row.querySelector('[data-role="seed-source"]');
+          // Only a seed that differs from the automatic one is a change.
+          const isManual = !invalid && manualOrderedRows.includes(row)
+            && Number(row.dataset.autoSeed) !== index + 1;
+          finalSeedBadge.textContent = `#${index + 1}`;
+          finalSeedBadge.classList.toggle('is-manual', isManual);
+          finalSeedBadge.classList.toggle('is-final-auto', !isManual);
+          sourceLabel.textContent = isManual
+            ? {{ _('Manually overridden')|tojson }}
+            : {{ _('Automatic')|tojson }};
+          sourceLabel.classList.toggle('is-manual', isManual);
+          sourceLabel.classList.toggle('is-auto', !isManual);
+        });
+
+        setValidationState(invalid ? invalidManualMessage : '');
+        return !invalid;
+      };
+
+      const rerollAutoSeeds = () => {
+        const shuffledRows = shuffle(rows);
+        shuffledRows.forEach((row, index) => {
+          row.dataset.autoSeed = String(index + 1);
+          row.querySelector('[data-role="auto-seed"]').textContent = `#${index + 1}`;
+          row.parentElement.appendChild(row);
+        });
+        renderAutoSeedInputs();
+        refreshFinalSeeds();
+      };
+
+      const resetManualSeeds = () => {
+        rows.forEach((row) => {
+          row.querySelector('[data-role="manual-seed"]').value = '';
+        });
+        refreshFinalSeeds();
+      };
+
+      rows.forEach((row, index) => {
+        row.dataset.autoSeed = String(index + 1);
+        row.querySelector('[data-role="manual-seed"]').addEventListener('input', refreshFinalSeeds);
+      });
+
+      rerollButton?.addEventListener('click', rerollAutoSeeds);
+      resetButton?.addEventListener('click', resetManualSeeds);
+
+      renderAutoSeedInputs();
+      refreshFinalSeeds();
+
+      seedingForm.addEventListener('submit', (event) => {
+        const isValid = refreshFinalSeeds();
+        if (!isValid) {
+          event.preventDefault();
+          return;
+        }
+
+        if (!seedingForm.matches('[data-needs-regenerate-confirmation="true"]')) {
+          return;
+        }
+
+        const confirmed = window.confirm(
+          {{ _('Attention: The existing matches of this stage will be deleted and regenerated. Continue?')|tojson }}
+        );
+        if (!confirmed) {
+          event.preventDefault();
+        }
+      });
+    })();
+  </script>
+  {% endif %}

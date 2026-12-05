@@ -1,0 +1,81 @@
+  <div class="row row--space-between block">
+    <h2 class="title">{{ _('Final standings and prizes') }}</h2>
+    {%- if g.user.has_permission('tournament.manage') %}
+    <a class="button" href="{{ url_for('.tournament_prize_create_form', party_id=party.id, tournament_id=tournament.id) }}">
+      {{ render_icon('add') }} <span>{{ _('Add prize') }}</span>
+    </a>
+    {%- endif %}
+  </div>
+
+  <div class="box block">
+    <div class="row row--space-between row--v-centered row--wrap">
+      <h3 class="title">{{ _('Final standings') }}</h3>
+      {%- if prizes_tab.rows and prizes_tab.is_provisional %}
+      <span class="tag color-warning">{{ _('Provisional ranking') }}</span>
+      {%- endif %}
+    </div>
+    {%- if prizes_tab.rows %}
+    <div class="tournament-admin-table-wrap"><table class="itemlist is-wide tournament-admin-standings-table">
+      <thead>
+        <tr>
+          <th>{{ _('Place') }}</th>
+          <th>{{ _('Participant') }}</th>
+          <th>{{ _('Prize') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {%- for row in prizes_tab.rows %}
+        <tr>
+          <td><strong>{{ row.place }}</strong></td>
+          <td>{{ row.participant_name }}</td>
+          <td class="tournament-admin-standings-prize">{% if row.prize_html %}{{ row.prize_html }}{% else %}<span class="dimmed">-</span>{% endif %}</td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table></div>
+    {%- else %}
+    <p class="dimmed">{{ _('There are no results yet.') }}</p>
+    {%- endif %}
+    {%- if prizes_tab.public_ranking_url %}
+    <p>{{ _('The final standings are shown on the website, on the ranking page of the tournament.') }} <a href="{{ prizes_tab.public_ranking_url }}">{{ _('Open the ranking page') }}</a></p>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - https address built by the server from the party's site and the ranking path #}
+    {%- else %}
+    <p class="dimmed">{{ _('The final standings are shown on the website, on the ranking page of the tournament.') }}</p>
+    {%- endif %}
+  </div>
+
+  <h3 class="title">{{ _('Prizes') }}</h3>
+  {%- if prizes %}
+  <div class="tournament-admin-table-wrap"><table class="itemlist is-wide tournament-admin-prize-table mb">
+    <thead>
+      <tr>
+        <th>{{ _('Placement') }}</th>
+        <th>{{ _('Description') }}</th>
+        <th>{{ _('Text format') }}</th>
+        <th>{{ _('Actions') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {%- for prize in prizes %}
+      <tr>
+        <td class="tournament-admin-prize-label">{{ _('Place') }} {{ prize.position }}</td>
+        <td class="tournament-admin-prize-body">{{ prize.body|truncate(280) }}</td>
+        <td>{{ 'HTML' if prize.body_format.value == 'html' else 'Markdown' }}</td>
+        <td>
+          {%- if g.user.has_permission('tournament.manage') %}
+          <div class="tournament-admin-form-actions">
+            <a href="{{ url_for('.tournament_prize_update_form', party_id=party.id, tournament_id=tournament.id, prize_id=prize.id) }}" class="button is-compact is-outlined">{{ _('Edit') }}</a>
+            <form action="{{ url_for('.tournament_prize_delete', party_id=party.id, tournament_id=tournament.id, prize_id=prize.id) }}" method="post" onsubmit="return confirm({{ _('Are you sure you want to delete this prize?')|tojson|forceescape }});">
+              <button type="submit" class="button is-compact is-outlined color-danger">{{ _('Delete') }}</button>
+            </form>
+          </div>
+          {%- else %}
+          -
+          {%- endif %}
+        </td>
+      </tr>
+    {%- endfor %}
+    </tbody>
+  </table></div>
+  {%- else %}
+  <div class="box no-data-message mb">{{ _('No prizes have been added yet.') }}{% if g.user.has_permission('tournament.manage') %} <a href="{{ url_for('.tournament_prize_create_form', party_id=party.id, tournament_id=tournament.id) }}">{{ _('Add first prize') }}</a>{% endif %}</div>
+  {%- endif %}

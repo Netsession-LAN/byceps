@@ -1,0 +1,38 @@
+{#- Overview before the start: the checklist "Setup" – what is set up,
+    what is still open, and where to change it. It locks nothing. #}
+{%- if setup_checklist %}
+{%- set link_label = _('Change') if g.user.has_permission('tournament.manage') else _('Show') %}
+<div class="row row--space-between block">
+  <h2 class="title">{{ _('Setup') }}</h2>
+</div>
+<div class="box mb tournament-admin-table-wrap">
+  <table class="itemlist is-vcentered is-wide tournament-admin-worklist tournament-admin-setup-checklist">
+    <tbody>
+      {%- for row in setup_checklist.rows %}
+      <tr>
+        <th scope="row">{{ row.label }}</th>
+        <td>{{ row.summary }}</td>
+        <td>
+          {%- if row.done %}
+          <span class="tag color-success">{{ _('done') }}</span>
+          {%- else %}
+          <span class="tag color-warning">{{ _('open') }}</span>
+          {%- endif %}
+        </td>
+        <td class="tournament-admin-worklist-action">
+          <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab=row.tab, _anchor=row.anchor) }}" class="button is-compact">{{ link_label }}</a>
+        </td>
+      </tr>
+      {%- endfor %}
+      <tr>
+        <th scope="row">{{ _('Times') }}</th>
+        <td colspan="3">{{ setup_checklist.times }}</td>
+      </tr>
+      <tr>
+        <th scope="row">{{ _('Participants') }}</th>
+        <td colspan="3">{{ setup_checklist.participants }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{%- endif %}

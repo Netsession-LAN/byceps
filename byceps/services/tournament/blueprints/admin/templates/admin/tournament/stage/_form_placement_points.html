@@ -1,0 +1,39 @@
+{#- Points per placement of an FFA stage. #}
+{%- from 'admin/tournament/_field_macros.html' import render_help %}
+        <div class="tournament-admin-stage-field-group" data-stage-setting="placement_points">
+          <div class="tournament-admin-field-head">
+            <div class="form-label tournament-admin-form-label">{{ form.placement_points.label.text }}</div>
+            {{ render_help(_('Points per in-game placement for this FFA format. For FFA Simple, the list is based on the tournament limit; for FFA Single Elimination and FlatOut 2, on the maximum match size. Each placement gets exactly one points value; 0 is allowed as well.')) }}
+          </div>
+          <div class="tournament-admin-placement-points-builder" data-placement-points-builder data-max-places="{{ placement_points_row_count|default(0) }}" data-tournament-max-places="{{ tournament.participant_limit or 0 }}">
+            <div class="tournament-admin-form-callout tournament-admin-placement-points-summary">
+              {%- if placement_points_row_count %}
+              {{ ngettext('%(num)s place is used.', '%(num)s places are used.', placement_points_row_count) }}
+              {%- else %}
+              {{ _('Please set the relevant match or tournament size first so that the placement list can be generated.') }}
+              {%- endif %}
+            </div>
+            <div class="tournament-admin-placement-points-list" data-placement-points-list></div>
+            <p class="dimmed tournament-admin-placement-points-empty" data-placement-points-empty{% if placement_points_row_count %} hidden{% endif %}>
+              {{ _('Without a suitable match or tournament size, no fixed placement scheme can be built.') }}
+            </p>
+            <template data-placement-points-row-template>
+              <label class="tournament-admin-placement-points-row">
+                <span class="tournament-admin-placement-points-place"></span>
+                <input
+                  class="form-control tournament-admin-placement-points-input"
+                  type="number"
+                  min="0"
+                  max="999"
+                  step="1"
+                  inputmode="numeric"
+                  data-placement-points-value
+                >
+                <span class="tournament-admin-placement-points-label">{{ _('Points') }}</span>
+              </label>
+            </template>
+          </div>
+          <div class="tournament-admin-placement-points-storage">
+            {{ form.placement_points(class_='form-control', rows='2') }}
+          </div>
+        </div>

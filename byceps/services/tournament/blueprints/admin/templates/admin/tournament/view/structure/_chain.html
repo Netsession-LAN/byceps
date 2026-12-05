@@ -1,0 +1,20 @@
+{#- The stages as a chain read forwards. #}
+<ol class="tournament-admin-structure-chain block">
+  {%- for card in structure_tab.cards %}
+  {#- an arrow only where a stage takes the best of the one before -#}
+  {%- set follows_previous = not loop.first and loop.previtem.stage in card.sources %}
+  {%- include 'admin/tournament/view/structure/_card.html' %}
+  {%- endfor %}
+</ol>
+<p class="dimmed">{{ _('Once a stage has been drawn, its type and size are fixed.') }}</p>
+{%- if can_manage and tournament.status.value == 'draft' %}
+<div class="block">
+  {%- if structure_tab.removal_refusal %}
+  <span class="dimmed tournament-admin-refusal-text">{{ _('Change template') }}: {{ structure_tab.removal_refusal }}</span>
+  {%- else %}
+  <form action="{{ url_for('.structure_delete', party_id=party.id, tournament_id=tournament.id) }}" method="post" onsubmit="return confirm({{ _('Delete all stages and choose another template?')|tojson|forceescape }});">
+    <button type="submit" class="button is-outlined">{{ _('Change template') }}</button>
+  </form>
+  {%- endif %}
+</div>
+{%- endif %}

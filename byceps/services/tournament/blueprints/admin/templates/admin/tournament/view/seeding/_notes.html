@@ -1,0 +1,34 @@
+{#- What the drawing does to existing matches, the check-in and the
+  stage builder's summary. #}
+  {%- if existing_stage_match_count > 0 %}
+    {%- if is_incremental_swiss_generation %}
+  <div class="box block tournament-admin-form-callout">
+    <strong>{{ _('Swiss') }}:</strong>
+    {{ ngettext('%(num)s match has already been generated for this stage.', '%(num)s matches have already been generated for this stage.', existing_stage_match_count) }}
+    {{ _('In the next step, the next Swiss round is appended. Existing matches are kept.') }}
+  </div>
+    {%- elif is_incremental_flatout2_generation %}
+  <div class="box block tournament-admin-form-callout">
+    <strong>{{ _('FlatOut 2') }}:</strong>
+    {{ ngettext('%(num)s match has already been generated for this stage.', '%(num)s matches have already been generated for this stage.', existing_stage_match_count) }}
+    {{ _('The next round will now be generated. Existing matches are kept.') }}
+  </div>
+    {%- else %}
+    <div class="box block tournament-stage-regenerate-warning">
+    <strong>{{ _('Attention') }}:</strong>
+    {{ ngettext('%(num)s match has already been generated for this stage.', '%(num)s matches have already been generated for this stage.', existing_stage_match_count) }}
+    {{ _('Regenerating replaces all matches of this stage with new pairings (including chat). As soon as a result has been reported, this is locked.') }}
+  </div>
+    {%- endif %}
+  {%- endif %}
+  {%- include 'admin/tournament/view/seeding/_checkin_callout.html' %}
+  {%- if stage_builder_preview_summary %}
+  <div class="box block tournament-admin-form-callout">
+    <strong>{{ stage_builder_preview_summary.title }}:</strong>
+    <div class="tournament-admin-inline-note-body">
+      {%- for line in stage_builder_preview_summary.lines %}
+      <div>{{ line }}</div>
+      {%- endfor %}
+    </div>
+  </div>
+  {%- endif %}

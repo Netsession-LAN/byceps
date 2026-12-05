@@ -1,0 +1,13 @@
+{#- Head of the tournament pages: where the tournament stands. The steps
+    are derived from the stored status (see `lifecycle_steps`); a
+    canceled tournament has none and shows its status tag instead. #}
+{%- set bar_steps = tournament_lifecycle_bar(tournament) %}
+{%- if bar_steps %}
+<ol class="tournament-admin-wizard-steps">
+  {%- for step in bar_steps %}
+  <li class="tournament-admin-wizard-step">
+    <span class="tournament-admin-wizard-step-link{% if step.is_current %} is-current{% endif %}{% if step.is_dimmed %} dimmed{% endif %}"{% if step.is_current %} aria-current="step"{% endif %}>{{ loop.index }}. {{ step.label }}</span>
+  </li>
+  {%- endfor %}
+</ol>
+{%- endif %}

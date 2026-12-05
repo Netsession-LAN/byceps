@@ -1,0 +1,52 @@
+{#- The start time of each round (optional). #}
+      <h2>{{ _('Round timetable') }}</h2>
+      <p class="dimmed">
+        {{ _('Here you see the planned rounds and can adjust the start times per round before the final generation.') }}
+      </p>
+
+      <div class="tournament-admin-table-wrap"><table class="itemlist is-vcentered is-wide mb">
+        <thead>
+          <tr>
+            <th>{{ _('Round') }}</th>
+            <th>{{ _('Scheduled matches') }}</th>
+            <th>{{ _('Start time') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+        {%- if is_flatout2_manual_stage %}
+          {%- for round_state in flatout2_generation_state.rounds if round_state.is_active %}
+          <tr>
+            <td>
+              <strong>{{ round_state.display_title }}</strong>
+            </td>
+            <td>{{ round_state.match_count }}</td>
+            <td>
+              <input
+                class="form-control"
+                type="datetime-local"
+                name="round_starts_at_round_{{ round_state.round_no }}"
+                value="{{ round_start_values_by_round_no.get(round_state.round_no, '') }}"
+              >
+            </td>
+          </tr>
+          {%- endfor %}
+        {%- else %}
+          {%- for round_preview in preview.rounds %}
+          <tr>
+            <td>
+              <strong>{{ _('Round') }} {{ round_preview.round_no }}</strong>
+            </td>
+            <td>{{ round_preview.match_count }}</td>
+            <td>
+              <input
+                class="form-control"
+                type="datetime-local"
+                name="round_starts_at_round_{{ round_preview.round_no }}"
+                value="{{ round_start_values_by_round_no.get(round_preview.round_no, '') }}"
+              >
+            </td>
+          </tr>
+          {%- endfor %}
+        {%- endif %}
+        </tbody>
+      </table></div>

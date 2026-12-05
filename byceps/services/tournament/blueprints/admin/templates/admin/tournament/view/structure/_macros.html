@@ -1,0 +1,55 @@
+{#- Parts of a stage card in the tab "Structure". #}
+
+{% macro stage_type_label(stage) -%}
+  {{- stage|tournament_stage_type -}}
+{%- endmacro %}
+
+{% macro render_stage_facts(stage) -%}
+  {%- set settings = stage.settings %}
+  <span>{{ stage_type_label(stage) }}</span>
+  {%- if settings.get('builder_main_stage_size') and settings.get('builder_role') in [none, 'main'] %}
+  <span>{{ _('Size') }}: {{ settings.get('builder_main_stage_size') }}</span>
+  {%- endif %}
+  {%- if settings.get('group_size') %}<span>{{ _('Group size') }}: {{ settings.get('group_size') }}</span>{% endif %}
+  {%- if settings.get('max_players_per_match') %}<span>{{ _('Max. players/match') }}: {{ settings.get('max_players_per_match') }}</span>{% endif %}
+  {%- if settings.get('swiss_threshold') %}<span>{{ _('Swiss threshold') }}: {{ settings.get('swiss_threshold') }}/{{ settings.get('swiss_threshold') }}</span>{% endif %}
+  {%- if settings.get('round_count') %}<span>{{ _('Rounds') }}: {{ settings.get('round_count') }}</span>{% endif %}
+  {%- if stage.type.value == 'single_elimination' %}
+  <span>{{ _('Match for 3rd place') }}: {{ _('yes') if settings.get('include_consolation_final', true) else _('no') }}</span>
+  {%- endif %}
+{%- endmacro %}
+
+{% macro render_stage_actions(stage, generation_state, can_manage, changeable_stage_ids, is_child=false, child_count=0) -%}
+  {%- if can_manage %}
+  {%- set is_draft = tournament.status.value == 'draft' %}
+  {%- set settings = stage.settings %}
+  {%- set is_container = settings.get('builder_materialized_stage_ids') or settings.get('builder_materialized_group_stage_ids') or settings.get('builder_is_container') %}
+  <div class="tournament-admin-stage-actions">
+    {%- if is_draft or stage.id in changeable_stage_ids %}
+    <a href="{{ url_for('.stage_update_form', party_id=party.id, tournament_id=tournament.id, stage_id=stage.id) }}" class="button is-compact is-outlined">{{ _('Edit') }}</a>
+    {%- endif %}
+    {%- if generation_state and (is_child or not is_container) %}
+      {%- if generation_state.block_reason %}
+    <span class="dimmed tournament-admin-refusal-text">{{ generation_state.action_label }}: {{ generation_state.block_reason }}</span>
+      {%- else %}
+    <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='seeding', stage_id=stage.id) }}" class="button is-compact"{% if generation_state.action_hint %} title="{{ generation_state.action_hint }}"{% endif %}>{{ generation_state.action_label }}</a>
+      {%- endif %}
+    {%- endif %}
+    {%- if generation_state and generation_state.has_matches and tournament.status.value not in ['closed', 'canceled'] %}
+    <form action="{{ url_for('.stage_reset', party_id=party.id, tournament_id=tournament.id, stage_id=stage.id) }}" method="post" onsubmit="return confirm({{ _('Reset this stage? All its matches and results will be deleted.')|tojson|forceescape }});">
+      <button type="submit" class="button is-compact is-outlined color-danger">{{ _('Reset') }}</button>
+    </form>
+    {%- endif %}
+    {%- if is_draft %}
+    {%- if child_count %}
+      {%- set delete_confirm = _('Delete this preliminary round with all %(count)s group stages? The main stage will be decoupled from the preliminary round.', count=child_count) %}
+    {%- else %}
+      {%- set delete_confirm = _('Really delete this stage?') %}
+    {%- endif %}
+    <form action="{{ url_for('.stage_delete', party_id=party.id, tournament_id=tournament.id, stage_id=stage.id) }}" method="post" onsubmit="return confirm({{ delete_confirm|tojson|forceescape }});">
+      <button type="submit" class="button is-compact is-outlined color-danger">{{ _('Delete') }}</button>
+    </form>
+    {%- endif %}
+  </div>
+  {%- endif %}
+{%- endmacro %}

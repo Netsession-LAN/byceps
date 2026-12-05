@@ -1,0 +1,92 @@
+﻿{% extends 'layout/base.html' %}
+{% from 'macros/misc.html' import render_tag %}
+{% from 'site/tournament/_subnav.html' import render_global_subnav %}
+{% from 'macros/subnav.html' import render_subnav_for_menu_id %}
+{% set page_title = _('Timetable') %}
+
+{#- Same building blocks as the tournament list: headline, one panel,
+    a titled table per day. No colours of its own. #}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('tournament.static', filename='style/tournament.css', v=tournament_asset_version) }}">
+{% endblock %}
+
+{% block subnav %}
+{%- if subnav_menu_id|default %}
+{{ render_subnav_for_menu_id(subnav_menu_id, current_global_subnav_page|default(current_page)) }}
+{%- else %}
+{{ render_global_subnav(current_global_subnav_page|default(current_page)) }}
+{%- endif %}
+{% endblock %}
+
+{% block body %}
+  <div class="tournament-headline block">
+    <h1 class="title">{{ _('Timetable') }}</h1>
+  </div>
+
+  <div class="tournament-panel">
+    <div class="tournament-timetable-controls mb">
+      <a href="{{ url_for('tournament.timetable') }}" class="button is-compact{% if timetable.view_mode == 'global' %} is-active{% endif %}">{{ _('All days') }}</a>
+      {%- for day in timetable.available_days %}
+      <a href="{{ url_for('tournament.timetable', day=day['iso']) }}" class="button is-compact{% if timetable.selected_day == day['date'] %} is-active{% endif %}">{{ day['label'] }}</a>
+      {%- endfor %}
+    </div>
+
+    {%- for day in timetable.agenda_days %}
+    <section class="tournament-index-category">
+      <h2 class="tournament-index-category-title">{{ day['label'] }}{% if day['is_today'] %} {{ render_tag(_('Today'), class='tournament-status-tag status-live') }}{% endif %}</h2>
+      {%- if day['slots'] %}
+      <table class="itemlist is-vcentered is-wide tournament-index-table">
+        <thead>
+          <tr>
+            <th>{{ _('Time') }}</th>
+            <th>{{ _('Tournament') }}</th>
+            <th>{{ _('Stage') }}</th>
+            <th class="number">{{ _('Round') }}</th>
+            <th class="number">{{ _('Matches') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+        {%- for slot in day['slots'] %}
+          {%- for item in slot['items'] %}
+          <tr>
+            <td><strong>{{ item['time_label'] }}</strong> <span class="dimmed">({{ item['duration_label'] }})</span></td>
+            <td><a href="{{ url_for('tournament.view_matches', slug=item['tournament'].slug) }}">{{ item['tournament'].title }}</a></td>
+            <td>{{ item['stage_name'] }}</td>
+            <td class="number">{{ item['round_no'] }}</td>
+            <td class="number">{{ item['match_count'] }}</td>
+          </tr>
+          {%- endfor %}
+        {%- endfor %}
+        </tbody>
+      </table>
+      {%- else %}
+      <p class="dimmed">{{ _('No scheduled rounds on this day.') }}</p>
+      {%- endif %}
+    </section>
+    {%- else %}
+    <p class="dimmed">{{ _('No scheduled rounds yet.') }}</p>
+    {%- endfor %}
+
+    {%- if timetable.unscheduled_tournaments %}
+    <section class="tournament-index-category">
+      <h2 class="tournament-index-category-title">{{ _('No start time yet') }}</h2>
+      <table class="itemlist is-vcentered is-wide tournament-index-table">
+        <thead>
+          <tr>
+            <th>{{ _('Tournament') }}</th>
+            <th class="number">{{ _('Matches without time') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+        {%- for row in timetable.unscheduled_tournaments %}
+          <tr>
+            <td><a href="{{ url_for('tournament.view_overview', slug=row['tournament'].slug) }}">{{ row['tournament'].title }}</a></td>
+            <td class="number">{{ row['unscheduled_match_count'] }}</td>
+          </tr>
+        {%- endfor %}
+        </tbody>
+      </table>
+    </section>
+    {%- endif %}
+  </div>
+{% endblock %}

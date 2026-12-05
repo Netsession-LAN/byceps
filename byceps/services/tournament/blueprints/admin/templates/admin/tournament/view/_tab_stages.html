@@ -1,0 +1,25 @@
+  {#- Tab "Structure" (key `stages`): the template choice, or the chain
+    of the stages. #}
+  {%- set can_manage = g.user.has_permission('tournament.manage') and tournament.status.value in ['draft', 'live'] %}
+  <h2 class="title">{{ _('Structure') }}</h2>
+
+  {%- if stages %}
+  {%- include 'admin/tournament/view/structure/_chain.html' %}
+  {%- elif can_manage %}
+  {%- include 'admin/tournament/view/structure/_templates.html' %}
+  {%- else %}
+  <div class="box no-data-message mb">{{ _('No stages exist.') }}</div>
+  {%- endif %}
+
+  {%- if can_manage %}
+  <details class="tournament-admin-inline-note block">
+    <summary>{{ _('Advanced') }}</summary>
+    <p class="dimmed">{{ _('Add a single stage by hand, e.g. a further stage that takes the best of an existing one.') }}</p>
+    <a class="button is-outlined" href="{{ url_for('.stage_create_form', party_id=party.id, tournament_id=tournament.id) }}">
+      {{ render_icon('add') }} <span>{{ _('Add stage by hand') }}</span>
+    </a>
+  </details>
+  {%- endif %}
+  {%- for template in tournament_slot_templates('admin.tournament.stages') %}
+  {%- include template %}
+  {%- endfor %}

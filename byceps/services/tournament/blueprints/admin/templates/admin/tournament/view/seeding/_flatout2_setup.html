@@ -1,0 +1,110 @@
+{#- Rounds, races, hosts and participants of a FlatOut 2 stage. #}
+            {%- if flatout2_generation_state %}
+      <h2>{{ _('FlatOut 2 setup') }}</h2>
+      <p class="dimmed">
+        {{ _('For FlatOut 2, this stage is prepared entirely manually. First define how many matches there are in this stage. Then configure the races for the stage and assign the participants per match.') }}
+      </p>
+
+      {%- for round_state in flatout2_generation_state.rounds %}
+      <section class="box block" data-flatout2-round-section data-round-no="{{ round_state.round_no }}">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <h3 class="tournament-admin-form-section-title">{{ round_state.display_title }}</h3>
+            <p class="tournament-admin-form-section-text">{{ _('Setup for this stage.') }}</p>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label tournament-admin-form-label" for="flatout2_match_count_round_{{ round_state.round_no }}">{{ _('Matches in this stage') }}</label>
+          <select class="form-control" id="flatout2_match_count_round_{{ round_state.round_no }}" name="flatout2_match_count_round_{{ round_state.round_no }}" data-flatout2-match-count data-round-no="{{ round_state.round_no }}">
+            {%- for match_count in flatout2_generation_state.match_count_choices %}
+            <option value="{{ match_count }}"{% if round_state.match_count == match_count %} selected{% endif %}>{{ match_count }}</option>
+            {%- endfor %}
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label tournament-admin-form-label" for="flatout2_race_count_round_{{ round_state.round_no }}">{{ _('Races in this stage') }}</label>
+          <select class="form-control" id="flatout2_race_count_round_{{ round_state.round_no }}" name="flatout2_race_count_round_{{ round_state.round_no }}" data-flatout2-race-count data-round-no="{{ round_state.round_no }}">
+            {%- for race_count in flatout2_generation_state.race_count_choices %}
+            <option value="{{ race_count }}"{% if round_state.race_count == race_count %} selected{% endif %}>{{ race_count }}</option>
+            {%- endfor %}
+          </select>
+        </div>
+
+        <div class="tournament-admin-table-wrap"><table class="itemlist is-vcentered is-wide mb">
+          <thead>
+            <tr>
+              <th>{{ _('Race') }}</th>
+              <th>{{ _('Mode') }}</th>
+              <th>{{ _('Track') }}</th>
+              <th>{{ _('Vehicle') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+          {%- for race in round_state.races %}
+            <tr data-flatout2-race-row data-round-no="{{ round_state.round_no }}" data-race-no="{{ race.race_no }}"{% if not race.is_active %} hidden style="display:none;"{% endif %}>
+              <td><strong>{{ _('Race') }} {{ race.race_no }}</strong></td>
+              <td>
+                <select class="form-control" name="flatout2_mode_round_{{ round_state.round_no }}_race_{{ race.race_no }}" data-flatout2-mode data-round-no="{{ round_state.round_no }}" data-race-no="{{ race.race_no }}">
+                  <option value="">{{ _('Please choose') }}</option>
+                  {%- for mode in flatout2_generation_state.mode_choices %}
+                  <option value="{{ mode.value }}"{% if race.mode == mode.value %} selected{% endif %}>{{ mode.label }}</option>
+                  {%- endfor %}
+                </select>
+              </td>
+              <td>
+                <select class="form-control" name="flatout2_track_round_{{ round_state.round_no }}_race_{{ race.race_no }}" data-flatout2-track data-selected-value="{{ race.track }}" data-round-no="{{ round_state.round_no }}" data-race-no="{{ race.race_no }}">
+                  <option value="">{{ _('Please choose') }}</option>
+                </select>
+              </td>
+              <td>
+                <select class="form-control" name="flatout2_vehicle_round_{{ round_state.round_no }}_race_{{ race.race_no }}" data-flatout2-vehicle data-selected-value="{{ race.vehicle }}" data-round-no="{{ round_state.round_no }}" data-race-no="{{ race.race_no }}">
+                  <option value="">{{ _('Please choose') }}</option>
+                </select>
+              </td>
+            </tr>
+          {%- endfor %}
+          </tbody>
+        </table></div>
+
+        {%- for match_state in round_state.matches %}
+        <section class="box block" data-flatout2-match-card data-round-no="{{ round_state.round_no }}" data-match-no="{{ match_state.match_no }}"{% if not match_state.is_active %} hidden style="display:none;"{% endif %}>
+          <div class="tournament-admin-form-section-head">
+            <div>
+              <h4 class="tournament-admin-form-section-title">{{ _('Match') }} {{ match_state.match_no }}</h4>
+              <p class="tournament-admin-form-section-text">{{ _('Participants of this match. The host is automatically slot 1.') }}</p>
+            </div>
+          </div>
+
+          <div class="tournament-admin-table-wrap"><table class="itemlist is-vcentered is-wide">
+            <thead>
+              <tr>
+                <th>{{ _('Slot') }}</th>
+                <th>{{ _('Participants') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {%- for slot_no in range(1, flatout2_generation_state.max_players_per_match + 1) %}
+              <tr>
+                <td>
+                  {{ slot_no }}
+                  {%- if slot_no == 1 %} ({{ _('Host') }}){%- endif %}
+                </td>
+                <td>
+                  <select class="form-control" name="flatout2_participant_round_{{ round_state.round_no }}_match_{{ match_state.match_no }}_slot_{{ slot_no }}">
+                    <option value="">{{ _('open') }}</option>
+                    {%- for participant in flatout2_generation_state.participant_choices %}
+                    <option value="{{ participant.value }}"{% if match_state.participant_ids[slot_no - 1] == participant.value %} selected{% endif %}>{{ participant.label }}</option>
+                    {%- endfor %}
+                  </select>
+                </td>
+              </tr>
+            {%- endfor %}
+            </tbody>
+          </table></div>
+        </section>
+        {%- endfor %}
+      </section>
+      {%- endfor %}
+      {%- endif %}

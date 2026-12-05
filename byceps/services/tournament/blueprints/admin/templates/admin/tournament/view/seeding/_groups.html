@@ -1,0 +1,26 @@
+{#- A preliminary round of the stage builder is split into its group
+  stages. #}
+      <h2>{{ _('Group materialization') }}</h2>
+      <p class="dimmed">
+        {{ _('In the next step, this preliminary round overview generates actual group stages. The actual rounds and matches then belong to the groups such as "Preliminary round group A", "Preliminary round group B" etc.') }}
+      </p>
+      <div class="tournament-admin-form-callout mb">
+        <strong>{{ _('Active RR strategy') }}:</strong>
+        {%- if round_robin_generation_intro and round_robin_generation_intro.is_manual_mode -%}
+          {{ _('Expert option with manual group count. Exactly the specified number of groups is created, and the qualification into the main stage is derived from it.') }}
+        {%- else -%}
+          {{ _('Recommended default. Groups of about six participants are preferred, with the top 2 per group, and the ready participants are distributed as evenly as possible.') }}
+        {%- endif -%}
+        {%- if round_robin_generation_intro and round_robin_generation_intro.distribution_summary -%}
+          <br>
+          {{ round_robin_generation_intro.distribution_summary }}
+        {%- endif -%}
+        {%- if round_robin_generation_intro and round_robin_generation_intro.qualification_summary -%}
+          <br>
+          <strong>{{ round_robin_generation_intro.qualification_summary }}</strong>
+        {%- endif -%}
+      </div>
+      <div class="tournament-admin-form-callout mb">
+        <strong>{{ _('Important') }}:</strong>
+        {{ _('This overview stage has no regular round timetable of its own. You edit start times and pairings in the individual group stages after generation.') }}
+      </div>

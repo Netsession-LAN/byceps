@@ -1,0 +1,45 @@
+{#- Matches tab: filter by situation and stage, and search. #}
+{%- set situation_labels = {
+  'needs_you': _('Needs you'),
+  'ready': _('Ready to play'),
+  'confirming': _('Waits for the confirmation'),
+  'waiting': _('Waits for participants'),
+  'completed': _('Completed'),
+} %}
+<form class="mb tournament-admin-match-filter" data-match-filter onsubmit="return false">
+  <select class="form-control" name="situation" aria-label="{{ _('Situation') }}">
+    <option value="">{{ _('All situations') }} ({{ matches|length }})</option>
+    {%- for situation, label in situation_labels.items() %}
+    <option value="{{ situation }}">{{ label }} ({{ match_situation_counts.get(situation, 0) }})</option>
+    {%- endfor %}
+  </select>
+  <select class="form-control" name="stage" aria-label="{{ _('Stage') }}">
+    <option value="">{{ _('All stages') }}</option>
+    {%- for stage_group in matches_by_stage if stage_group.stage %}
+    <option value="{{ stage_group.stage.id }}">{{ stage_group.stage.name }}</option>
+    {%- endfor %}
+  </select>
+  <input class="form-control" type="search" name="q" placeholder="{{ _('Search participant or match') }}" aria-label="{{ _('Search term') }}">
+</form>
+<script>
+  (() => {
+    const form = document.querySelector('[data-match-filter]');
+    if (!form) return;
+    const apply = () => {
+      const situation = form.elements.situation.value;
+      const stage = form.elements.stage.value;
+      const q = form.elements.q.value.trim().toLowerCase();
+      document.querySelectorAll('[data-match-row]').forEach((row) => {
+        const visible = (!situation || row.dataset.situation === situation)
+          && (!stage || row.dataset.stage === stage)
+          && (!q || row.dataset.search.includes(q));
+        row.hidden = !visible;
+      });
+      document.querySelectorAll('[data-match-group]').forEach((group) => {
+        group.hidden = !group.querySelector('[data-match-row]:not([hidden])');
+      });
+    };
+    form.addEventListener('input', apply);
+    form.addEventListener('change', apply);
+  })();
+</script>

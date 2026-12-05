@@ -1,0 +1,53 @@
+{#- One stage of the chain; expects `card`, `can_manage`, `follows_previous`. #}
+{%- from 'admin/tournament/view/structure/_macros.html' import render_stage_actions, render_stage_facts with context %}
+{%- set stage = card.stage %}
+{%- set builder_meta = stage_builder_meta_by_id.get(stage.id) %}
+{%- set preview_meta = stage_builder_container_preview_meta_by_id.get(stage.id) %}
+<li class="box tournament-admin-structure-card{% if not card.is_connected %} is-unconnected{% endif %}{% if follows_previous|default(false) %} follows-previous{% endif %}" data-stage-id="{{ stage.id }}">
+  <div class="tournament-admin-structure-card-head">
+    <span class="tournament-admin-stage-order">{{ stage.order_no }}</span>
+    <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='seeding', stage_id=stage.id) }}" class="disguised tournament-admin-stage-name"><strong>{{ stage.name }}</strong></a>
+    {%- if card.children %}
+    <span class="tag color-success">{{ _('Split') }}</span>
+    {%- else %}
+    <span class="tag {{ stage.status|tournament_status_class }}">{{ stage.status|tournament_label }}</span>
+    {%- endif %}
+  </div>
+  <div class="tournament-admin-stage-meta">
+    {{ render_stage_facts(stage) }}
+    {%- if preview_meta %}
+    <span>{{ _('Ready') }}: {{ preview_meta.participant_count }}</span>
+    {%- if preview_meta.distribution_summary %}<span>{{ preview_meta.distribution_summary }}</span>{% endif %}
+    {%- if preview_meta.qualification_summary %}<span><strong>{{ preview_meta.qualification_summary }}</strong></span>{% endif %}
+    {%- endif %}
+  </div>
+  {%- if builder_meta and builder_meta.lines %}
+  <details class="tournament-admin-stage-meta-details">
+    <summary>{{ _('Details') }}</summary>
+    {%- for line in builder_meta.lines %}
+    <div>{{ line }}</div>
+    {%- endfor %}
+  </details>
+  {%- endif %}
+  {%- if card.sources %}
+  <p class="dimmed tournament-admin-structure-sources">{{ _('Takes the best of: %(stages)s', stages=card.sources|map(attribute='name')|join(', ')) }}</p>
+  {%- endif %}
+  {%- for link in card.targets %}
+  {%- include 'admin/tournament/view/structure/_advance.html' %}
+  {%- endfor %}
+  {%- if not card.is_connected %}
+  <p class="dimmed">{{ _('Not connected to the other stages.') }}</p>
+  {%- endif %}
+  {{ render_stage_actions(stage, stage_generation_state_by_id.get(stage.id), can_manage, changeable_stage_ids|default([]), child_count=card.children|length) }}
+  {%- if card.children %}
+  <ul class="tournament-admin-structure-children">
+    {%- for child in card.children %}
+    <li>
+      <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='seeding', stage_id=child.id) }}" class="disguised"><strong>{{ child.name }}</strong></a>
+      <span class="tag {{ child.status|tournament_status_class }}">{{ child.status|tournament_label }}</span>
+      {{ render_stage_actions(child, stage_generation_state_by_id.get(child.id), can_manage, changeable_stage_ids|default([]), is_child=true) }}
+    </li>
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+</li>
