@@ -141,3 +141,21 @@ def is_builder_container_db_stage(
     return settings.get('builder_kind') == STAGE_BUILDER_KIND_V1 and bool(
         has_materialized_stage_ids or has_materialized_group_stage_ids
     )
+
+
+def validate_round_robin_builder_options(
+    round_robin_builder_mode: str | None,
+    round_robin_group_count: int | None,
+) -> str | None:
+    """Return an error message, or `None` if the options are fine."""
+    if round_robin_builder_mode not in {
+        None,
+        'standard',
+        'manual_group_count',
+    }:
+        return 'Ungültige Round-Robin-Strategie.'
+    if round_robin_builder_mode == 'manual_group_count' and (
+        round_robin_group_count is None or round_robin_group_count < 2
+    ):
+        return 'Für die Expertenoption muss eine gültige Gruppenzahl gewählt werden.'
+    return None
