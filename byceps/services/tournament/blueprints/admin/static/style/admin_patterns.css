@@ -1,6 +1,6 @@
 /* Shared admin patterns from the UI review (2026-11-07): visible keyboard
-   focus, required-field marker, larger touch targets on tablets. Colours
-   only via currentColor or existing variables. */
+  focus, required-field marker, larger touch targets on tablets. Colours
+  only via currentColor or existing variables. */
 
 .tournament-admin-form-shell :focus-visible,
 .tournament-admin-form-section :focus-visible,

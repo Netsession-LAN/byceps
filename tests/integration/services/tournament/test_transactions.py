@@ -14,11 +14,11 @@ from byceps.services.ticketing import (
 from byceps.services.tournament import (
     double_grand_final,
     match_advancement,
+    match_dispute,
     match_generation,
     match_queries,
     match_schedule,
     registration_service,
-    result_deletion,
     result_service,
     stage_service,
     tournament_lifecycle_service,
@@ -34,6 +34,9 @@ from byceps.services.tournament.models import (
     RegistrationMode,
     StageType,
     TournamentMode,
+)
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
 )
 
 from tests.helpers import generate_token
@@ -53,17 +56,21 @@ def _create_se_tournament(
     tournament = tournament_service.create_tournament(
         party.id,
         'tournament-tx-' + generate_token().lower(),
-        'NS TX',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         admin_user,
+        TournamentFieldValues(
+            title='NS TX',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
     ).unwrap()
     stage = stage_service.create_stage(
         party.id,
         tournament.id,
-        StageType.single_elimination,
-        'SE',
-        {'include_consolation_final': False},
+        stage_service.StageDetails(
+            type=StageType.single_elimination,
+            name='SE',
+            settings={'include_consolation_final': False},
+        ),
         admin_user,
     ).unwrap()
     for _ in range(n):
@@ -109,11 +116,13 @@ def test_failing_advancement_stores_no_part_of_the_result(
             party.id,
             tournament.id,
             match1.id,
-            admin_user.id,
-            idempotency_key='tx',
-            winner_slot=1,
-            score={'display': '1:0', 'slots': {'1': 1, '2': 0}},
-            actor_is_admin_or_referee=True,
+            result_service.ResultSubmission(
+                actor_user_id=admin_user.id,
+                idempotency_key='tx',
+                winner_slot=1,
+                score={'display': '1:0', 'slots': {'1': 1, '2': 0}},
+                actor_is_admin_or_referee=True,
+            ),
         )
     db.session.rollback()
 
@@ -197,11 +206,13 @@ def test_regenerating_a_stage_with_results_is_refused(
         party.id,
         tournament.id,
         first.id,
-        admin_user.id,
-        idempotency_key='regen',
-        winner_slot=1,
-        score={'display': '1:0', 'slots': {'1': 1, '2': 0}},
-        actor_is_admin_or_referee=True,
+        result_service.ResultSubmission(
+            actor_user_id=admin_user.id,
+            idempotency_key='regen',
+            winner_slot=1,
+            score={'display': '1:0', 'slots': {'1': 1, '2': 0}},
+            actor_is_admin_or_referee=True,
+        ),
     ).is_ok()
 
     again = match_generation.generate_stage_matches(
@@ -219,20 +230,24 @@ def test_updating_a_stage_keeps_builder_settings_and_matches(
     tournament = tournament_service.create_tournament(
         party.id,
         'tournament-stage-upd-' + generate_token().lower(),
-        'NS Stage Update',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         admin_user,
+        TournamentFieldValues(
+            title='NS Stage Update',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
     ).unwrap()
     stage = stage_service.create_stage(
         party.id,
         tournament.id,
-        StageType.single_elimination,
-        'SE',
-        {
-            'include_consolation_final': False,
-            'builder_kind': 'stage_builder_v1',
-        },
+        stage_service.StageDetails(
+            type=StageType.single_elimination,
+            name='SE',
+            settings={
+                'include_consolation_final': False,
+                'builder_kind': 'stage_builder_v1',
+            },
+        ),
         admin_user,
     ).unwrap()
     for _ in range(4):
@@ -252,12 +267,14 @@ def test_updating_a_stage_keeps_builder_settings_and_matches(
         party.id,
         tournament.id,
         stage.id,
-        StageType.single_elimination,
-        'SE renamed',
-        {
-            'match_duration_minutes': 30,
-            'result_report_mode': 'both_must_confirm',
-        },
+        stage_service.StageDetails(
+            type=StageType.single_elimination,
+            name='SE renamed',
+            settings={
+                'match_duration_minutes': 30,
+                'result_report_mode': 'both_must_confirm',
+            },
+        ),
         admin_user,
     ).is_ok()
     updated = tournament_queries.get_stages_for_tournament(
@@ -276,9 +293,11 @@ def test_updating_a_stage_keeps_builder_settings_and_matches(
         party.id,
         tournament.id,
         stage.id,
-        StageType.double_elimination,
-        'DE',
-        {'result_report_mode': 'both_must_confirm'},
+        stage_service.StageDetails(
+            type=StageType.double_elimination,
+            name='DE',
+            settings={'result_report_mode': 'both_must_confirm'},
+        ),
         admin_user,
     ).is_ok()
     assert (
@@ -302,11 +321,13 @@ def test_duel_result_needs_both_participants(
             party.id,
             tournament.id,
             match.id,
-            admin_user.id,
-            idempotency_key=key,
-            winner_slot=1,
-            score={'display': '1:0', 'slots': {'1': 1, '2': 0}},
-            actor_is_admin_or_referee=True,
+            result_service.ResultSubmission(
+                actor_user_id=admin_user.id,
+                idempotency_key=key,
+                winner_slot=1,
+                score={'display': '1:0', 'slots': {'1': 1, '2': 0}},
+                actor_is_admin_or_referee=True,
+            ),
         )
 
     blocked = report(final, 'empty')
@@ -334,21 +355,22 @@ def test_dispute_walkover_and_reschedule_respect_the_match_state(
         party.id,
         tournament.id,
         played.id,
-        admin_user.id,
-        idempotency_key='state',
-        winner_slot=1,
-        score={'display': '1:0', 'slots': {'1': 1, '2': 0}},
-        actor_is_admin_or_referee=True,
+        result_service.ResultSubmission(
+            actor_user_id=admin_user.id,
+            idempotency_key='state',
+            winner_slot=1,
+            score={'display': '1:0', 'slots': {'1': 1, '2': 0}},
+            actor_is_admin_or_referee=True,
+        ),
     ).is_ok()
 
     def dispute(match):
-        return result_deletion.open_match_dispute(
+        return match_dispute.open_match_dispute(
             party.id,
             tournament.id,
             match.id,
             admin_user,
-            reason_code='other',
-            comment='Test',
+            match_dispute.MatchDispute(reason_code='other', comment='Test'),
         )
 
     assert dispute(played).is_err()
@@ -358,17 +380,20 @@ def test_dispute_walkover_and_reschedule_respect_the_match_state(
         tournament.id,
         played.id,
         admin_user,
-        winner_slot=2,
-        idempotency_key='wo',
-        comment='Test',
+        result_service.WalkoverSubmission(
+            winner_slot=2,
+            idempotency_key='wo',
+            comment='Test',
+        ),
     ).is_err()
     assert match_schedule.reschedule_match(
         party.id,
         tournament.id,
         played.id,
-        datetime.utcnow(),
         admin_user,
-        comment='Test',
+        match_schedule.MatchReschedule(
+            scheduled_at=datetime.utcnow(), comment='Test'
+        ),
     ).is_err()
 
     assert dispute(open_match).is_ok()
@@ -393,11 +418,13 @@ def test_closing_a_tournament_closes_registration_and_stages(
         party.id,
         tournament.id,
         final.id,
-        admin_user.id,
-        idempotency_key='close',
-        winner_slot=1,
-        score={'display': '1:0', 'slots': {'1': 1, '2': 0}},
-        actor_is_admin_or_referee=True,
+        result_service.ResultSubmission(
+            actor_user_id=admin_user.id,
+            idempotency_key='close',
+            winner_slot=1,
+            score={'display': '1:0', 'slots': {'1': 1, '2': 0}},
+            actor_is_admin_or_referee=True,
+        ),
     ).is_ok()
 
     assert tournament_lifecycle_service.close_tournament(

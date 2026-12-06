@@ -7,6 +7,7 @@ Teams managed by their captain: create, update, ready state.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime, UTC
 
 from flask_babel import gettext
@@ -43,6 +44,7 @@ from .registration_service import (
     ensure_registration_is_registered,
     generate_unique_invite_code_for_tournament,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
     db_participant_to_model,
@@ -78,7 +80,7 @@ def create_team_for_captain(
         return Err(gettext('This tournament only allows solo registrations.'))
 
     entry_error = validate_user_can_enter_tournament(
-        party_id, tournament_id, tournament, user.id, check_capacity=True
+        tournament, user.id, check_capacity=True
     )
     if entry_error is not None:
         return Err(entry_error)
@@ -92,6 +94,20 @@ def create_team_for_captain(
     if charge_result.is_err():
         return Err(charge_result.unwrap_err())
 
+    db_participant = _create_team_with_captain(
+        tournament_id, user, team_name, team_logo_url
+    )
+    db.session.commit()
+
+    return Ok(db_participant_to_model(db_participant))
+
+
+def _create_team_with_captain(
+    tournament_id: TournamentID,
+    user: User,
+    team_name: str,
+    team_logo_url: str | None,
+) -> DbTournamentParticipant:
     now = datetime.utcnow()
     invite_code = generate_unique_invite_code_for_tournament(tournament_id)
     db_participant = DbTournamentParticipant(
@@ -100,7 +116,7 @@ def create_team_for_captain(
         ParticipantType.team,
         team_name.strip(),
         now,
-        logo_url=team_logo_url.strip() if team_logo_url else None,
+        logo_url=_normalize_team_logo_url(team_logo_url),
         manager_user_id=user.id,
         status=ParticipantStatus.forming,
         invite_code=invite_code,
@@ -111,15 +127,24 @@ def create_team_for_captain(
 
     append_audit_log(
         actor_user_id=user.id,
-        object_type='participant',
-        object_id=db_participant.id,
+        subject=AuditObject(
+            object_type='participant', object_id=db_participant.id
+        ),
         action='team_created',
         payload={'invite_code': invite_code},
         created_at=now,
     )
-    db.session.commit()
 
-    return Ok(db_participant_to_model(db_participant))
+    return db_participant
+
+
+@dataclass(frozen=True, kw_only=True)
+class TeamUpdate:
+    """New name and, if it is to be replaced, logo of a team."""
+
+    name: str
+    logo_url: str | None = None
+    replace_logo: bool = False
 
 
 def update_managed_team_for_captain(
@@ -127,46 +152,29 @@ def update_managed_team_for_captain(
     tournament_id: TournamentID,
     participant_id: ParticipantID,
     initiator: User,
-    team_name: str,
-    *,
-    team_logo_url: str | None = None,
-    replace_logo: bool = False,
+    update: TeamUpdate,
 ) -> Result[Participant, str]:
     managed_team_result = _load_managed_team_for_captain(
         party_id, tournament_id, participant_id, initiator.id
     )
     if managed_team_result.is_err():
         return Err(managed_team_result.unwrap_err())
-    db_tournament, tournament, db_participant = managed_team_result.unwrap()
+    _, tournament, db_participant = managed_team_result.unwrap()
 
     if tournament.status == TournamentStatus.live:
         return _update_live_team_logo_for_captain(
-            db_participant,
-            participant_id,
-            initiator,
-            team_logo_url=team_logo_url,
-            replace_logo=replace_logo,
+            db_participant, initiator, update
         )
 
-    return _update_team_for_captain(
-        db_participant,
-        participant_id,
-        initiator,
-        team_name,
-        team_logo_url=team_logo_url,
-        replace_logo=replace_logo,
-    )
+    return _update_team_for_captain(db_participant, initiator, update)
 
 
 def _update_live_team_logo_for_captain(
     db_participant: DbTournamentParticipant,
-    participant_id: ParticipantID,
     initiator: User,
-    *,
-    team_logo_url: str | None,
-    replace_logo: bool,
+    update: TeamUpdate,
 ) -> Result[Participant, str]:
-    if not replace_logo:
+    if not update.replace_logo:
         return Err(
             gettext(
                 'While the tournament is running, only the team logo can be '
@@ -174,46 +182,42 @@ def _update_live_team_logo_for_captain(
             )
         )
 
-    db_participant.logo_url = _normalize_team_logo_url(team_logo_url)
+    db_participant.logo_url = _normalize_team_logo_url(update.logo_url)
 
     return _commit_participant_change(
         db_participant,
-        participant_id,
+        db_participant.id,
         initiator,
         'team_logo_updated_by_captain_while_live',
         {
             'logo_url': db_participant.logo_url,
-            'replace_logo': replace_logo,
+            'replace_logo': update.replace_logo,
         },
     )
 
 
 def _update_team_for_captain(
     db_participant: DbTournamentParticipant,
-    participant_id: ParticipantID,
     initiator: User,
-    team_name: str,
-    *,
-    team_logo_url: str | None,
-    replace_logo: bool,
+    update: TeamUpdate,
 ) -> Result[Participant, str]:
-    team_name_clean = team_name.strip()
+    team_name_clean = update.name.strip()
     if not team_name_clean:
         return Err(gettext('A team name is required.'))
 
     db_participant.name = team_name_clean
-    if replace_logo:
-        db_participant.logo_url = _normalize_team_logo_url(team_logo_url)
+    if update.replace_logo:
+        db_participant.logo_url = _normalize_team_logo_url(update.logo_url)
 
     return _commit_participant_change(
         db_participant,
-        participant_id,
+        db_participant.id,
         initiator,
         'team_updated_by_captain',
         {
             'team_name': team_name_clean,
             'logo_url': db_participant.logo_url,
-            'replace_logo': replace_logo,
+            'replace_logo': update.replace_logo,
         },
     )
 
@@ -310,8 +314,9 @@ def set_managed_team_ready_state(
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=participant_id,
+        subject=AuditObject(
+            object_type='participant', object_id=participant_id
+        ),
         action='team_ready_state_set_by_captain',
         payload={'ready': ready},
         created_at=datetime.utcnow(),
@@ -353,8 +358,9 @@ def _commit_participant_change(
 ) -> Result[Participant, str]:
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=participant_id,
+        subject=AuditObject(
+            object_type='participant', object_id=participant_id
+        ),
         action=action,
         payload=payload,
         created_at=datetime.now(UTC).replace(tzinfo=None),

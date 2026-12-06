@@ -12,6 +12,7 @@ timetable.
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -25,11 +26,16 @@ from byceps.services.tournament.tournament_queries import (
 )
 
 
+@dataclass(frozen=True, kw_only=True)
+class TimetableAxis:
+    starts_at: datetime
+    ends_at: datetime
+
+
 def _collect_tournament_agenda(
     party,
     tournament,
-    axis_start: datetime,
-    axis_end: datetime,
+    axis: TimetableAxis,
     agenda_items_by_day: dict[date, list[dict[str, Any]]],
     unscheduled_tournaments: list[dict[str, Any]],
 ) -> None:
@@ -49,8 +55,7 @@ def _collect_tournament_agenda(
             stages_by_id.get(stage_id),
             round_no,
             matches_by_stage_and_round[(stage_id, round_no)],
-            axis_start,
-            axis_end,
+            axis,
         )
         if item is not None:
             agenda_items_by_day[item['starts_at'].date()].append(item)
@@ -93,8 +98,7 @@ def _build_round_agenda_item(
     stage,
     round_no,
     round_matches,
-    axis_start: datetime,
-    axis_end: datetime,
+    axis: TimetableAxis,
 ) -> dict[str, Any] | None:
     if stage is None:
         return None
@@ -109,7 +113,7 @@ def _build_round_agenda_item(
     round_end = round_start + timedelta(minutes=round_duration_minutes)
 
     clipped_segment = _clip_segment_to_axis(
-        round_start, round_end, axis_start, axis_end
+        round_start, round_end, axis.starts_at, axis.ends_at
     )
     if clipped_segment is None:
         return None

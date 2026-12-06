@@ -64,13 +64,9 @@ def _is_expected_manual_seed(
     seen_seeds: set[int],
     expected_seed: int,
 ) -> bool:
-    return not (
-        seed is None
-        or seed < 1
-        or seed > participant_count
-        or seed in seen_seeds
-        or seed != expected_seed
-    )
+    if seed is None or seed in seen_seeds:
+        return False
+    return seed == expected_seed and 1 <= seed <= participant_count
 
 
 def get_stage_generation_block_reason(

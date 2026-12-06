@@ -58,9 +58,11 @@ def _create_stage(tournament, manager, settings, name='FlatOut 2'):
     return stage_service.create_stage(
         tournament.party_id,
         tournament.id,
-        StageType.ffa_flatout2_single_elimination,
-        name,
-        settings,
+        stage_service.StageDetails(
+            type=StageType.ffa_flatout2_single_elimination,
+            name=name,
+            settings=settings,
+        ),
         manager,
     ).unwrap()
 

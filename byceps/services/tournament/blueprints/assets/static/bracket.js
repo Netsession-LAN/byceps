@@ -1,62 +1,49 @@
 /* Bracket view: fullscreen toggle, participant highlighting, and the
    bracket canvases (drawn by bracket_canvas.js, loaded before). */
-(() => {
-  const bracketView = document.querySelector('.tournament-bracket-view');
-  if (!bracketView) {
-    return;
-  }
+{
+  const isBracketExpanded = (view) =>
+    view.bracketView.classList.contains('is-expanded');
 
-  const bracket = bracketView.querySelector('.tournament-bracket');
-  if (!bracket) {
-    return;
-  }
+  const updateFullscreenUi = (view) => {
+    const expanded = isBracketExpanded(view);
+    view.bracket.classList.toggle('is-fullscreen', expanded);
+    view.fullscreenToggle.setAttribute('aria-pressed', String(expanded));
+  };
 
-  const fullscreenToggle = bracket.querySelector(
-    '[data-action="toggle-bracket-fullscreen"]'
-  );
-  const canvases = Array.from(
-    bracket.querySelectorAll('.tournament-bracket-canvas')
-  );
-  const swissBoards = Array.from(
-    bracket.querySelectorAll('.tournament-swiss-board')
-  );
-  if (!canvases.length && !swissBoards.length) {
-    return;
-  }
+  const setBracketExpanded = (view, expanded) => {
+    view.bracketView.classList.toggle('is-expanded', expanded);
+    document.body.classList.toggle('tournament-bracket-expanded', expanded);
+    updateFullscreenUi(view);
+    window.dispatchEvent(new Event('resize'));
+  };
 
-  const isBracketExpanded = () =>
-    bracketView.classList.contains('is-expanded');
-  const updateFullscreenUi = () => {
-    if (!fullscreenToggle) {
+  const toggleBracketExpanded = (view, event) => {
+    event.preventDefault();
+    setBracketExpanded(view, !isBracketExpanded(view));
+  };
+
+  const collapseBracketOnEscape = (view, event) => {
+    if (event.key === 'Escape' && isBracketExpanded(view)) {
+      setBracketExpanded(view, false);
+    }
+  };
+
+  const setupFullscreenToggle = (view) => {
+    if (!view.fullscreenToggle) {
       return;
     }
 
-    const expanded = isBracketExpanded();
-    bracket.classList.toggle('is-fullscreen', expanded);
-    fullscreenToggle.setAttribute('aria-pressed', expanded ? 'true' : 'false');
+    view.fullscreenToggle.hidden = false;
+    view.fullscreenToggle.addEventListener('click', (event) =>
+      toggleBracketExpanded(view, event)
+    );
+    document.addEventListener('keydown', (event) =>
+      collapseBracketOnEscape(view, event)
+    );
+    updateFullscreenUi(view);
   };
-  const setBracketExpanded = (expanded) => {
-    bracketView.classList.toggle('is-expanded', expanded);
-    document.body.classList.toggle('tournament-bracket-expanded', expanded);
-    updateFullscreenUi();
-    window.dispatchEvent(new Event('resize'));
-  };
-  if (fullscreenToggle) {
-    fullscreenToggle.hidden = false;
-    fullscreenToggle.addEventListener('click', (event) => {
-      event.preventDefault();
-      setBracketExpanded(!isBracketExpanded());
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && isBracketExpanded()) {
-        setBracketExpanded(false);
-      }
-    });
-    updateFullscreenUi();
-  }
 
-  let highlightedParticipantId = null;
-  const clearHighlights = () => {
+  const clearHighlights = (bracket) => {
     bracket
       .querySelectorAll(
         '.tournament-bracket-slot.is-highlighted, .tournament-swiss-match-slot.is-highlighted, .tournament-swiss-outcome-entry.is-highlighted'
@@ -65,8 +52,9 @@
         slot.classList.remove('is-highlighted');
       });
   };
-  const highlightParticipantPath = (participantId) => {
-    clearHighlights();
+
+  const highlightParticipantPath = (bracket, participantId) => {
+    clearHighlights(bracket);
     if (!participantId) {
       return;
     }
@@ -78,43 +66,81 @@
         slot.classList.add('is-highlighted');
       });
   };
-  const setParticipantHighlight = (participantId) => {
+
+  const setParticipantHighlight = (view, participantId) => {
     const normalized = participantId || null;
-    if (normalized === highlightedParticipantId) {
+    if (normalized === view.highlightedParticipantId) {
       return;
     }
-    highlightedParticipantId = normalized;
-    if (!normalized) {
-      clearHighlights();
-      return;
-    }
-    highlightParticipantPath(normalized);
+    view.highlightedParticipantId = normalized;
+    highlightParticipantPath(view.bracket, normalized);
   };
 
-  canvases.forEach((canvas) => {
-    window.nsTourneyBracketCanvas(canvas, {
-      bracket,
-      canvases,
-      getHighlightedParticipantId: () => highlightedParticipantId,
-      highlightParticipantPath,
-      setParticipantHighlight,
+  const setupCanvases = (view, canvases) => {
+    canvases.forEach((canvas) => {
+      window.nsTourneyBracketCanvas(canvas, {
+        bracket: view.bracket,
+        canvases,
+        getHighlightedParticipantId: () => view.highlightedParticipantId,
+        highlightParticipantPath: (participantId) =>
+          highlightParticipantPath(view.bracket, participantId),
+        setParticipantHighlight: (participantId) =>
+          setParticipantHighlight(view, participantId),
+      });
     });
-  });
+  };
 
-  swissBoards.forEach((board) => {
-    board.addEventListener('pointermove', (event) => {
-      if (!(event.target instanceof Element)) {
-        return;
-      }
+  const highlightParticipantUnderPointer = (view, event) => {
+    if (!(event.target instanceof Element)) {
+      return;
+    }
 
-      const slot = event.target.closest(
-        '.tournament-swiss-match-slot[data-participant-id], .tournament-swiss-outcome-entry[data-participant-id]'
+    const slot = event.target.closest(
+      '.tournament-swiss-match-slot[data-participant-id], .tournament-swiss-outcome-entry[data-participant-id]'
+    );
+    setParticipantHighlight(view, slot?.dataset.participantId || null);
+  };
+
+  const setupSwissBoards = (view, swissBoards) => {
+    swissBoards.forEach((board) => {
+      board.addEventListener('pointermove', (event) =>
+        highlightParticipantUnderPointer(view, event)
       );
-      setParticipantHighlight(slot?.dataset.participantId || null);
+      board.addEventListener('pointerleave', () =>
+        setParticipantHighlight(view, null)
+      );
     });
+  };
 
-    board.addEventListener('pointerleave', () => {
-      setParticipantHighlight(null);
-    });
-  });
-})();
+  const initBracketView = () => {
+    const bracketView = document.querySelector('.tournament-bracket-view');
+    const bracket = bracketView?.querySelector('.tournament-bracket');
+    if (!bracket) {
+      return;
+    }
+
+    const canvases = Array.from(
+      bracket.querySelectorAll('.tournament-bracket-canvas')
+    );
+    const swissBoards = Array.from(
+      bracket.querySelectorAll('.tournament-swiss-board')
+    );
+    if (!canvases.length && !swissBoards.length) {
+      return;
+    }
+
+    const view = {
+      bracketView,
+      bracket,
+      fullscreenToggle: bracket.querySelector(
+        '[data-action="toggle-bracket-fullscreen"]'
+      ),
+      highlightedParticipantId: null,
+    };
+    setupFullscreenToggle(view);
+    setupCanvases(view, canvases);
+    setupSwissBoards(view, swissBoards);
+  };
+
+  initBracketView();
+}

@@ -7,14 +7,8 @@ Swiss pairings: first round, follow-up rounds by record, byes.
 
 from __future__ import annotations
 
-from .dbmodels import (
-    DbTournamentMatch,
-    DbTournamentMatchResult,
-    DbTournamentMatchSlot,
-)
 from .engines.base import MatchSpec, SlotSpec
 from .models import (
-    MatchID,
     Participant,
     ParticipantID,
 )
@@ -24,6 +18,7 @@ from .swiss_pairing_groups import (
 from .swiss_pairing_records import (
     _SwissRecords,
 )
+from .swiss_stage_follow_up_parts import _SwissStageMatchData
 from .swiss_thresholds import (
     get_swiss_threshold_for_round_count,
 )
@@ -43,69 +38,24 @@ def build_initial_swiss_round_specs(
     midpoint = len(ordered) // 2
     top_half = ordered[:midpoint]
     bottom_half = ordered[midpoint:]
+    pairs = list(zip(top_half, bottom_half, strict=False))
 
-    specs: list[MatchSpec] = []
-    match_no = 1
-    for participant_a, participant_b in zip(
-        top_half, bottom_half, strict=False
-    ):
-        specs.append(
-            MatchSpec(
-                round_no=1,
-                match_no=match_no,
-                state='ready',
-                slots=[
-                    SlotSpec(
-                        slot_no=1,
-                        participant_id=participant_a.id,
-                        source_match_no=None,
-                    ),
-                    SlotSpec(
-                        slot_no=2,
-                        participant_id=participant_b.id,
-                        source_match_no=None,
-                    ),
-                ],
-            )
-        )
-        match_no += 1
-
-    if bye_participant is not None:
-        specs.append(
-            MatchSpec(
-                round_no=1,
-                match_no=match_no,
-                state='pending',
-                slots=[
-                    SlotSpec(
-                        slot_no=1,
-                        participant_id=bye_participant.id,
-                        source_match_no=None,
-                    ),
-                    SlotSpec(
-                        slot_no=2,
-                        participant_id=None,
-                        source_match_no=None,
-                    ),
-                ],
-            )
-        )
-
-    return specs
+    return _round_specs(pairs, bye_participant, 1, 1)
 
 
 def build_follow_up_swiss_round_specs(
+    match_data: _SwissStageMatchData,
     *,
-    participants: list[Participant],
-    db_matches: list[DbTournamentMatch],
-    slots_by_match_id: dict[MatchID, list[DbTournamentMatchSlot]],
-    results_by_match_id: dict[MatchID, DbTournamentMatchResult],
     next_round_no: int,
     first_match_no: int,
     round_count: int,
 ) -> list[MatchSpec]:
+    participants = match_data.participants
     records = _SwissRecords.tally(
-        participants, db_matches, slots_by_match_id, results_by_match_id
+        participants,
+        match_data.db_matches,
+        match_data.slots_by_match_id,
+        match_data.results_by_match_id,
     )
     threshold = get_swiss_threshold_for_round_count(round_count)
     ranked_participants = records.still_playing_ranked(

@@ -12,6 +12,7 @@ from datetime import timedelta
 from flask import g
 
 from byceps.services.tournament.match_chat_service import (
+    MatchChatRef,
     can_user_access_match_chat,
     get_match_chat_messages,
 )
@@ -39,7 +40,10 @@ from .routes_match_flatout2_data import (
     find_current_host_name as find_current_host_name,
     get_flatout2_round_details as get_flatout2_round_details,
 )
-from .user_state_match_access import can_user_report_match_result
+from .user_state_match_access import (
+    can_user_report_match_result,
+    MatchResultReporter,
+)
 
 
 def load_tournament_matches_with_slots_and_results(tournament):
@@ -166,21 +170,22 @@ def determine_match_user_permissions(
     user = getattr(g, 'user', None)
     if user is not None and user.authenticated:
         is_admin_or_referee = is_user_admin_or_referee(user)
-        can_report = can_user_report_match_result(
-            user.id,
-            tournament,
-            match,
-            slots,
-            participants_by_id,
+        reporter = MatchResultReporter(
+            user_id=user.id,
             is_admin_or_referee=False,
             admin_only=is_stage_result_reporting_admin_only(
                 stages_by_id.get(match.stage_id)
             ),
         )
+        can_report = can_user_report_match_result(
+            reporter, tournament, match, slots, participants_by_id
+        )
         can_chat = can_user_access_match_chat(
-            g.party.id,
-            tournament.id,
-            match.id,
+            MatchChatRef(
+                party_id=g.party.id,
+                tournament_id=tournament.id,
+                match_id=match.id,
+            ),
             user.id,
             is_admin_or_referee=is_admin_or_referee,
         )

@@ -7,6 +7,7 @@ Stages of a tournament: create, update, delete, and their settings.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 from uuid import UUID
@@ -41,6 +42,7 @@ from .models import (
 from .registration_validation import (
     _is_stage_type_compatible_with_registration_mode,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
     db_stage_to_model,
@@ -87,39 +89,30 @@ def parse_source_stage_ids(raw_source_stage_ids: Any) -> list[StageID]:
     return source_stage_ids
 
 
+@dataclass(frozen=True, kw_only=True)
+class StageDetails:
+    """Type, name and settings of a stage."""
+
+    type: StageType
+    name: str
+    settings: dict[str, Any]
+
+
 def create_stage(
     party_id: PartyID,
     tournament_id: TournamentID,
-    type_: StageType,
-    name: str,
-    settings: dict[str, Any],
+    details: StageDetails,
     initiator: User,
 ) -> Result[Stage, str]:
     db_tournament = find_db_tournament_for_party(party_id, tournament_id)
     if db_tournament is None:
         return Err(gettext('Unknown tournament.'))
 
-    spec = get_stage_type_spec(type_)
-    tournament_mode = TournamentMode(db_tournament.mode)
-    if not _is_stage_type_compatible_with_tournament_mode(
-        spec.family, tournament_mode
-    ):
-        return Err(
-            gettext('This stage type does not match the tournament mode.')
-        )
-
-    tournament_registration_mode = RegistrationMode(
-        db_tournament.registration_mode
+    stage_type_error = _check_stage_type_allowed_for_tournament(
+        db_tournament, details.type
     )
-    if not _is_stage_type_compatible_with_registration_mode(
-        type_, tournament_registration_mode
-    ):
-        return Err(
-            gettext('This stage type does not match the registration mode.')
-        )
-
-    if not spec.enabled:
-        return Err(gettext('This stage type is currently disabled.'))
+    if stage_type_error is not None:
+        return Err(stage_type_error)
 
     max_order_no = db.session.scalar(
         select(db.func.max(DbTournamentStage.order_no)).filter_by(
@@ -132,19 +125,22 @@ def create_stage(
         StageID(generate_uuid7()),
         tournament_id,
         order_no,
-        type_,
-        name.strip(),
+        details.type,
+        details.name.strip(),
         datetime.utcnow(),
-        settings_json=dict(settings),
+        settings_json=dict(details.settings),
     )
     db.session.add(db_stage)
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='stage',
-        object_id=db_stage.id,
+        subject=AuditObject(object_type='stage', object_id=db_stage.id),
         action='stage_created',
-        payload={'type': type_.value, 'name': name, 'settings': settings},
+        payload={
+            'type': details.type.value,
+            'name': details.name,
+            'settings': details.settings,
+        },
         created_at=datetime.utcnow(),
     )
 
@@ -156,11 +152,56 @@ def update_stage(
     party_id: PartyID,
     tournament_id: TournamentID,
     stage_id: StageID,
-    type_: StageType,
-    name: str,
-    settings: dict[str, Any],
+    details: StageDetails,
     initiator: User,
 ) -> Result[Stage, str]:
+    lookup_result = _find_draft_tournament_and_stage(
+        party_id, tournament_id, stage_id
+    )
+    if lookup_result.is_err():
+        return Err(lookup_result.unwrap_err())
+    db_tournament, db_stage = lookup_result.unwrap()
+
+    stage_type_error = _check_stage_type_allowed_for_tournament(
+        db_tournament, details.type
+    )
+    if stage_type_error is not None:
+        return Err(stage_type_error)
+
+    type_changed = db_stage.type != details.type.value
+    merged = merge_stage_settings(
+        db_stage.settings_json, details.settings, type_changed=type_changed
+    )
+    # Only a structural change makes the generated matches invalid.
+    if is_structural_change(
+        db_stage.settings_json, merged, type_changed=type_changed
+    ):
+        delete_stage_matches(stage_id)
+
+    db_stage.type = details.type.value
+    db_stage.name = details.name.strip()
+    db_stage.settings_json = merged
+
+    append_audit_log(
+        actor_user_id=initiator.id,
+        subject=AuditObject(object_type='stage', object_id=stage_id),
+        action='stage_updated',
+        payload={
+            'type': details.type.value,
+            'name': details.name,
+            'settings': details.settings,
+        },
+        created_at=datetime.utcnow(),
+    )
+
+    db.session.commit()
+    return Ok(db_stage_to_model(db_stage))
+
+
+def _find_draft_tournament_and_stage(
+    party_id: PartyID, tournament_id: TournamentID, stage_id: StageID
+) -> Result[tuple[DbTournament, DbTournamentStage], str]:
+    """Return the tournament and the stage, if its stages may be changed."""
     db_tournament = find_db_tournament_for_party(party_id, tournament_id)
     if db_tournament is None:
         return Err(gettext('Unknown tournament.'))
@@ -176,41 +217,7 @@ def update_stage(
     if db_stage is None:
         return Err(gettext('Unknown stage.'))
 
-    stage_type_error = _check_stage_type_allowed_for_tournament(
-        db_tournament, type_
-    )
-    if stage_type_error is not None:
-        return Err(stage_type_error)
-
-    type_changed = db_stage.type != type_.value
-    merged = merge_stage_settings(
-        db_stage.settings_json, settings, type_changed=type_changed
-    )
-    # Only a structural change makes the generated matches invalid.
-    if is_structural_change(
-        db_stage.settings_json, merged, type_changed=type_changed
-    ):
-        delete_stage_matches(stage_id)
-
-    db_stage.type = type_.value
-    db_stage.name = name.strip()
-    db_stage.settings_json = merged
-
-    append_audit_log(
-        actor_user_id=initiator.id,
-        object_type='stage',
-        object_id=stage_id,
-        action='stage_updated',
-        payload={
-            'type': type_.value,
-            'name': name,
-            'settings': settings,
-        },
-        created_at=datetime.utcnow(),
-    )
-
-    db.session.commit()
-    return Ok(db_stage_to_model(db_stage))
+    return Ok((db_tournament, db_stage))
 
 
 def _check_stage_type_allowed_for_tournament(
@@ -243,21 +250,38 @@ def delete_stage(
     stage_id: StageID,
     initiator: User,
 ) -> Result[None, str]:
-    db_tournament = find_db_tournament_for_party(party_id, tournament_id)
-    if db_tournament is None:
-        return Err(gettext('Unknown tournament.'))
-
-    if db_tournament.status != TournamentStatus.draft.value:
-        return Err(gettext('Stages can only be changed in draft.'))
-
-    db_stage = db.session.scalar(
-        select(DbTournamentStage).filter_by(
-            id=stage_id, tournament_id=tournament_id
-        )
+    lookup_result = _find_draft_tournament_and_stage(
+        party_id, tournament_id, stage_id
     )
-    if db_stage is None:
-        return Err(gettext('Unknown stage.'))
+    if lookup_result.is_err():
+        return Err(lookup_result.unwrap_err())
+    _, db_stage = lookup_result.unwrap()
 
+    _delete_builder_generated_stages(tournament_id, db_stage, initiator)
+
+    delete_stage_matches(stage_id)
+    db.session.delete(db_stage)
+    # Flush the deletion first so the subsequent renumbering does not
+    # temporarily collide with the still-persisted (tournament_id, order_no)
+    # unique constraint.
+    db.session.flush()
+    _renumber_stages_for_tournament(tournament_id)
+
+    append_audit_log(
+        actor_user_id=initiator.id,
+        subject=AuditObject(object_type='stage', object_id=stage_id),
+        action='stage_deleted',
+        payload={'name': db_stage.name, 'type': db_stage.type},
+        created_at=datetime.utcnow(),
+    )
+
+    db.session.commit()
+    return Ok(None)
+
+
+def _delete_builder_generated_stages(
+    tournament_id: TournamentID, db_stage: DbTournamentStage, initiator: User
+) -> None:
     if is_builder_round_robin_summary_db_stage(db_stage):
         delete_builder_generated_group_stages(
             tournament_id,
@@ -273,26 +297,6 @@ def delete_stage(
             db_stage.id,
             initiator=initiator,
         )
-
-    delete_stage_matches(stage_id)
-    db.session.delete(db_stage)
-    # Flush the deletion first so the subsequent renumbering does not
-    # temporarily collide with the still-persisted (tournament_id, order_no)
-    # unique constraint.
-    db.session.flush()
-    _renumber_stages_for_tournament(tournament_id)
-
-    append_audit_log(
-        actor_user_id=initiator.id,
-        object_type='stage',
-        object_id=stage_id,
-        action='stage_deleted',
-        payload={'name': db_stage.name, 'type': db_stage.type},
-        created_at=datetime.utcnow(),
-    )
-
-    db.session.commit()
-    return Ok(None)
 
 
 def _renumber_stages_for_tournament(tournament_id: TournamentID) -> None:

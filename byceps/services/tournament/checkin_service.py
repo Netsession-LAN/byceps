@@ -31,6 +31,7 @@ from .models import (
     Tournament,
     TournamentID,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
     db_participant_to_model,
@@ -138,11 +139,9 @@ def check_in(
         return Err(gettext('Unknown tournament.'))
     tournament = db_tournament_to_model(db_tournament)
 
-    phase = get_checkin_phase(tournament)
-    if phase is None:
-        return Err(gettext('This tournament has no check-in.'))
-    if phase != CheckinPhase.open:
-        return Err(gettext('The check-in is not open right now.'))
+    phase_error = _get_checkin_phase_error(tournament)
+    if phase_error is not None:
+        return Err(phase_error)
 
     db_participant = _find_db_participant_to_check_in(tournament_id, user)
     if db_participant is None:
@@ -159,8 +158,9 @@ def check_in(
         db_participant.checkin_state = CheckinState.checked_in.value
         append_audit_log(
             actor_user_id=user.id,
-            object_type='participant',
-            object_id=db_participant.id,
+            subject=AuditObject(
+                object_type='participant', object_id=db_participant.id
+            ),
             action='participant_checked_in',
             payload={},
             created_at=datetime.utcnow(),
@@ -168,6 +168,15 @@ def check_in(
         db.session.commit()
 
     return Ok(db_participant_to_model(db_participant))
+
+
+def _get_checkin_phase_error(tournament: Tournament) -> str | None:
+    phase = get_checkin_phase(tournament)
+    if phase is None:
+        return gettext('This tournament has no check-in.')
+    if phase != CheckinPhase.open:
+        return gettext('The check-in is not open right now.')
+    return None
 
 
 def _find_db_participant_to_check_in(
@@ -211,8 +220,9 @@ def set_checkin_by_admin(
         db_participant.checkin_state = new_state.value
         append_audit_log(
             actor_user_id=initiator.id,
-            object_type='participant',
-            object_id=db_participant.id,
+            subject=AuditObject(
+                object_type='participant', object_id=db_participant.id
+            ),
             action=(
                 'participant_checked_in_by_admin'
                 if checked_in

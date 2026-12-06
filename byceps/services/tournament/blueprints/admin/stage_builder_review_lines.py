@@ -96,29 +96,33 @@ def build_review_preview_lines(
 def _build_duel_lines(
     preview: dict, main_stage_size: int, preliminary_type: StageType | None
 ) -> list[str]:
-    if preview['participant_count'] < 2:
-        return [
-            gettext(
-                'Fewer than 2 ready participants: matches can only be generated from 2 onwards.'
-            )
-        ]
-    if preview['participant_count'] <= main_stage_size:
-        return [
-            gettext(
-                'With the current number of ready participants, no preliminary round is needed. The main stage is generated directly, an existing preliminary round is skipped.'
-            )
-        ]
-    if preliminary_type is None:
-        return [
-            gettext(
-                'With the current number of ready participants, a preliminary round would be needed. Without a preliminary round, the later generation of the main stage would be blocked.'
-            )
-        ]
+    notice = _get_duel_notice(preview, main_stage_size, preliminary_type)
+    if notice is not None:
+        return [notice]
     if preliminary_type == StageType.round_robin_groups:
         return _build_round_robin_lines(preview, main_stage_size)
     if preliminary_type == StageType.swiss:
         return [_get_swiss_line(preview, main_stage_size)]
     return []
+
+
+def _get_duel_notice(
+    preview: dict, main_stage_size: int, preliminary_type: StageType | None
+) -> str | None:
+    """Return the notice if no preliminary round can be planned."""
+    if preview['participant_count'] < 2:
+        return gettext(
+            'Fewer than 2 ready participants: matches can only be generated from 2 onwards.'
+        )
+    if preview['participant_count'] <= main_stage_size:
+        return gettext(
+            'With the current number of ready participants, no preliminary round is needed. The main stage is generated directly, an existing preliminary round is skipped.'
+        )
+    if preliminary_type is None:
+        return gettext(
+            'With the current number of ready participants, a preliminary round would be needed. Without a preliminary round, the later generation of the main stage would be blocked.'
+        )
+    return None
 
 
 def _build_round_robin_lines(preview: dict, main_stage_size: int) -> list[str]:

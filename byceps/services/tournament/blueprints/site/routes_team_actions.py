@@ -20,6 +20,7 @@ from byceps.services.tournament.forms import (
     TeamJoinForm,
 )
 from byceps.services.tournament.models import (
+    LogoUpload,
     RegistrationMode,
     TournamentStatus,
 )
@@ -29,6 +30,7 @@ from byceps.services.tournament.registration_service import (
 )
 from byceps.services.tournament.team_captain_service import (
     create_team_for_captain,
+    TeamUpdate,
     update_managed_team_for_captain,
 )
 from byceps.services.tournament.team_logo_uploads import (
@@ -53,6 +55,10 @@ from .stage_filters import (
 )
 from .user_state_helpers import get_registration_state_for_tournament
 from .user_state_memberships import get_captain_team_for_current_user
+
+
+_VIEW_TEAM = '.view_team'
+_CREATE_TEAM_FORM = '.create_team_form'
 
 
 @blueprint.post('/<slug>/register')
@@ -104,7 +110,7 @@ def create_team_form(slug):
         captain_team = get_captain_team_for_current_user(tournament.id)
         if captain_team is not None:
             return redirect_to(
-                '.view_team',
+                _VIEW_TEAM,
                 slug=slug,
                 participant_id=captain_team.id,
             )
@@ -142,14 +148,10 @@ def create_team_form(slug):
 @login_required
 def create_team(slug):
     tournament = _get_tournament_or_404(slug)
-    form_fields = request.form.copy()
-    if request.files:
-        form_fields.update(request.files)
-
-    form = TeamCreationForm(form_fields)
+    form = _build_team_form()
     if not form.validate():
         flash_error(gettext('Invalid team data.'))
-        return redirect_to('.create_team_form', slug=slug)
+        return redirect_to(_CREATE_TEAM_FORM, slug=slug)
 
     user = user_service.get_user(g.user.id)
     team_logo_url = None
@@ -159,13 +161,11 @@ def create_team(slug):
             g.party.id,
             tournament,
             user,
-            logo_file.stream,
-            label=form.name.data,
-            original_filename=logo_file.filename,
+            _to_logo_upload(logo_file, form.name.data),
         )
         if upload_result.is_err():
             flash_error(upload_result.unwrap_err())
-            return redirect_to('.create_team_form', slug=slug)
+            return redirect_to(_CREATE_TEAM_FORM, slug=slug)
         team_logo_url = upload_result.unwrap()
 
     result = create_team_for_captain(
@@ -178,11 +178,11 @@ def create_team(slug):
     if result.is_ok():
         flash_success(gettext('The team has been created.'))
         team = result.unwrap()
-        return redirect_to('.view_team', slug=slug, participant_id=team.id)
+        return redirect_to(_VIEW_TEAM, slug=slug, participant_id=team.id)
     else:
         flash_error(result.unwrap_err())
 
-    return redirect_to('.create_team_form', slug=slug)
+    return redirect_to(_CREATE_TEAM_FORM, slug=slug)
 
 
 @blueprint.post('/<slug>/teams/<uuid:participant_id>/update')
@@ -191,39 +191,25 @@ def update_team(slug, participant_id):
     tournament = _get_tournament_or_404(slug)
     if tournament.status not in {TournamentStatus.draft, TournamentStatus.live}:
         flash_error(gettext('The team cannot be edited at the moment.'))
-        return redirect_to(
-            '.view_team', slug=slug, participant_id=participant_id
-        )
+        return redirect_to(_VIEW_TEAM, slug=slug, participant_id=participant_id)
 
-    form_fields = request.form.copy()
-    if request.files:
-        form_fields.update(request.files)
-
-    form = TeamCreationForm(form_fields)
+    form = _build_team_form()
     if tournament.status == TournamentStatus.draft and not form.validate():
         flash_error(gettext('Invalid team data.'))
-        return redirect_to(
-            '.view_team', slug=slug, participant_id=participant_id
-        )
+        return redirect_to(_VIEW_TEAM, slug=slug, participant_id=participant_id)
 
     user = user_service.get_user(g.user.id)
     logo_file = request.files.get('logo_file')
     replace_logo = _is_logo_replacement(logo_file)
     team_logo_url = None
     if replace_logo:
-        upload_result = upload_logo_for_managed_team(
-            g.party.id,
-            tournament.id,
-            participant_id,
-            user,
-            logo_file.stream,
-            label=form.name.data,
-            original_filename=logo_file.filename,
+        upload_result = _upload_team_logo(
+            tournament, participant_id, user, logo_file, form.name.data
         )
         if upload_result.is_err():
             flash_error(upload_result.unwrap_err())
             return redirect_to(
-                '.view_team', slug=slug, participant_id=participant_id
+                _VIEW_TEAM, slug=slug, participant_id=participant_id
             )
         team_logo_url = upload_result.unwrap()
 
@@ -232,13 +218,41 @@ def update_team(slug, participant_id):
         tournament.id,
         participant_id,
         user,
-        _get_team_update_name(tournament, form),
-        team_logo_url=team_logo_url,
-        replace_logo=replace_logo,
+        TeamUpdate(
+            name=_get_team_update_name(tournament, form),
+            logo_url=team_logo_url,
+            replace_logo=replace_logo,
+        ),
     )
     _flash_team_update_result(result)
 
-    return redirect_to('.view_team', slug=slug, participant_id=participant_id)
+    return redirect_to(_VIEW_TEAM, slug=slug, participant_id=participant_id)
+
+
+def _build_team_form() -> TeamCreationForm:
+    form_fields = request.form.copy()
+    if request.files:
+        form_fields.update(request.files)
+
+    return TeamCreationForm(form_fields)
+
+
+def _upload_team_logo(tournament, participant_id, user, logo_file, label):
+    return upload_logo_for_managed_team(
+        g.party.id,
+        tournament.id,
+        participant_id,
+        user,
+        _to_logo_upload(logo_file, label),
+    )
+
+
+def _to_logo_upload(logo_file, label: str) -> LogoUpload:
+    return LogoUpload(
+        stream=logo_file.stream,
+        label=label,
+        original_filename=logo_file.filename,
+    )
 
 
 def _is_logo_replacement(logo_file) -> bool:

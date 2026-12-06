@@ -10,8 +10,6 @@ Sponsor logo assets.
 
 from __future__ import annotations
 
-from typing import BinaryIO
-
 from flask_babel import gettext
 from sqlalchemy import select
 
@@ -29,6 +27,8 @@ from .logo_asset_files import (
     _get_asset_choices,
     _unlink_file_if_exists,
     _upload_asset_image,
+    AssetImageKind,
+    AssetImageUpload,
 )
 from .logo_common import (
     _get_sponsor_logo_directory_path,
@@ -37,38 +37,44 @@ from .logo_common import (
     MAXIMUM_BANNER_DIMENSIONS,
 )
 from .models import (
+    LogoUpload,
     SponsorLogoAsset,
     SponsorLogoAssetID,
 )
 from .sponsor_link import normalize_target_url
 
 
+SPONSOR_LOGO_KIND = AssetImageKind(
+    db_class=DbTournamentSponsorLogoAsset,
+    asset_id_factory=lambda: SponsorLogoAssetID(generate_uuid7()),
+    to_url_path=_to_sponsor_logo_url_path,
+    get_directory_path=_get_sponsor_logo_directory_path,
+    max_dimensions=MAXIMUM_BANNER_DIMENSIONS,
+    force_square=False,
+)
+
+
 def upload_sponsor_logo_image(
     party_id: PartyID,
     uploaded_by: User,
-    stream: BinaryIO,
+    logo_upload: LogoUpload,
     *,
-    label: str | None = None,
     target_url: str | None = None,
-    original_filename: str | None = None,
 ) -> Result[str, str]:
     return _upload_asset_image(
-        party_id,
-        uploaded_by,
-        stream,
-        db_class=DbTournamentSponsorLogoAsset,
-        asset_id_factory=lambda: SponsorLogoAssetID(generate_uuid7()),
-        to_url_path=_to_sponsor_logo_url_path,
-        get_directory_path=_get_sponsor_logo_directory_path,
-        max_dimensions=MAXIMUM_BANNER_DIMENSIONS,
-        force_square=False,
-        label=label,
-        target_url=target_url,
-        original_filename=original_filename,
+        SPONSOR_LOGO_KIND,
+        AssetImageUpload(
+            party_id=party_id,
+            uploaded_by=uploaded_by,
+            stream=logo_upload.stream,
+            label=logo_upload.label,
+            target_url=target_url,
+            original_filename=logo_upload.original_filename,
+        ),
     )
 
 
-def get_sponsor_logo_choices(party_id: PartyID) -> list[tuple[str, str]]:
+def get_sponsor_logo_choices() -> list[tuple[str, str]]:
     return _get_asset_choices(
         db_class=DbTournamentSponsorLogoAsset,
         to_url_path=_to_sponsor_logo_url_path,
@@ -76,9 +82,7 @@ def get_sponsor_logo_choices(party_id: PartyID) -> list[tuple[str, str]]:
     )
 
 
-def get_sponsor_logo_assets(
-    party_id: PartyID,
-) -> list[SponsorLogoAsset]:
+def get_sponsor_logo_assets() -> list[SponsorLogoAsset]:
     db_assets = db.session.scalars(
         select(DbTournamentSponsorLogoAsset).order_by(
             DbTournamentSponsorLogoAsset.label.asc()
@@ -188,7 +192,7 @@ def delete_sponsor_logo_asset(
     return Ok(None)
 
 
-def is_known_sponsor_logo_url(party_id: PartyID, logo_url_path: str) -> bool:
+def is_known_sponsor_logo_url(logo_url_path: str) -> bool:
     return logo_url_path in {
-        url_path for url_path, _ in get_sponsor_logo_choices(party_id)
+        url_path for url_path, _ in get_sponsor_logo_choices()
     }

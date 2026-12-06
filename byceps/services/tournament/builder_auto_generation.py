@@ -7,6 +7,8 @@ Stage builder: main stages are generated as soon as their preliminaries are comp
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from sqlalchemy import select
 import structlog
 
@@ -19,6 +21,7 @@ from .dbmodels import (
 )
 from .match_generation import (
     _generate_stage_matches,
+    StageMatchGenerationOptions,
 )
 from .models import (
     StageID,
@@ -38,6 +41,15 @@ from .stage_service import (
 log = structlog.get_logger()
 
 
+@dataclass(frozen=True, kw_only=True)
+class _AutoGenerationContext:
+    party_id: PartyID
+    tournament_id: TournamentID
+    source_stage_id: StageID
+    actor_user_id: UserID
+    correlation_id: str | None
+
+
 def auto_generate_builder_main_stages_from_completed_source(
     *,
     party_id: PartyID,
@@ -55,20 +67,20 @@ def auto_generate_builder_main_stages_from_completed_source(
         .order_by(DbTournamentStage.order_no.asc())
     ).all()
 
+    context = _AutoGenerationContext(
+        party_id=party_id,
+        tournament_id=tournament_id,
+        source_stage_id=source_stage_id,
+        actor_user_id=actor_user_id,
+        correlation_id=correlation_id,
+    )
     for db_stage in db_candidate_stages:
         if not _is_builder_main_stage_ready_for_auto_generation(
             db_stage, tournament_id, source_stage_id
         ):
             continue
 
-        _auto_generate_builder_main_stage(
-            party_id=party_id,
-            tournament_id=tournament_id,
-            source_stage_id=source_stage_id,
-            db_stage=db_stage,
-            actor_user_id=actor_user_id,
-            correlation_id=correlation_id,
-        )
+        _auto_generate_builder_main_stage(context, db_stage)
 
 
 def _is_builder_main_stage_ready_for_auto_generation(
@@ -120,16 +132,10 @@ def _is_stage_untouched(tournament_id: TournamentID, stage_id: StageID) -> bool:
 
 
 def _auto_generate_builder_main_stage(
-    *,
-    party_id: PartyID,
-    tournament_id: TournamentID,
-    source_stage_id: StageID,
-    db_stage: DbTournamentStage,
-    actor_user_id: UserID,
-    correlation_id: str | None,
+    context: _AutoGenerationContext, db_stage: DbTournamentStage
 ) -> None:
     initiator = User(
-        id=actor_user_id,
+        id=context.actor_user_id,
         screen_name=None,
         initialized=True,
         suspended=False,
@@ -138,30 +144,35 @@ def _auto_generate_builder_main_stage(
     )
     savepoint = db.session.begin_nested()
     result = _generate_stage_matches(
-        party_id,
-        tournament_id,
+        context.party_id,
+        context.tournament_id,
         db_stage.id,
         initiator,
-        correlation_id=correlation_id,
+        StageMatchGenerationOptions(correlation_id=context.correlation_id),
     )
     if result.is_err():
         savepoint.rollback()
         log.warning(
             'tournament.builder_main_auto_generation_failed',
-            tournament_id=str(tournament_id),
-            source_stage_id=str(source_stage_id),
-            target_stage_id=str(db_stage.id),
+            **_log_fields(context, db_stage),
             reason=result.unwrap_err(),
-            correlation_id=correlation_id,
         )
         return
     savepoint.commit()
 
     log.info(
         'tournament.builder_main_auto_generated',
-        tournament_id=str(tournament_id),
-        source_stage_id=str(source_stage_id),
-        target_stage_id=str(db_stage.id),
+        **_log_fields(context, db_stage),
         match_count=len(result.unwrap()),
-        correlation_id=correlation_id,
     )
+
+
+def _log_fields(
+    context: _AutoGenerationContext, db_stage: DbTournamentStage
+) -> dict[str, str | None]:
+    return {
+        'tournament_id': str(context.tournament_id),
+        'source_stage_id': str(context.source_stage_id),
+        'target_stage_id': str(db_stage.id),
+        'correlation_id': context.correlation_id,
+    }

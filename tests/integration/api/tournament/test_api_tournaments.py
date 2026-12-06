@@ -23,6 +23,9 @@ from byceps.services.tournament.models import (
     StageType,
     TournamentMode,
 )
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 from tests.helpers import generate_token
 
@@ -39,17 +42,19 @@ def bracket(
     tournament = tournament_service.create_tournament(
         party.id,
         'tournament-api-' + generate_token().lower(),
-        'NS API Cup',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         admin_user,
+        TournamentFieldValues(
+            title='NS API Cup',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
     ).unwrap()
     stage = stage_service.create_stage(
         party.id,
         tournament.id,
-        StageType.single_elimination,
-        'KO',
-        {},
+        stage_service.StageDetails(
+            type=StageType.single_elimination, name='KO', settings={}
+        ),
         admin_user,
     ).unwrap()
     category = make_ticket_category(party.id, 'NS-API-' + generate_token())
@@ -93,12 +98,14 @@ def _complete_ready_matches(party, tournament, admin_user) -> None:
                 party.id,
                 tournament.id,
                 match.id,
-                admin_user.id,
-                idempotency_key='api-' + generate_token(),
-                winner_slot=1,
-                score={'display': '16:12'},
-                actor_is_admin_or_referee=True,
-                admin_comment='API test',
+                result_service.ResultSubmission(
+                    actor_user_id=admin_user.id,
+                    idempotency_key='api-' + generate_token(),
+                    winner_slot=1,
+                    score={'display': '16:12'},
+                    actor_is_admin_or_referee=True,
+                    admin_comment='API test',
+                ),
             ).unwrap()
 
 

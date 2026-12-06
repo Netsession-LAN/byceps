@@ -52,54 +52,40 @@ def set_rules_template_choices_for_form(
     rule_templates = get_tournament_rule_templates_for_party(party_id)
     choices = [(template.slug, template.title) for template in rule_templates]
 
-    if selected_slug and selected_slug not in {slug for slug, _ in choices}:
-        choices.insert(
-            0,
-            (
-                selected_slug,
-                gettext('%(value)s (not found)', value=selected_slug),
-            ),
-        )
+    _insert_missing_choice(choices, selected_slug)
 
     form.set_rules_template_choices(choices)
 
 
 def set_logo_choices_for_form(
     form: TournamentForm | TournamentWizardDetailsForm,
-    party_id: str,
     *,
     selected_tournament_logo_url: str | None = None,
     selected_sponsor_logo_url: str | None = None,
 ) -> None:
-    tournament_logo_choices = get_tournament_logo_choices(party_id)
-    if selected_tournament_logo_url and selected_tournament_logo_url not in {
-        url for url, _ in tournament_logo_choices
-    }:
-        tournament_logo_choices.insert(
-            0,
-            (
-                selected_tournament_logo_url,
-                gettext(
-                    '%(value)s (not found)', value=selected_tournament_logo_url
-                ),
-            ),
-        )
+    tournament_logo_choices = get_tournament_logo_choices()
+    _insert_missing_choice(
+        tournament_logo_choices, selected_tournament_logo_url
+    )
     form.set_tournament_logo_choices(tournament_logo_choices)
 
-    sponsor_logo_choices = get_sponsor_logo_choices(party_id)
-    if selected_sponsor_logo_url and selected_sponsor_logo_url not in {
-        url for url, _ in sponsor_logo_choices
-    }:
-        sponsor_logo_choices.insert(
+    sponsor_logo_choices = get_sponsor_logo_choices()
+    _insert_missing_choice(sponsor_logo_choices, selected_sponsor_logo_url)
+    form.set_sponsor_logo_choices(sponsor_logo_choices)
+
+
+def _insert_missing_choice(
+    choices: list[tuple[str, str]], selected_value: str | None
+) -> None:
+    """Keep a selected value visible that is no longer offered."""
+    if selected_value and selected_value not in {value for value, _ in choices}:
+        choices.insert(
             0,
             (
-                selected_sponsor_logo_url,
-                gettext(
-                    '%(value)s (not found)', value=selected_sponsor_logo_url
-                ),
+                selected_value,
+                gettext('%(value)s (not found)', value=selected_value),
             ),
         )
-    form.set_sponsor_logo_choices(sponsor_logo_choices)
 
 
 def _get_default_category_id_for_party(party_id: str) -> str | None:
@@ -175,7 +161,6 @@ def build_wizard_details_form(
 
     set_logo_choices_for_form(
         form,
-        party_id,
         selected_tournament_logo_url=state.get('logo_url'),
         selected_sponsor_logo_url=state.get('sponsor_logo_url'),
     )

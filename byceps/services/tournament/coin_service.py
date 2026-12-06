@@ -7,6 +7,7 @@ Coins: settings, balances, manual adjustments, charges and refunds for tournamen
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 
 from flask_babel import gettext
@@ -41,6 +42,7 @@ from .models import (
     UserCoinBalance,
 )
 from .registration_locks import lock_user_coins
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
     db_coin_ledger_entry_to_model,
@@ -120,8 +122,7 @@ def adjust_user_coins(
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='user',
-        object_id=user_id,
+        subject=AuditObject(object_type='user', object_id=user_id),
         action='coin_balance_adjusted',
         payload={
             'party_id': party_id,
@@ -237,30 +238,34 @@ def _get_registration_coin_delta_amount_for_user(
     return int(amount or 0)
 
 
-def append_coin_ledger_entry(
-    party_id: PartyID,
-    user_id: UserID,
-    amount_delta: int,
-    kind: CoinLedgerEntryKind,
-    created_at: datetime,
-    *,
-    reference_type: str | None = None,
-    reference_id: str | None = None,
-    note: str | None = None,
-    created_by_user_id: UserID | None = None,
-) -> None:
+@dataclass(frozen=True, kw_only=True)
+class CoinLedgerEntryDraft:
+    """The values of a coin ledger entry to append."""
+
+    party_id: PartyID
+    user_id: UserID
+    amount_delta: int
+    kind: CoinLedgerEntryKind
+    created_at: datetime
+    reference_type: str | None = None
+    reference_id: str | None = None
+    note: str | None = None
+    created_by_user_id: UserID | None = None
+
+
+def append_coin_ledger_entry(entry: CoinLedgerEntryDraft) -> None:
     db.session.add(
         DbTournamentCoinLedgerEntry(
             CoinLedgerEntryID(generate_uuid7()),
-            party_id,
-            user_id,
-            amount_delta,
-            kind.value,
-            created_at,
-            reference_type=reference_type,
-            reference_id=reference_id,
-            note=note,
-            created_by_user_id=created_by_user_id,
+            entry.party_id,
+            entry.user_id,
+            entry.amount_delta,
+            entry.kind.value,
+            entry.created_at,
+            reference_type=entry.reference_type,
+            reference_id=entry.reference_id,
+            note=entry.note,
+            created_by_user_id=entry.created_by_user_id,
         )
     )
 
@@ -288,15 +293,17 @@ def charge_coins_for_tournament_registration(
         )
 
     append_coin_ledger_entry(
-        party_id,
-        user_id,
-        -tournament.coin_cost,
-        CoinLedgerEntryKind.tournament_registration_charge,
-        datetime.utcnow(),
-        reference_type='tournament',
-        reference_id=str(tournament.id),
-        note=tournament.title,
-        created_by_user_id=created_by_user_id,
+        CoinLedgerEntryDraft(
+            party_id=party_id,
+            user_id=user_id,
+            amount_delta=-tournament.coin_cost,
+            kind=CoinLedgerEntryKind.tournament_registration_charge,
+            created_at=datetime.utcnow(),
+            reference_type='tournament',
+            reference_id=str(tournament.id),
+            note=tournament.title,
+            created_by_user_id=created_by_user_id,
+        ),
     )
     return Ok(None)
 
@@ -317,13 +324,15 @@ def refund_coins_for_tournament_registration_if_available(
         return
 
     append_coin_ledger_entry(
-        party_id,
-        user_id,
-        paid,
-        CoinLedgerEntryKind.tournament_registration_refund,
-        datetime.utcnow(),
-        reference_type='tournament',
-        reference_id=str(tournament.id),
-        note=tournament.title,
-        created_by_user_id=created_by_user_id,
+        CoinLedgerEntryDraft(
+            party_id=party_id,
+            user_id=user_id,
+            amount_delta=paid,
+            kind=CoinLedgerEntryKind.tournament_registration_refund,
+            created_at=datetime.utcnow(),
+            reference_type='tournament',
+            reference_id=str(tournament.id),
+            note=tournament.title,
+            created_by_user_id=created_by_user_id,
+        ),
     )

@@ -62,13 +62,12 @@ def upload_logo_image(
     label: str | None = None,
     original_filename: str | None = None,
 ) -> Result[str, str]:
-    match prepare_logo_image(
+    prepared = prepare_logo_image(
         stream, ALLOWED_IMAGE_TYPES, MAXIMUM_DIMENSIONS, force_square=True
-    ):
-        case Ok((image_type, stream)):
-            pass
-        case Err(error):
-            return Err(error)
+    )
+    if prepared.is_err():
+        return Err(prepared.unwrap_err())
+    image_type, stream = prepared.unwrap()
 
     logo_asset_id = LogoAssetID(generate_uuid7())
     filename = f'{logo_asset_id}.{image_type.name}'

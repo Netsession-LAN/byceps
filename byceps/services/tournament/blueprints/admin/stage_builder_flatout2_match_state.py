@@ -11,12 +11,25 @@ Match and race state of the manual FlatOut 2 generation form
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from typing import Any
+
 from byceps.services.tournament.blueprints.admin.stage_builder_flatout2_form import (
     _get_form_value,
 )
 from byceps.services.tournament.flatout2 import (
     FLATOUT2_MODE_SPECS,
 )
+
+
+@dataclass(frozen=True, kw_only=True)
+class Flatout2StateInput:
+    """The posted form (if any) and the stored setup of the stage."""
+
+    posted_form: Any
+    raw_match_blueprints: dict
+    max_players_per_match: int
+    participant_choice_values: set[str]
 
 
 def _build_race_state(
@@ -27,16 +40,14 @@ def _build_race_state(
     race_count: int,
 ) -> dict:
     default_race = _get_default_race(default_round_races, race_no)
-    mode = _get_race_value(
-        posted_form, 'mode', round_no, race_no, default_race, 'single_race'
-    )
+    mode = _get_race_value(posted_form, 'mode', round_no, race_no, default_race)
     if mode not in FLATOUT2_MODE_SPECS:
         mode = 'single_race'
     track = _get_race_value(
-        posted_form, 'track', round_no, race_no, default_race, ''
+        posted_form, 'track', round_no, race_no, default_race
     )
     vehicle = _get_race_value(
-        posted_form, 'vehicle', round_no, race_no, default_race, ''
+        posted_form, 'vehicle', round_no, race_no, default_race
     )
     return {
         'race_no': race_no,
@@ -62,37 +73,32 @@ def _get_race_value(
     round_no: int,
     race_no: int,
     default_race: dict,
-    fallback: str,
 ) -> str:
     if posted_form is not None:
         return _get_form_value(
             posted_form, f'flatout2_{field}_round_{round_no}_race_{race_no}'
         )
-    return str(default_race.get(field) or fallback).strip()
+    return str(default_race.get(field) or '').strip()
 
 
 def _build_match_state(
-    posted_form,
+    state_input: Flatout2StateInput,
     round_no: int,
     match_no: int,
-    *,
-    raw_match_blueprints: dict,
     match_count: int,
-    max_players_per_match: int,
-    participant_choice_values: set[str],
 ) -> dict:
     match_key = f'{round_no}:{match_no}'
     default_participant_ids = _get_blueprint_participant_ids(
-        raw_match_blueprints.get(match_key)
+        state_input.raw_match_blueprints.get(match_key)
     )
     selected_participant_ids = [
         _get_selected_participant_id(
-            posted_form,
+            state_input.posted_form,
             f'flatout2_participant_round_{round_no}_match_{match_no}_slot_{slot_no}',
             _get_default_participant_id(default_participant_ids, slot_no),
-            participant_choice_values,
+            state_input.participant_choice_values,
         )
-        for slot_no in range(1, max_players_per_match + 1)
+        for slot_no in range(1, state_input.max_players_per_match + 1)
     ]
 
     return {

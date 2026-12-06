@@ -32,29 +32,34 @@ from .stage_activation import delete_all_stages_for_tournament
 from .tournament_queries import ACTIVE_PARTICIPANT_STATUS_VALUES
 
 
-def validate_tournament_settings(
-    *,
-    mode: TournamentMode,
-    registration_mode: RegistrationMode,
-    team_size: int | None,
-    substitute_count: int | None,
-    participant_limit: int | None,
-    coin_cost: int,
-) -> str | None:
+@dataclass(frozen=True, kw_only=True)
+class TournamentSettings:
+    """The settings of a tournament that have to fit together."""
+
+    mode: TournamentMode
+    registration_mode: RegistrationMode
+    team_size: int | None
+    substitute_count: int | None
+    participant_limit: int | None
+    coin_cost: int
+
+
+def validate_tournament_settings(settings: TournamentSettings) -> str | None:
     """Return an error message, or `None` if the settings are fine."""
     for result in (
         validate_mode_for_registration_mode(
-            mode=mode, registration_mode=registration_mode
+            mode=settings.mode, registration_mode=settings.registration_mode
         ),
         validate_team_size_for_registration_mode(
-            registration_mode=registration_mode, team_size=team_size
+            registration_mode=settings.registration_mode,
+            team_size=settings.team_size,
         ),
         validate_substitute_count_for_registration_mode(
-            registration_mode=registration_mode,
-            substitute_count=substitute_count,
+            registration_mode=settings.registration_mode,
+            substitute_count=settings.substitute_count,
         ),
-        validate_participant_limit(participant_limit),
-        validate_coin_cost(coin_cost),
+        validate_participant_limit(settings.participant_limit),
+        validate_coin_cost(settings.coin_cost),
     ):
         if result.is_err():
             return result.unwrap_err()

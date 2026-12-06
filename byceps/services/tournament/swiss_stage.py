@@ -8,6 +8,7 @@ Swiss stages: round layout, generation and seeding of follow-up rounds.
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import dataclass
 import math
 from typing import Any
 
@@ -53,10 +54,7 @@ def build_swiss_stage_generation_payload(
     stage: Stage,
     engine: StageEngine,
     participants: list[Participant],
-    tournament_id: TournamentID,
 ) -> Result[StageGenerationPayload, str]:
-    del tournament_id
-
     round_count = get_round_count_for_swiss_stage(
         stage, participant_count=len(participants)
     )
@@ -201,15 +199,15 @@ def seed_swiss_follow_up_rounds(
         match_data.db_matches
     )
 
+    seeding = _SwissFollowUpSeeding(
+        tournament_id=tournament_id,
+        match_data=match_data,
+        matches_by_round_no=matches_by_round_no,
+        round_count=round_count,
+        newly_ready_match_ids=newly_ready_match_ids,
+    )
     for round_layout in layout[1:]:
-        if not _seed_swiss_follow_up_round(
-            tournament_id,
-            round_layout['round_no'],
-            match_data,
-            matches_by_round_no,
-            round_count,
-            newly_ready_match_ids,
-        ):
+        if not _seed_swiss_follow_up_round(seeding, round_layout['round_no']):
             # Later rounds have to wait, but the rounds seeded so far
             # must still be announced.
             break
@@ -217,20 +215,24 @@ def seed_swiss_follow_up_rounds(
     return newly_ready_match_ids
 
 
+@dataclass(frozen=True, kw_only=True)
+class _SwissFollowUpSeeding:
+    tournament_id: TournamentID
+    match_data: _SwissStageMatchData
+    matches_by_round_no: dict[int, list[DbTournamentMatch]]
+    round_count: int
+    newly_ready_match_ids: list[MatchID]
+
+
 def _seed_swiss_follow_up_round(
-    tournament_id: TournamentID,
-    round_no: int,
-    match_data: _SwissStageMatchData,
-    matches_by_round_no: dict[int, list[DbTournamentMatch]],
-    round_count: int,
-    newly_ready_match_ids: list[MatchID],
+    seeding: _SwissFollowUpSeeding, round_no: int
 ) -> bool:
     """Seed one follow-up round if possible.
 
     Return `False` if seeding has to stop altogether (previous round not
     completed or no target matches), `True` otherwise.
     """
-    slots_by_match_id = match_data.slots_by_match_id
+    matches_by_round_no = seeding.matches_by_round_no
     previous_round_matches = matches_by_round_no.get(round_no - 1, [])
     if not _is_swiss_round_completed(previous_round_matches):
         return False
@@ -242,21 +244,31 @@ def _seed_swiss_follow_up_round(
     if not target_matches:
         return False
 
+    slots_by_match_id = seeding.match_data.slots_by_match_id
     if _has_occupied_swiss_slots(target_matches, slots_by_match_id):
         return True
 
     seeded_specs = build_follow_up_swiss_round_specs(
-        participants=match_data.participants,
-        db_matches=match_data.db_matches,
-        slots_by_match_id=slots_by_match_id,
-        results_by_match_id=match_data.results_by_match_id,
+        seeding.match_data,
         next_round_no=round_no,
         first_match_no=target_matches[0].match_no,
-        round_count=round_count,
+        round_count=seeding.round_count,
     )
-    if not seeded_specs:
-        return True
+    if seeded_specs:
+        _place_seeded_swiss_round(
+            seeding, round_no, target_matches, seeded_specs
+        )
+    return True
 
+
+def _place_seeded_swiss_round(
+    seeding: _SwissFollowUpSeeding,
+    round_no: int,
+    target_matches: list[DbTournamentMatch],
+    seeded_specs: list[MatchSpec],
+) -> None:
+    matches_by_round_no = seeding.matches_by_round_no
+    slots_by_match_id = seeding.match_data.slots_by_match_id
     target_matches = reconcile_round_placeholders(
         target_matches,
         _get_swiss_matches_after_round(matches_by_round_no, round_no),
@@ -265,10 +277,9 @@ def _seed_swiss_follow_up_round(
     )
     matches_by_round_no[round_no] = target_matches
     _apply_seeded_swiss_specs(
-        tournament_id,
+        seeding.tournament_id,
         target_matches,
         seeded_specs,
         slots_by_match_id,
-        newly_ready_match_ids,
+        seeding.newly_ready_match_ids,
     )
-    return True

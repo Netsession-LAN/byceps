@@ -26,6 +26,7 @@ from .models import (
 from .round_robin_builder import (
     resolve_round_robin_builder_plan,
 )
+from .models import StageBuilderStructure
 from .stage_builder_resolution import (
     resolve_stage_builder_stage_for_generation as resolve_stage_builder_stage_for_generation,
 )
@@ -49,15 +50,7 @@ from .tournament_queries import (
 def preview_stage_builder_plan(
     party_id: PartyID,
     tournament_id: TournamentID,
-    *,
-    generation_basis: str,
-    main_stage_type: StageType,
-    main_stage_size: int,
-    max_players_per_match: int | None,
-    preliminary_type: StageType | None,
-    round_robin_builder_mode: str | None,
-    round_robin_group_count: int | None,
-    swiss_threshold: int | None,
+    options: StageBuilderStructure,
 ) -> Result[dict[str, Any], str]:
     db_tournament = find_db_tournament_for_party(party_id, tournament_id)
     if db_tournament is None:
@@ -65,55 +58,22 @@ def preview_stage_builder_plan(
 
     tournament_mode = TournamentMode(db_tournament.mode)
     if tournament_mode == TournamentMode.ffa:
-        return preview_ffa_stage_builder_plan(
-            party_id,
-            tournament_id,
-            generation_basis=generation_basis,
-            main_stage_type=main_stage_type,
-            main_stage_size=main_stage_size,
-            max_players_per_match=max_players_per_match,
-            preliminary_type=preliminary_type,
-        )
+        return preview_ffa_stage_builder_plan(party_id, tournament_id, options)
 
     if tournament_mode != TournamentMode.duel:
         return Err(
             gettext('The stage builder does not support this tournament mode.')
         )
 
-    return _preview_duel_stage_builder_plan(
-        party_id,
-        tournament_id,
-        generation_basis=generation_basis,
-        main_stage_type=main_stage_type,
-        main_stage_size=main_stage_size,
-        preliminary_type=preliminary_type,
-        round_robin_builder_mode=round_robin_builder_mode,
-        round_robin_group_count=round_robin_group_count,
-        swiss_threshold=swiss_threshold,
-    )
+    return _preview_duel_stage_builder_plan(party_id, tournament_id, options)
 
 
 def _preview_duel_stage_builder_plan(
     party_id: PartyID,
     tournament_id: TournamentID,
-    *,
-    generation_basis: str,
-    main_stage_type: StageType,
-    main_stage_size: int,
-    preliminary_type: StageType | None,
-    round_robin_builder_mode: str | None,
-    round_robin_group_count: int | None,
-    swiss_threshold: int | None,
+    options: StageBuilderStructure,
 ) -> Result[dict[str, Any], str]:
-    validation_error = _validate_duel_stage_builder_options(
-        generation_basis=generation_basis,
-        main_stage_type=main_stage_type,
-        main_stage_size=main_stage_size,
-        preliminary_type=preliminary_type,
-        round_robin_builder_mode=round_robin_builder_mode,
-        round_robin_group_count=round_robin_group_count,
-        swiss_threshold=swiss_threshold,
-    )
+    validation_error = _validate_duel_stage_builder_options(options)
     if validation_error is not None:
         return Err(validation_error)
 
@@ -122,25 +82,19 @@ def _preview_duel_stage_builder_plan(
     participant_count = len(ready_participants)
 
     preview: dict[str, Any] = {
-        'generation_basis': generation_basis,
-        'main_stage_type': main_stage_type,
-        'main_stage_size': main_stage_size,
+        'generation_basis': options.generation_basis,
+        'main_stage_type': options.main_stage_type,
+        'main_stage_size': options.main_stage_size,
         'participant_count': participant_count,
-        'preliminary_type': preliminary_type,
+        'preliminary_type': options.preliminary_type,
         'needs_preliminary': _needs_preliminary(
-            preliminary_type, participant_count, main_stage_size
+            options.preliminary_type,
+            participant_count,
+            options.main_stage_size,
         ),
     }
 
-    return _add_preliminary_to_preview(
-        preview,
-        participant_count=participant_count,
-        main_stage_size=main_stage_size,
-        preliminary_type=preliminary_type,
-        round_robin_builder_mode=round_robin_builder_mode,
-        round_robin_group_count=round_robin_group_count,
-        swiss_threshold=swiss_threshold,
-    )
+    return _add_preliminary_to_preview(preview, options, participant_count)
 
 
 def _needs_preliminary(
@@ -153,57 +107,37 @@ def _needs_preliminary(
 
 def _add_preliminary_to_preview(
     preview: dict[str, Any],
-    *,
+    options: StageBuilderStructure,
     participant_count: int,
-    main_stage_size: int,
-    preliminary_type: StageType | None,
-    round_robin_builder_mode: str | None,
-    round_robin_group_count: int | None,
-    swiss_threshold: int | None,
 ) -> Result[dict[str, Any], str]:
-    if preliminary_type is None or participant_count <= main_stage_size:
+    preliminary_type = options.preliminary_type
+    if preliminary_type is None or participant_count <= options.main_stage_size:
         return Ok(preview)
 
     if preliminary_type == StageType.round_robin_groups:
         return _add_round_robin_preliminary_to_preview(
-            preview,
-            participant_count=participant_count,
-            main_stage_size=main_stage_size,
-            round_robin_builder_mode=round_robin_builder_mode,
-            round_robin_group_count=round_robin_group_count,
+            preview, options, participant_count
         )
 
     if preliminary_type == StageType.swiss:
         return _add_swiss_preliminary_to_preview(
             preview,
-            swiss_threshold=swiss_threshold,
-            main_stage_size=main_stage_size,
+            swiss_threshold=options.swiss_threshold,
+            main_stage_size=options.main_stage_size,
         )
 
     return Ok(preview)
 
 
 def _validate_duel_stage_builder_options(
-    *,
-    generation_basis: str,
-    main_stage_type: StageType,
-    main_stage_size: int,
-    preliminary_type: StageType | None,
-    round_robin_builder_mode: str | None,
-    round_robin_group_count: int | None,
-    swiss_threshold: int | None,
+    options: StageBuilderStructure,
 ) -> str | None:
     """Return the first validation error message, or `None` if valid."""
     return _validate_duel_stage_builder_main_stage_options(
-        generation_basis=generation_basis,
-        main_stage_type=main_stage_type,
-        main_stage_size=main_stage_size,
-    ) or _validate_duel_stage_builder_preliminary_options(
-        preliminary_type=preliminary_type,
-        round_robin_builder_mode=round_robin_builder_mode,
-        round_robin_group_count=round_robin_group_count,
-        swiss_threshold=swiss_threshold,
-    )
+        generation_basis=options.generation_basis,
+        main_stage_type=options.main_stage_type,
+        main_stage_size=options.main_stage_size,
+    ) or _validate_duel_stage_builder_preliminary_options(options)
 
 
 def _validate_duel_stage_builder_main_stage_options(
@@ -231,12 +165,9 @@ def _validate_duel_stage_builder_main_stage_options(
 
 
 def _validate_duel_stage_builder_preliminary_options(
-    *,
-    preliminary_type: StageType | None,
-    round_robin_builder_mode: str | None,
-    round_robin_group_count: int | None,
-    swiss_threshold: int | None,
+    options: StageBuilderStructure,
 ) -> str | None:
+    preliminary_type = options.preliminary_type
     if preliminary_type not in {
         None,
         StageType.round_robin_groups,
@@ -248,11 +179,11 @@ def _validate_duel_stage_builder_preliminary_options(
 
     if preliminary_type == StageType.round_robin_groups:
         return validate_round_robin_builder_options(
-            round_robin_builder_mode, round_robin_group_count
+            options.round_robin_builder_mode, options.round_robin_group_count
         )
 
     if preliminary_type == StageType.swiss:
-        if swiss_threshold not in SWISS_THRESHOLDS:
+        if options.swiss_threshold not in SWISS_THRESHOLDS:
             return 'Swiss preliminaries require a valid threshold.'
 
     return None
@@ -260,17 +191,14 @@ def _validate_duel_stage_builder_preliminary_options(
 
 def _add_round_robin_preliminary_to_preview(
     preview: dict[str, Any],
-    *,
+    options: StageBuilderStructure,
     participant_count: int,
-    main_stage_size: int,
-    round_robin_builder_mode: str | None,
-    round_robin_group_count: int | None,
 ) -> Result[dict[str, Any], str]:
     plan_result = resolve_round_robin_builder_plan(
         participant_count=participant_count,
-        main_stage_size=main_stage_size,
-        round_robin_builder_mode=round_robin_builder_mode,
-        round_robin_group_count=round_robin_group_count,
+        main_stage_size=options.main_stage_size,
+        round_robin_builder_mode=options.round_robin_builder_mode,
+        round_robin_group_count=options.round_robin_group_count,
     )
     if plan_result.is_err():
         return Err(plan_result.unwrap_err())

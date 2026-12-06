@@ -18,6 +18,16 @@ from .models import (
 
 
 @dataclass(frozen=True, kw_only=True)
+class StageGenerationSetup:
+    """The tournament, stage and engine a stage's matches are generated
+    for."""
+
+    tournament: Tournament
+    stage: Stage
+    engine: StageEngine
+
+
+@dataclass(frozen=True, kw_only=True)
 class StageGenerationPayload:
     tournament: Tournament
     stage: Stage

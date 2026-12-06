@@ -49,17 +49,12 @@ def build_stage_tables(ranking) -> dict:
         groups = _split_groups(stage, matches, ranking.slots_by_match_id)
         tables[stage.id] = [
             {
-                'name': name,
+                'name': group[0],
                 'standings': _build_group_standings(
-                    ranking,
-                    participants_by_id,
-                    participant_ids,
-                    group_matches,
-                    stage,
-                    later_ids,
+                    ranking, participants_by_id, group, stage, later_ids
                 ),
             }
-            for name, participant_ids, group_matches in groups
+            for group in groups
         ]
     return tables
 
@@ -86,13 +81,9 @@ def _get_later_participant_ids(
 
 
 def _build_group_standings(
-    ranking,
-    participants_by_id,
-    participant_ids,
-    group_matches,
-    stage,
-    later_ids: set,
+    ranking, participants_by_id, group, stage, later_ids: set
 ) -> list[dict]:
+    _, participant_ids, group_matches = group
     return [
         _serialize_row(row, stage, later_ids)
         for row in build_ranking_rows(

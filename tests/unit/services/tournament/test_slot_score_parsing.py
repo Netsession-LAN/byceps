@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from byceps.services.tournament.blueprints.site.match_helpers import (
+from byceps.services.tournament.blueprints.site.slot_score_parsing import (
     _parse_slot_scores,
 )
 

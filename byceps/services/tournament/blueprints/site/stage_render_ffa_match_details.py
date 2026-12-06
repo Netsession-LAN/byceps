@@ -11,26 +11,50 @@ FFA matches.
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
+
 from flask_babel import gettext
 
-from .presentation_helpers import (
-    get_participant_image,
-)
+from .participant_display import get_participant_image
+from .slot_score_parsing import _parse_slot_scores
+
+
+@dataclass(frozen=True, kw_only=True)
+class FfaSlotResults:
+    """Per slot values of one FFA match result."""
+
+    winner_slot: int | None
+    scores_by_slot_no: dict[int, str]
+    placement_by_slot_no: dict[int, int]
+    points_by_slot_no: dict[int, int] = field(default_factory=dict)
+
+
+def collect_ffa_slot_results(
+    result, slots, *, with_points: bool = False
+) -> FfaSlotResults:
+    return FfaSlotResults(
+        winner_slot=result.winner_slot if result else None,
+        scores_by_slot_no=_parse_slot_scores(slots, result),
+        placement_by_slot_no=_get_ffa_placement_by_slot_no(result, slots),
+        points_by_slot_no=(
+            get_ffa_points_by_slot_no(result, slots) if with_points else {}
+        ),
+    )
 
 
 def _build_ffa_match_participant_data(
     slot,
     participants_by_id,
     users_by_id,
-    winner_slot: int | None,
-    kills: str | None,
-    placement: int | None,
-    points: int | None = None,
+    slot_results: FfaSlotResults,
     *,
     is_host: bool = False,
 ) -> dict:
     participant = participants_by_id.get(slot.participant_id)
     image_url, image_alt = get_participant_image(participant, users_by_id)
+    winner_slot = slot_results.winner_slot
+    kills = slot_results.scores_by_slot_no.get(slot.slot_no)
+    points = slot_results.points_by_slot_no.get(slot.slot_no)
 
     return {
         'slot_no': slot.slot_no,
@@ -40,7 +64,7 @@ def _build_ffa_match_participant_data(
         'image_alt': image_alt,
         'kills': kills or '-',
         'kills_value': parse_score_int(kills),
-        'placement': placement,
+        'placement': slot_results.placement_by_slot_no.get(slot.slot_no),
         'points': points if points is not None else 0,
         'is_winner': winner_slot is not None and slot.slot_no == winner_slot,
         'is_host': is_host,
@@ -52,21 +76,13 @@ def build_ffa_match_detail_rows(
     participants_by_id,
     users_by_id,
     result,
-    slot_scores,
     *,
     is_flatout2_match: bool = False,
 ):
-    placement_by_slot_no = _get_ffa_placement_by_slot_no(result, slots)
-    points_by_slot_no = get_ffa_points_by_slot_no(result, slots)
+    slot_results = collect_ffa_slot_results(result, slots, with_points=True)
     rows = [
         _build_ffa_match_participant_data(
-            slot,
-            participants_by_id,
-            users_by_id,
-            result.winner_slot if result else None,
-            slot_scores.get(slot.slot_no),
-            placement_by_slot_no.get(slot.slot_no),
-            points_by_slot_no.get(slot.slot_no),
+            slot, participants_by_id, users_by_id, slot_results
         )
         for slot in slots
         if slot.participant_id is not None

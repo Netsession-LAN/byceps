@@ -16,6 +16,7 @@ from byceps.database import db
 
 from .dbmodels import DbTournament, DbTournamentMatch
 from .models import TournamentStatus
+from .models import AuditObject
 from .service_helpers import append_audit_log
 from .signals import match_ready
 
@@ -34,8 +35,7 @@ def announce_match_ready(db_match: DbTournamentMatch) -> None:
 
     append_audit_log(
         actor_user_id=None,
-        object_type='match',
-        object_id=db_match.id,
+        subject=AuditObject(object_type='match', object_id=db_match.id),
         action='match_ready',
         payload={'stage_id': str(db_match.stage_id)},
         created_at=datetime.utcnow(),

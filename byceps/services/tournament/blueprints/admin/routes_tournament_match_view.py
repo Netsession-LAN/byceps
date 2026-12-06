@@ -105,72 +105,90 @@ def _build_back_link(
     return None, back_url, gettext('Back to matches')
 
 
-def register_match_view_routes(blueprint) -> None:
-    @blueprint.get(
-        '/for_party/<party_id>/tournaments/<uuid:tournament_id>/matches/<uuid:match_id>'
+def _get_participants_context(party_id: Any, tournament_id: Any) -> dict:
+    participants = tournament_queries.get_participants_for_tournament(
+        party_id, tournament_id
     )
-    @permission_required('tournament.view')
-    @templated('admin/tournament/match/view')
-    def match_view(party_id, tournament_id, match_id):
-        party = get_party_or_404(party_id)
-        tournament = _get_tournament_or_404(party.id, tournament_id)
-        match = get_match_or_404(party.id, tournament.id, match_id)
-
-        participants = tournament_queries.get_participants_for_tournament(
-            party.id, tournament.id
-        )
-        participants_by_id = {
+    return {
+        'participants': participants,
+        'participants_by_id': {
             participant.id: participant for participant in participants
-        }
-        all_matches = match_queries.get_matches_for_tournament(
-            party.id, tournament.id
-        )
-        all_slots_by_match_id = match_queries.get_match_slots(
-            {item.id for item in all_matches}
-        )
-        slots = all_slots_by_match_id.get(match.id, [])
-        results_by_match_id = double_grand_final.get_match_results({match.id})
-        result = results_by_match_id.get(match.id)
-        stages = tournament_queries.get_stages_for_tournament(
-            party.id, tournament.id
-        )
-        stages_by_id = {stage.id: stage for stage in stages}
-        stage = stages_by_id.get(match.stage_id)
-        is_flatout2_stage = _is_flatout2_stage(stage)
-        current_host_participant_id = _get_current_host_participant_id(
-            match, is_flatout2_stage
-        )
-        flatout2_round_races = _build_flatout2_round_races(
-            match, is_flatout2_stage
-        )
-        match_label = build_match_labels(
-            all_matches,
-            all_slots_by_match_id,
-            stages_by_id,
-        ).get(match.id, gettext('Match #%(match_no)s', match_no=match.match_no))
-        return_to = _get_return_to()
-        back_stage_id, back_url, back_label = _build_back_link(
-            party.id, tournament.id, stage, return_to
-        )
+        },
+    }
 
-        return {
-            'party': party,
-            'tournament': tournament,
-            'stage': stage,
-            'match': match,
-            'match_label': match_label,
-            'participants': participants,
-            'participants_by_id': participants_by_id,
-            'slots': slots,
-            'result': result,
-            'is_flatout2_stage': is_flatout2_stage,
-            'flatout2_round_races': flatout2_round_races,
-            'current_host_participant_id': current_host_participant_id,
-            'back_url': back_url,
-            'back_label': back_label,
-            'parent_return_to': return_to,
-            'parent_stage_id': back_stage_id,
-            'match_dispute_form': MatchDisputeForm(
-                data={'reason_code': 'admin_dispute'}
-            ),
-        }
+
+def _get_slots_and_label(
+    party_id: Any, tournament_id: Any, match: Any, stages_by_id: dict
+) -> tuple[list[Any], str]:
+    all_matches = match_queries.get_matches_for_tournament(
+        party_id, tournament_id
+    )
+    all_slots_by_match_id = match_queries.get_match_slots(
+        {item.id for item in all_matches}
+    )
+    slots = all_slots_by_match_id.get(match.id, [])
+    match_label = build_match_labels(
+        all_matches,
+        all_slots_by_match_id,
+        stages_by_id,
+    ).get(match.id, gettext('Match #%(match_no)s', match_no=match.match_no))
+    return slots, match_label
+
+
+@permission_required('tournament.view')
+@templated('admin/tournament/match/view')
+def match_view(party_id, tournament_id, match_id):
+    party = get_party_or_404(party_id)
+    tournament = _get_tournament_or_404(party.id, tournament_id)
+    match = get_match_or_404(party.id, tournament.id, match_id)
+
+    participants_context = _get_participants_context(party.id, tournament.id)
+    stages = tournament_queries.get_stages_for_tournament(
+        party.id, tournament.id
+    )
+    stages_by_id = {stage.id: stage for stage in stages}
+    slots, match_label = _get_slots_and_label(
+        party.id, tournament.id, match, stages_by_id
+    )
+    results_by_match_id = double_grand_final.get_match_results({match.id})
+    result = results_by_match_id.get(match.id)
+    stage = stages_by_id.get(match.stage_id)
+    is_flatout2_stage = _is_flatout2_stage(stage)
+    current_host_participant_id = _get_current_host_participant_id(
+        match, is_flatout2_stage
+    )
+    flatout2_round_races = _build_flatout2_round_races(match, is_flatout2_stage)
+    return_to = _get_return_to()
+    back_stage_id, back_url, back_label = _build_back_link(
+        party.id, tournament.id, stage, return_to
+    )
+
+    return {
+        'party': party,
+        'tournament': tournament,
+        'stage': stage,
+        'match': match,
+        'match_label': match_label,
+        **participants_context,
+        'slots': slots,
+        'result': result,
+        'is_flatout2_stage': is_flatout2_stage,
+        'flatout2_round_races': flatout2_round_races,
+        'current_host_participant_id': current_host_participant_id,
+        'back_url': back_url,
+        'back_label': back_label,
+        'parent_return_to': return_to,
+        'parent_stage_id': back_stage_id,
+        'match_dispute_form': MatchDisputeForm(
+            data={'reason_code': 'admin_dispute'}
+        ),
+    }
+
+
+def register_match_view_routes(blueprint) -> None:
+    blueprint.add_url_rule(
+        '/for_party/<party_id>/tournaments/<uuid:tournament_id>/matches/<uuid:match_id>',
+        'match_view',
+        match_view,
+        methods=['GET'],
+    )

@@ -12,14 +12,13 @@ from datetime import datetime
 
 from flask_babel import gettext
 
-from byceps.services.party.models import PartyID
 from byceps.services.user.models import UserID
 
 from . import domain_service
 from .eligibility import (
     validate_user_uses_ticket_for_party as _validate_user_uses_ticket_for_party,
 )
-from .models import Tournament, TournamentID
+from .models import Tournament
 from .participant_state import (
     count_active_participants_for_tournament,
     is_tournament_full,
@@ -32,8 +31,6 @@ from .registration_locks import (
 
 
 def validate_user_can_enter_tournament(
-    party_id: PartyID,
-    tournament_id: TournamentID,
     tournament: Tournament,
     user_id: UserID,
     *,
@@ -46,6 +43,9 @@ def validate_user_can_enter_tournament(
     Locks the tournament and the user's coins first, so that simultaneous
     registrations are checked one after the other.
     """
+    party_id = tournament.party_id
+    tournament_id = tournament.id
+
     lock_tournament_for_registration(tournament_id)
     lock_user_coins(user_id)
 
@@ -66,11 +66,15 @@ def validate_user_can_enter_tournament(
             'You are already actively registered for this tournament.'
         )
 
-    if not check_capacity:
-        return None
+    if check_capacity:
+        return _get_capacity_error(tournament)
 
+    return None
+
+
+def _get_capacity_error(tournament: Tournament) -> str | None:
     active_participant_count = count_active_participants_for_tournament(
-        party_id, tournament_id
+        tournament.party_id, tournament.id
     )
     if is_tournament_full(tournament, active_participant_count):
         return gettext('The tournament is full.')

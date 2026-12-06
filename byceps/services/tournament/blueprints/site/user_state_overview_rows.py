@@ -19,6 +19,7 @@ from byceps.services.tournament.enum_labels import enum_label
 from byceps.services.tournament.models import MatchState
 
 from .flatout2_public_rendering import get_flatout2_host_participant_id
+from .match_render_data import MatchLookups
 from .stage_filters import _is_flatout2_stage
 
 
@@ -58,24 +59,35 @@ def _build_opponent_label(
     return ', '.join(opponent_names) if opponent_names else gettext('Bye')
 
 
+def _get_stage_name(match, stages_by_id) -> str:
+    return (
+        stages_by_id[match.stage_id].name
+        if match.stage_id in stages_by_id
+        else '-'
+    )
+
+
+def _build_scheduled_at_label(match) -> str:
+    return (
+        format_datetime(match.scheduled_at, 'short')
+        if match.scheduled_at is not None
+        else '-'
+    )
+
+
 def _build_current_user_overview_match_row(
-    tournament,
-    match,
-    slots,
-    results_by_match_id,
-    participants_by_id,
-    stages_by_id,
-    match_labels_by_id,
-    current_participant_id,
+    tournament, match, slots, data: MatchLookups, current_participant_id
 ) -> dict:
-    is_flatout2_match = _is_flatout2_stage(stages_by_id.get(match.stage_id))
+    is_flatout2_match = _is_flatout2_stage(
+        data.stages_by_id.get(match.stage_id)
+    )
     participant_count = len(
         [slot for slot in slots if slot.participant_id is not None]
     )
     opponent_names = _collect_opponent_names(
-        slots, participants_by_id, current_participant_id
+        slots, data.participants_by_id, current_participant_id
     )
-    result = results_by_match_id.get(match.id)
+    result = data.results_by_match_id.get(match.id)
     score_display = _get_result_score_display(result)
 
     return {
@@ -85,22 +97,14 @@ def _build_current_user_overview_match_row(
             slug=tournament.slug,
             match_id=match.id,
         ),
-        'match_label': match_labels_by_id.get(
+        'match_label': data.match_labels_by_id.get(
             match.id, f'{gettext("Match")} #{match.match_no}'
         ),
-        'stage_name': (
-            stages_by_id[match.stage_id].name
-            if match.stage_id in stages_by_id
-            else '-'
-        ),
+        'stage_name': _get_stage_name(match, data.stages_by_id),
         'opponent_label': _build_opponent_label(
             is_flatout2_match, participant_count, opponent_names
         ),
-        'scheduled_at_label': (
-            format_datetime(match.scheduled_at, 'short')
-            if match.scheduled_at is not None
-            else '-'
-        ),
+        'scheduled_at_label': _build_scheduled_at_label(match),
         'state_label': enum_label(match.state),
         'score_display': score_display,
         'is_flatout2_match': is_flatout2_match,
@@ -121,14 +125,7 @@ def _current_user_overview_match_sort_key(row) -> tuple:
 
 
 def build_current_user_overview_match_rows(
-    tournament,
-    matches,
-    slots_by_match_id,
-    results_by_match_id,
-    participants_by_id,
-    stages_by_id,
-    match_labels_by_id,
-    current_participant_id,
+    tournament, matches, data: MatchLookups, current_participant_id
 ):
     if current_participant_id is None:
         return []
@@ -136,7 +133,7 @@ def build_current_user_overview_match_rows(
     rows = []
 
     for match in matches:
-        slots = slots_by_match_id.get(match.id, [])
+        slots = data.slots_by_match_id.get(match.id, [])
         if not any(
             slot.participant_id == current_participant_id for slot in slots
         ):
@@ -144,14 +141,7 @@ def build_current_user_overview_match_rows(
 
         rows.append(
             _build_current_user_overview_match_row(
-                tournament,
-                match,
-                slots,
-                results_by_match_id,
-                participants_by_id,
-                stages_by_id,
-                match_labels_by_id,
-                current_participant_id,
+                tournament, match, slots, data, current_participant_id
             )
         )
 

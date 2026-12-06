@@ -12,9 +12,13 @@ from byceps.services.tournament import (
 )
 from byceps.services.tournament.models import (
     CoinChargeMode,
+    LogoUpload,
     RegistrationMode,
     RuleTemplateBodyFormat,
     TournamentMode,
+)
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
 )
 
 from .t1_wizard_steps import (
@@ -49,7 +53,9 @@ def assets(wizard_party, tourney_admin):
             party_id, tourney_admin, png(), label='T1 Wizard Logo'
         ).unwrap(),
         'sponsor_logo_url': logo_service.upload_sponsor_logo_image(
-            party_id, tourney_admin, png(), label='T1 Wizard Sponsor'
+            party_id,
+            tourney_admin,
+            LogoUpload(stream=png(), label='T1 Wizard Sponsor'),
         ).unwrap(),
     }
 
@@ -270,10 +276,12 @@ def test_review_submit_with_taken_slug_returns_to_review(
     tournament_service.create_tournament(
         wizard_party.party.id,
         't1-taken-slug',
-        'T1 First',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         tourney_admin,
+        TournamentFieldValues(
+            title='T1 First',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
     ).unwrap()
     pop_flashes(tourney_admin_client)
     post_format(tourney_admin_client, wizard_party)

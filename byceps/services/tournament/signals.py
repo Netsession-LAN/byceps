@@ -55,7 +55,7 @@ flatout2_match_host_assigned = tournament_signals.signal(
 )
 # … `stage`, `actor_user_id`
 match_result_reported = tournament_signals.signal('match-result-reported')
-# … `db_tournament`, `stage`, `sides`, `report`
+# … `stage`, `sides`, `report`
 match_completed = tournament_signals.signal('match-completed')
 # … `actor_user_id`, `body`
 match_chat_message_posted = tournament_signals.signal(

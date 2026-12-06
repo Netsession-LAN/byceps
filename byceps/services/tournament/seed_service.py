@@ -8,6 +8,7 @@ Seeds of participants for match generation.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import datetime
 
 from flask_babel import gettext
@@ -36,6 +37,7 @@ from .seed_resolution import (
     _normalize_manual_seeds,
     _resolve_final_seed_participant_ids,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
     db_participant_to_model,
@@ -45,6 +47,19 @@ from .tournament_queries import (
     ACTIVE_PARTICIPANT_STATUS_VALUES,
     find_db_tournament_for_party,
 )
+
+
+def _get_active_db_participants(
+    tournament_id: TournamentID,
+) -> Sequence[DbTournamentParticipant]:
+    return db.session.scalars(
+        select(DbTournamentParticipant)
+        .filter_by(tournament_id=tournament_id)
+        .filter(
+            DbTournamentParticipant.status.in_(ACTIVE_PARTICIPANT_STATUS_VALUES)
+        )
+        .order_by(DbTournamentParticipant.created_at.asc())
+    ).all()
 
 
 def set_participant_seed(
@@ -60,14 +75,7 @@ def set_participant_seed(
     if find_db_tournament_for_party(party_id, tournament_id) is None:
         return Err(gettext('Unknown tournament.'))
 
-    db_participants = db.session.scalars(
-        select(DbTournamentParticipant)
-        .filter_by(tournament_id=tournament_id)
-        .filter(
-            DbTournamentParticipant.status.in_(ACTIVE_PARTICIPANT_STATUS_VALUES)
-        )
-        .order_by(DbTournamentParticipant.created_at.asc())
-    ).all()
+    db_participants = _get_active_db_participants(tournament_id)
     db_participants_by_id = {item.id: item for item in db_participants}
     db_participant = db_participants_by_id.get(participant_id)
     if db_participant is None:
@@ -89,8 +97,9 @@ def set_participant_seed(
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=participant_id,
+        subject=AuditObject(
+            object_type='participant', object_id=participant_id
+        ),
         action='participant_seed_set',
         payload={'seed': seed},
         created_at=datetime.utcnow(),
@@ -140,12 +149,19 @@ def _renumber_participant_seeds(
         item.seed = index
 
 
+@dataclass(frozen=True, kw_only=True)
+class StageSeedChoices:
+    """The seeds chosen by an admin before generating a stage."""
+
+    auto_seed_participant_ids: list[ParticipantID]
+    manual_seed_by_participant_id: dict[ParticipantID, int]
+
+
 def set_stage_generation_seeds(
     party_id: PartyID,
     tournament_id: TournamentID,
     stage_id: StageID,
-    auto_seed_participant_ids: list[ParticipantID],
-    manual_seed_by_participant_id: dict[ParticipantID, int],
+    seed_choices: StageSeedChoices,
     initiator: User,
 ) -> Result[list[Participant], str]:
     selection_result = _load_stage_generation_seed_selection(
@@ -155,24 +171,12 @@ def set_stage_generation_seeds(
         return Err(selection_result.unwrap_err())
     stage, selected_participants = selection_result.unwrap()
 
-    selected_participants_by_id = {
-        participant.id: participant for participant in selected_participants
-    }
-    selected_participant_ids = set(selected_participants_by_id.keys())
-    final_participant_ids_result = _resolve_final_seed_participant_ids(
-        stage,
-        selected_participants,
-        selected_participant_ids,
-        auto_seed_participant_ids,
-        manual_seed_by_participant_id,
+    seed_order_result = _resolve_seed_order(
+        stage, selected_participants, seed_choices
     )
-    if final_participant_ids_result.is_err():
-        return Err(final_participant_ids_result.unwrap_err())
-    final_participant_ids = final_participant_ids_result.unwrap()
-
-    normalized_manual_seed_by_participant_id = _normalize_manual_seeds(
-        manual_seed_by_participant_id, selected_participant_ids
-    )
+    if seed_order_result.is_err():
+        return Err(seed_order_result.unwrap_err())
+    final_participant_ids, manual_seed_count = seed_order_result.unwrap()
 
     db_participants_by_id = _load_db_participants_by_id(
         tournament_id, final_participant_ids
@@ -189,17 +193,44 @@ def set_stage_generation_seeds(
         initiator,
         stage_id,
         participant_count=len(final_participant_ids),
-        manual_seed_count=len(normalized_manual_seed_by_participant_id),
+        manual_seed_count=manual_seed_count,
         now=now,
     )
 
     db.session.commit()
 
+    participants_by_id = {p.id: p for p in selected_participants}
+    return Ok([participants_by_id[pid] for pid in final_participant_ids])
+
+
+def _resolve_seed_order(
+    stage: Stage,
+    selected_participants: list[Participant],
+    seed_choices: StageSeedChoices,
+) -> Result[tuple[list[ParticipantID], int], str]:
+    """Return the participant IDs in seed order and the number of manual
+    seeds."""
+    selected_participant_ids = {
+        participant.id for participant in selected_participants
+    }
+    final_participant_ids_result = _resolve_final_seed_participant_ids(
+        stage,
+        selected_participants,
+        selected_participant_ids,
+        seed_choices.auto_seed_participant_ids,
+        seed_choices.manual_seed_by_participant_id,
+    )
+    if final_participant_ids_result.is_err():
+        return Err(final_participant_ids_result.unwrap_err())
+
+    normalized_manual_seed_by_participant_id = _normalize_manual_seeds(
+        seed_choices.manual_seed_by_participant_id, selected_participant_ids
+    )
     return Ok(
-        [
-            selected_participants_by_id[participant_id]
-            for participant_id in final_participant_ids
-        ]
+        (
+            final_participant_ids_result.unwrap(),
+            len(normalized_manual_seed_by_participant_id),
+        )
     )
 
 
@@ -264,8 +295,7 @@ def _append_stage_generation_seeds_audit_log(
 ) -> None:
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='stage',
-        object_id=stage_id,
+        subject=AuditObject(object_type='stage', object_id=stage_id),
         action='stage_generation_seeds_set',
         payload={
             'participant_count': participant_count,

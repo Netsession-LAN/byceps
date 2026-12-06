@@ -36,17 +36,12 @@ def resolve_stage_builder_stage_for_generation(
     if not is_stage_builder_v1_preliminary_stage(stage):
         return Ok(stage)
 
-    main_stage_size = get_stage_builder_main_stage_size(stage)
-    if main_stage_size is None:
-        return Err(gettext('Invalid main stage size in the stage builder.'))
-
-    if participant_count <= main_stage_size:
-        return Err(
-            gettext(
-                'A preliminary round is not necessary with the current number of '
-                'ready participants.'
-            )
-        )
+    main_stage_size_result = _get_needed_main_stage_size(
+        stage, participant_count
+    )
+    if main_stage_size_result.is_err():
+        return Err(main_stage_size_result.unwrap_err())
+    main_stage_size = main_stage_size_result.unwrap()
 
     if stage.type == StageType.round_robin_groups:
         return _resolve_round_robin_builder_stage(
@@ -61,6 +56,25 @@ def resolve_stage_builder_stage_for_generation(
         )
 
     return Ok(stage)
+
+
+def _get_needed_main_stage_size(
+    stage: Stage, participant_count: int
+) -> Result[int, str]:
+    """Return the main stage size, if the preliminary round is needed."""
+    main_stage_size = get_stage_builder_main_stage_size(stage)
+    if main_stage_size is None:
+        return Err(gettext('Invalid main stage size in the stage builder.'))
+
+    if participant_count <= main_stage_size:
+        return Err(
+            gettext(
+                'A preliminary round is not necessary with the current number of '
+                'ready participants.'
+            )
+        )
+
+    return Ok(main_stage_size)
 
 
 def _resolve_round_robin_builder_stage(

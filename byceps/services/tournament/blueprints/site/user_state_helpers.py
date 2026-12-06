@@ -120,12 +120,22 @@ def _can_register(
 ):
     return (
         can_participate
-        and tournament.registration_open
-        and tournament.status == TournamentStatus.draft
-        and not user_is_registered
-        and not is_full
-        and has_enough_coins
+        and _is_registration_phase(tournament)
+        and _has_free_place(user_is_registered, is_full, has_enough_coins)
     )
+
+
+def _is_registration_phase(tournament) -> bool:
+    return (
+        tournament.registration_open
+        and tournament.status == TournamentStatus.draft
+    )
+
+
+def _has_free_place(
+    user_is_registered: bool, is_full, has_enough_coins
+) -> bool:
+    return not user_is_registered and not is_full and has_enough_coins
 
 
 def _can_unregister(tournament, can_participate, user_is_registered: bool):

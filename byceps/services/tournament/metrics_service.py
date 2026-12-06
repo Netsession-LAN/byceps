@@ -124,6 +124,13 @@ def _collect_match_state_counts_per_party() -> Iterator[Metric]:
 def _collect_api_error_and_latency_metrics(now: datetime) -> Iterator[Metric]:
     window_start = now - timedelta(minutes=5)
 
+    yield from _collect_api_error_rate_metrics(window_start)
+    yield from _collect_api_latency_metrics(window_start)
+
+
+def _collect_api_error_rate_metrics(
+    window_start: datetime,
+) -> Iterator[Metric]:
     totals = db.session.execute(
         select(
             DbTournamentApiRequestMetric.endpoint,
@@ -156,6 +163,8 @@ def _collect_api_error_and_latency_metrics(now: datetime) -> Iterator[Metric]:
             labels=[Label('endpoint', endpoint)],
         )
 
+
+def _collect_api_latency_metrics(window_start: datetime) -> Iterator[Metric]:
     p95_rows = db.session.execute(
         select(
             DbTournamentApiRequestMetric.endpoint,

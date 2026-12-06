@@ -9,7 +9,7 @@ byceps.services.tournament.models
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
-from typing import Any, NewType
+from typing import Any, BinaryIO, NewType
 from uuid import UUID
 
 from byceps.services.party.models import PartyID
@@ -370,3 +370,47 @@ class StageTypeSpec:
     enabled: bool
     beta: bool
     publishable: bool
+
+
+@dataclass(frozen=True, kw_only=True)
+class LogoUpload:
+    """An uploaded logo image file and the label to store it under."""
+
+    stream: BinaryIO
+    label: str | None = None
+    original_filename: str | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class ParticipantDisqualification:
+    reason_code: str
+    comment: str
+    correlation_id: str | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class NewTeam:
+    name: str
+    logo_url: str | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class StageBuilderStructure:
+    """The stage structure requested from the stage builder."""
+
+    generation_basis: str
+    main_stage_type: StageType
+    main_stage_size: int
+    max_players_per_match: int | None = None
+    preliminary_type: StageType | None = None
+    round_robin_builder_mode: str | None = None
+    round_robin_group_count: int | None = None
+    swiss_threshold: int | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class AuditObject:
+    """The object an audit log entry is about."""
+
+    object_type: str
+    object_id: Any

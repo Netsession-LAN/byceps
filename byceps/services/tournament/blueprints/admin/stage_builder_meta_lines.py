@@ -77,11 +77,15 @@ def _build_preliminary_round_robin_meta_lines(settings: dict) -> list[str]:
     return lines
 
 
+def _get_builder_label() -> str:
+    return gettext('Stage builder')
+
+
 def _build_preliminary_round_meta(
     stage: Stage, settings: dict
 ) -> tuple[str, list[str]]:
     role_label = (
-        gettext('Stage builder')
+        _get_builder_label()
         if stage.type == StageType.ffa_flatout2_single_elimination
         else gettext(
             'Stage builder: preliminary round %(title)s',
@@ -97,7 +101,7 @@ def _build_main_round_meta(
     stage: Stage, settings: dict
 ) -> tuple[str, list[str]]:
     role_label = (
-        gettext('Stage builder')
+        _get_builder_label()
         if stage.type == StageType.ffa_flatout2_single_elimination
         else gettext(
             'Stage builder: main stage %(title)s',
@@ -128,7 +132,7 @@ def _build_preliminary_group_meta(settings: dict) -> tuple[str, list[str]]:
 
 def _build_main_meta(stage: Stage, settings: dict) -> tuple[str, list[str]]:
     role_label = (
-        gettext('Stage builder')
+        _get_builder_label()
         if stage.type == StageType.ffa_flatout2_single_elimination
         else gettext('Stage builder: main stage')
     )

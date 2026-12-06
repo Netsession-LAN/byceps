@@ -32,12 +32,14 @@ def _play_ready(party, tournament, admin_user, *, rounds=50):
                 party.id,
                 tournament.id,
                 match.id,
-                admin_user.id,
-                idempotency_key='fmt-' + generate_token(),
-                winner_slot=1,
-                score={'display': '2:1'},
-                actor_is_admin_or_referee=True,
-                admin_comment='API test',
+                result_service.ResultSubmission(
+                    actor_user_id=admin_user.id,
+                    idempotency_key='fmt-' + generate_token(),
+                    winner_slot=1,
+                    score={'display': '2:1'},
+                    actor_is_admin_or_referee=True,
+                    admin_comment='API test',
+                ),
             ).unwrap()
 
 
@@ -154,12 +156,14 @@ def test_ffa_match_lists_all_players(
         party.id,
         tournament.id,
         match.id,
-        admin_user.id,
-        idempotency_key='ffa-' + generate_token(),
-        winner_slot=1,
-        ranking={'placements': {'1': 1, '2': 2, '3': 3, '4': 4}},
-        actor_is_admin_or_referee=True,
-        admin_comment='API test',
+        result_service.ResultSubmission(
+            actor_user_id=admin_user.id,
+            idempotency_key='ffa-' + generate_token(),
+            winner_slot=1,
+            ranking={'placements': {'1': 1, '2': 2, '3': 3, '4': 4}},
+            actor_is_admin_or_referee=True,
+            admin_comment='API test',
+        ),
     ).unwrap()
     data = _detail(api_client, read_headers, party, tournament)
     (api_match,) = data['matches']

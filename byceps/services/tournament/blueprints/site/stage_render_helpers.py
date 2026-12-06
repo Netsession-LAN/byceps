@@ -8,9 +8,6 @@ byceps.services.tournament.blueprints.site.stage_render_helpers
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Any
-
 from . import builder_flatout2_placeholders
 from .bracket_helpers import build_bracket_data, build_bracket_sections
 from .builder_display_helpers import (
@@ -21,7 +18,7 @@ from .builder_helpers import (
     get_builder_container_child_stages,
     get_materialized_builder_container_stages,
 )
-from .public_match_page_data import index_stages_by_id
+from .match_render_data import MatchRenderData
 from .round_based_public_rendering import build_match_overview_sections
 from .stage_filters import (
     _is_flatout2_stage,
@@ -41,43 +38,8 @@ from .stage_render_team_history import (
 )
 
 
-@dataclass(frozen=True, kw_only=True)
-class _StageMatchSectionData:
-    slots_by_match_id: Any
-    results_by_match_id: Any
-    participants_by_id: Any
-    users_by_id: Any
-    slot_scores_by_match_id: Any
-    match_labels_by_id: Any
-    skipped_match_ids: Any
-    stages_by_id: dict
-
-    def build_stage_sections(self, stage, stage_matches):
-        return _build_stage_public_match_sections(
-            stage,
-            stage_matches,
-            self.slots_by_match_id,
-            self.results_by_match_id,
-            self.participants_by_id,
-            self.users_by_id,
-            self.slot_scores_by_match_id,
-            self.match_labels_by_id,
-            self.skipped_match_ids,
-            self.stages_by_id,
-        )
-
-
 def _build_stage_public_match_sections(
-    stage,
-    stage_matches,
-    slots_by_match_id,
-    results_by_match_id,
-    participants_by_id,
-    users_by_id,
-    slot_scores_by_match_id,
-    match_labels_by_id,
-    skipped_match_ids,
-    stages_by_id,
+    stage, stage_matches, data: MatchRenderData
 ):
     if not stage_matches:
         if _is_flatout2_stage(stage):
@@ -87,30 +49,16 @@ def _build_stage_public_match_sections(
         return []
 
     if is_ffa_single_elimination_stage(stage):
-        return build_ffa_match_sections(
-            stage_matches,
-            slots_by_match_id,
-            results_by_match_id,
-            participants_by_id,
-            users_by_id,
-            match_labels_by_id,
-            skipped_match_ids,
-            stages_by_id,
-        )
+        return build_ffa_match_sections(stage_matches, data)
 
     stage_bracket = build_bracket_data(
         stage_matches,
-        slots_by_match_id,
-        participants_by_id,
+        data.slots_by_match_id,
+        data.participants_by_id,
     )
     return build_match_overview_sections(
-        build_bracket_sections(stage_bracket, match_labels_by_id),
-        stages_by_id,
-        results_by_match_id,
-        slot_scores_by_match_id,
-        match_labels_by_id,
-        users_by_id,
-        skipped_match_ids,
+        build_bracket_sections(stage_bracket, data.match_labels_by_id),
+        data,
     )
 
 
@@ -125,15 +73,7 @@ def _build_pending_match_summary_section(stage, key: str) -> dict:
 
 
 def build_builder_preliminary_match_sections(
-    stages,
-    matches,
-    slots_by_match_id,
-    results_by_match_id,
-    participants_by_id,
-    users_by_id,
-    slot_scores_by_match_id,
-    match_labels_by_id,
-    skipped_match_ids,
+    stages, matches, data: MatchRenderData
 ):
     preliminary_containers = get_materialized_builder_container_stages(
         stages, role='preliminary'
@@ -141,16 +81,6 @@ def build_builder_preliminary_match_sections(
     if not preliminary_containers:
         return []
 
-    data = _StageMatchSectionData(
-        slots_by_match_id=slots_by_match_id,
-        results_by_match_id=results_by_match_id,
-        participants_by_id=participants_by_id,
-        users_by_id=users_by_id,
-        slot_scores_by_match_id=slot_scores_by_match_id,
-        match_labels_by_id=match_labels_by_id,
-        skipped_match_ids=skipped_match_ids,
-        stages_by_id=index_stages_by_id(stages),
-    )
     matches_by_stage_id = group_matches_by_stage_id(matches)
 
     sections = []
@@ -168,12 +98,14 @@ def build_builder_preliminary_match_sections(
 
 
 def _build_preliminary_stage_section(
-    stage, stage_matches, data: _StageMatchSectionData
+    stage, stage_matches, data: MatchRenderData
 ) -> dict | None:
     if not stage_matches:
         return _build_pending_match_summary_section(stage, str(stage.id))
 
-    stage_match_sections = data.build_stage_sections(stage, stage_matches)
+    stage_match_sections = _build_stage_public_match_sections(
+        stage, stage_matches, data
+    )
     if not stage_match_sections:
         return None
 
@@ -193,37 +125,19 @@ def _build_preliminary_stage_section(
 
 
 def build_builder_main_stage_match_sections(
-    stages,
-    matches,
-    slots_by_match_id,
-    results_by_match_id,
-    participants_by_id,
-    users_by_id,
-    slot_scores_by_match_id,
-    match_labels_by_id,
-    skipped_match_ids,
+    stages, matches, data: MatchRenderData
 ):
     main_stages = get_builder_main_display_stages(stages)
     if not main_stages:
         return []
 
-    stages_by_id = index_stages_by_id(stages)
     matches_by_stage_id = group_matches_by_stage_id(matches)
 
     sections = []
     for stage in main_stages:
         stage_matches = matches_by_stage_id.get(stage.id, [])
         stage_sections = _build_stage_public_match_sections(
-            stage,
-            stage_matches,
-            slots_by_match_id,
-            results_by_match_id,
-            participants_by_id,
-            users_by_id,
-            slot_scores_by_match_id,
-            match_labels_by_id,
-            skipped_match_ids,
-            stages_by_id,
+            stage, stage_matches, data
         )
         if not stage_sections:
             sections.append(

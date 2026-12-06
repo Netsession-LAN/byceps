@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
 from byceps.services.tournament import service_helpers
+from byceps.services.tournament.models import AuditObject
 
 
 def test_audited_action_is_logged_without_payload():
@@ -18,8 +19,7 @@ def test_audited_action_is_logged_without_payload():
     ):
         service_helpers.append_audit_log(
             actor_user_id=actor_id,
-            object_type='match',
-            object_id=object_id,
+            subject=AuditObject(object_type='match', object_id=object_id),
             action='result_deleted_by_admin',
             payload={'comment': 'private remark'},
             created_at=datetime.utcnow(),

@@ -39,6 +39,7 @@ from .models import (
 from .registration_validation import (
     validate_bracket_ready_team_sizes,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
     db_tournament_to_model,
@@ -69,7 +70,7 @@ def publish_tournament(
 ) -> Result[Tournament, str]:
     db_tournament = find_db_tournament_for_party(party_id, tournament_id)
     if db_tournament is None:
-        return Err(gettext('Unknown tournament.'))
+        return Err(_unknown_tournament_message())
 
     tournament = db_tournament_to_model(db_tournament)
     stages = get_stages_for_tournament(party_id, tournament_id)
@@ -96,8 +97,7 @@ def publish_tournament(
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='tournament',
-        object_id=tournament_id,
+        subject=AuditObject(object_type='tournament', object_id=tournament_id),
         action='tournament_published',
         payload={},
         created_at=datetime.utcnow(),
@@ -120,7 +120,7 @@ def close_tournament(
 ) -> Result[Tournament, str]:
     db_tournament = find_db_tournament_for_party(party_id, tournament_id)
     if db_tournament is None:
-        return Err(gettext('Unknown tournament.'))
+        return Err(_unknown_tournament_message())
 
     if (close_check := validate_can_close(db_tournament)).is_err():
         return close_check
@@ -136,8 +136,7 @@ def close_tournament(
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='tournament',
-        object_id=tournament_id,
+        subject=AuditObject(object_type='tournament', object_id=tournament_id),
         action='tournament_closed',
         payload={},
         created_at=datetime.utcnow(),
@@ -154,7 +153,7 @@ def cancel_tournament(
 ) -> Result[Tournament, str]:
     db_tournament = find_db_tournament_for_party(party_id, tournament_id)
     if db_tournament is None:
-        return Err(gettext('Unknown tournament.'))
+        return Err(_unknown_tournament_message())
 
     if db_tournament.status == TournamentStatus.closed.value:
         return Err(gettext('Completed tournaments cannot be canceled.'))
@@ -171,8 +170,7 @@ def cancel_tournament(
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='tournament',
-        object_id=tournament_id,
+        subject=AuditObject(object_type='tournament', object_id=tournament_id),
         action='tournament_canceled',
         payload={},
         created_at=datetime.utcnow(),
@@ -190,29 +188,12 @@ def unpublish_tournament(
 ) -> Result[Tournament, str]:
     db_tournament = find_db_tournament_for_party(party_id, tournament_id)
     if db_tournament is None:
-        return Err(gettext('Unknown tournament.'))
+        return Err(_unknown_tournament_message())
 
     if db_tournament.status != TournamentStatus.live.value:
         return Err(gettext('Only running tournaments can return to draft.'))
 
-    has_reported_results = (
-        db.session.scalar(
-            select(
-                select(DbTournamentMatchResult.id)
-                .join(
-                    DbTournamentMatch,
-                    DbTournamentMatchResult.match_id == DbTournamentMatch.id,
-                )
-                .filter(DbTournamentMatch.tournament_id == tournament_id)
-                .filter(
-                    DbTournamentMatchResult.submitted_by_user_id.is_not(None)
-                )
-                .exists()
-            )
-        )
-        or False
-    )
-    if has_reported_results:
+    if _has_reported_results(tournament_id):
         return Err(
             gettext(
                 'Once results have been reported, the tournament can no longer '
@@ -235,8 +216,7 @@ def unpublish_tournament(
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='tournament',
-        object_id=tournament_id,
+        subject=AuditObject(object_type='tournament', object_id=tournament_id),
         action='tournament_unpublished',
         payload={'live_stage_count': len(db_live_stages)},
         created_at=datetime.utcnow(),
@@ -246,12 +226,32 @@ def unpublish_tournament(
     return Ok(db_tournament_to_model(db_tournament))
 
 
+def _has_reported_results(tournament_id: TournamentID) -> bool:
+    return (
+        db.session.scalar(
+            select(
+                select(DbTournamentMatchResult.id)
+                .join(
+                    DbTournamentMatch,
+                    DbTournamentMatchResult.match_id == DbTournamentMatch.id,
+                )
+                .filter(DbTournamentMatch.tournament_id == tournament_id)
+                .filter(
+                    DbTournamentMatchResult.submitted_by_user_id.is_not(None)
+                )
+                .exists()
+            )
+        )
+        or False
+    )
+
+
 def delete_tournament(
     party_id: PartyID, tournament_id: TournamentID, initiator: User
 ) -> Result[None, str]:
     db_tournament = find_db_tournament_for_party(party_id, tournament_id)
     if db_tournament is None:
-        return Err(gettext('Unknown tournament.'))
+        return Err(_unknown_tournament_message())
 
     if db_tournament.status not in {
         TournamentStatus.draft.value,
@@ -274,8 +274,7 @@ def delete_tournament(
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='tournament',
-        object_id=tournament_id,
+        subject=AuditObject(object_type='tournament', object_id=tournament_id),
         action='tournament_deleted',
         payload={'slug': db_tournament.slug, 'title': db_tournament.title},
         created_at=datetime.utcnow(),
@@ -327,3 +326,7 @@ def _delete_admins_and_prizes(tournament_id: TournamentID) -> None:
     db.session.execute(
         delete(DbTournamentPrize).filter_by(tournament_id=tournament_id)
     )
+
+
+def _unknown_tournament_message() -> str:
+    return gettext('Unknown tournament.')

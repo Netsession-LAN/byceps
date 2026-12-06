@@ -7,6 +7,7 @@ Chat of the participants of a match.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 
 from flask_babel import gettext
@@ -28,8 +29,10 @@ from .dbmodels import (
 from .models import (
     MatchChatMessage,
     MatchID,
+    ParticipantID,
     TournamentID,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
     db_match_chat_message_to_model,
@@ -41,10 +44,17 @@ from .tournament_queries import (
 )
 
 
+@dataclass(frozen=True, kw_only=True)
+class MatchChatRef:
+    """Identifies the chat of a match of a tournament of a party."""
+
+    party_id: PartyID
+    tournament_id: TournamentID
+    match_id: MatchID
+
+
 def can_user_access_match_chat(
-    party_id: PartyID,
-    tournament_id: TournamentID,
-    match_id: MatchID,
+    chat: MatchChatRef,
     user_id: UserID,
     *,
     is_admin_or_referee: bool = False,
@@ -52,19 +62,35 @@ def can_user_access_match_chat(
     if is_admin_or_referee:
         return True
 
-    if find_db_tournament_for_party(party_id, tournament_id) is None:
+    if find_db_tournament_for_party(chat.party_id, chat.tournament_id) is None:
         return False
 
-    match_exists = db.session.scalar(
+    if not _match_exists(chat.tournament_id, chat.match_id):
+        return False
+
+    match_participant_ids = _find_match_participant_ids(chat.match_id)
+    if not match_participant_ids:
+        return False
+
+    user_participant_ids = _find_own_participant_ids(
+        chat.tournament_id, user_id
+    ) | _find_team_participant_ids(chat.tournament_id, user_id)
+
+    return bool(user_participant_ids & match_participant_ids)
+
+
+def _match_exists(tournament_id: TournamentID, match_id: MatchID) -> bool:
+    match_count = db.session.scalar(
         select(db.func.count(DbTournamentMatch.id)).filter_by(
             id=match_id,
             tournament_id=tournament_id,
         )
     )
-    if not match_exists:
-        return False
+    return bool(match_count)
 
-    match_participant_ids = {
+
+def _find_match_participant_ids(match_id: MatchID) -> set[ParticipantID]:
+    return {
         participant_id
         for participant_id in db.session.scalars(
             select(DbTournamentMatchSlot.participant_id).filter_by(
@@ -73,10 +99,13 @@ def can_user_access_match_chat(
         ).all()
         if participant_id is not None
     }
-    if not match_participant_ids:
-        return False
 
-    own_participant_ids = set(
+
+def _find_own_participant_ids(
+    tournament_id: TournamentID, user_id: UserID
+) -> set[ParticipantID]:
+    """Participants the user is, or manages."""
+    return set(
         db.session.scalars(
             select(DbTournamentParticipant.id)
             .filter_by(tournament_id=tournament_id)
@@ -94,7 +123,12 @@ def can_user_access_match_chat(
         ).all()
     )
 
-    team_participant_ids = set(
+
+def _find_team_participant_ids(
+    tournament_id: TournamentID, user_id: UserID
+) -> set[ParticipantID]:
+    """Team participants the user is a member of."""
+    return set(
         db.session.scalars(
             select(DbTournamentTeamMember.participant_id)
             .join(
@@ -110,10 +144,6 @@ def can_user_access_match_chat(
             )
             .filter(DbTournamentTeamMember.user_id == user_id)
         ).all()
-    )
-
-    return bool(
-        (own_participant_ids | team_participant_ids) & match_participant_ids
     )
 
 
@@ -137,45 +167,29 @@ def get_match_chat_messages(
 
 
 def post_match_chat_message(
-    party_id: PartyID,
-    tournament_id: TournamentID,
-    match_id: MatchID,
+    chat: MatchChatRef,
     actor_user_id: UserID,
     body: str,
     *,
     actor_is_admin_or_referee: bool = False,
 ) -> Result[MatchChatMessage, str]:
-    if find_db_tournament_for_party(party_id, tournament_id) is None:
-        return Err(gettext('Unknown tournament.'))
-
-    db_match = db.session.scalar(
-        select(DbTournamentMatch).filter_by(
-            id=match_id, tournament_id=tournament_id
-        )
+    match_result = _get_writable_db_match(
+        chat, actor_user_id, actor_is_admin_or_referee
     )
-    if db_match is None:
-        return Err(gettext('Unknown match.'))
-
-    if not can_user_access_match_chat(
-        party_id,
-        tournament_id,
-        match_id,
-        actor_user_id,
-        is_admin_or_referee=actor_is_admin_or_referee,
-    ):
-        return Err(gettext('You are not allowed to write in this match chat.'))
+    if match_result.is_err():
+        return Err(match_result.unwrap_err())
+    db_match = match_result.unwrap()
 
     body = body.strip()
-    if not body:
-        return Err(gettext('The message must not be empty.'))
-    if len(body) > 2000:
-        return Err(gettext('The message is too long.'))
+    body_error = _get_body_error(body)
+    if body_error is not None:
+        return Err(body_error)
 
     now = datetime.utcnow()
     db_message = DbTournamentMatchChatMessage(
         generate_uuid7(),
-        tournament_id,
-        match_id,
+        chat.tournament_id,
+        chat.match_id,
         actor_user_id,
         body,
         now,
@@ -184,8 +198,7 @@ def post_match_chat_message(
 
     append_audit_log(
         actor_user_id=actor_user_id,
-        object_type='match',
-        object_id=match_id,
+        subject=AuditObject(object_type='match', object_id=chat.match_id),
         action='chat_message_posted',
         payload={'body_preview': body[:120]},
         created_at=now,
@@ -196,3 +209,35 @@ def post_match_chat_message(
 
     db.session.commit()
     return Ok(db_match_chat_message_to_model(db_message))
+
+
+def _get_writable_db_match(
+    chat: MatchChatRef,
+    actor_user_id: UserID,
+    actor_is_admin_or_referee: bool,
+) -> Result[DbTournamentMatch, str]:
+    if find_db_tournament_for_party(chat.party_id, chat.tournament_id) is None:
+        return Err(gettext('Unknown tournament.'))
+
+    db_match = db.session.scalar(
+        select(DbTournamentMatch).filter_by(
+            id=chat.match_id, tournament_id=chat.tournament_id
+        )
+    )
+    if db_match is None:
+        return Err(gettext('Unknown match.'))
+
+    if not can_user_access_match_chat(
+        chat, actor_user_id, is_admin_or_referee=actor_is_admin_or_referee
+    ):
+        return Err(gettext('You are not allowed to write in this match chat.'))
+
+    return Ok(db_match)
+
+
+def _get_body_error(body: str) -> str | None:
+    if not body:
+        return gettext('The message must not be empty.')
+    if len(body) > 2000:
+        return gettext('The message is too long.')
+    return None

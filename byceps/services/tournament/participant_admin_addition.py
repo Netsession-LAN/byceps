@@ -43,6 +43,7 @@ from .participant_state import (
 from .registration_service import (
     ensure_registration_is_registered,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
     db_participant_to_model,
@@ -80,6 +81,28 @@ def add_user_participant_by_admin(
         return Err(charge_result.unwrap_err())
 
     now = datetime.utcnow()
+    db_participant = _add_db_user_participant(
+        tournament_id, participant_user, now
+    )
+    ensure_registration_is_registered(tournament_id, participant_user.id)
+
+    append_audit_log(
+        actor_user_id=initiator.id,
+        subject=AuditObject(
+            object_type='participant', object_id=db_participant.id
+        ),
+        action='participant_added_by_admin',
+        payload={'user_id': str(participant_user.id)},
+        created_at=now,
+    )
+    db.session.commit()
+
+    return Ok(db_participant_to_model(db_participant))
+
+
+def _add_db_user_participant(
+    tournament_id: TournamentID, participant_user: User, now: datetime
+) -> DbTournamentParticipant:
     db_participant = DbTournamentParticipant(
         ParticipantID(generate_uuid7()),
         tournament_id,
@@ -91,19 +114,7 @@ def add_user_participant_by_admin(
         status=ParticipantStatus.ready,
     )
     db.session.add(db_participant)
-    ensure_registration_is_registered(tournament_id, participant_user.id)
-
-    append_audit_log(
-        actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=db_participant.id,
-        action='participant_added_by_admin',
-        payload={'user_id': str(participant_user.id)},
-        created_at=now,
-    )
-    db.session.commit()
-
-    return Ok(db_participant_to_model(db_participant))
+    return db_participant
 
 
 def _check_user_participant_addable_by_admin(
@@ -112,18 +123,10 @@ def _check_user_participant_addable_by_admin(
     tournament: Tournament,
     participant_user: User,
 ) -> Result[None, str]:
-    if tournament.status != TournamentStatus.draft:
-        return Err(gettext('Participants can only be managed in draft.'))
-    if tournament.registration_mode not in {
-        RegistrationMode.solo,
-        RegistrationMode.mixed,
-    }:
-        return Err(
-            gettext(
-                'Players can only be added directly with solo or mixed '
-                'registration.'
-            )
-        )
+    if (
+        tournament_check := _check_tournament_allows_direct_addition(tournament)
+    ).is_err():
+        return tournament_check
     if (
         ticket_check := _validate_user_uses_ticket_for_party(
             participant_user.id, party_id
@@ -140,6 +143,24 @@ def _check_user_participant_addable_by_admin(
     ):
         return Err(gettext('The tournament is full.'))
 
+    return Ok(None)
+
+
+def _check_tournament_allows_direct_addition(
+    tournament: Tournament,
+) -> Result[None, str]:
+    if tournament.status != TournamentStatus.draft:
+        return Err(gettext('Participants can only be managed in draft.'))
+    if tournament.registration_mode not in {
+        RegistrationMode.solo,
+        RegistrationMode.mixed,
+    }:
+        return Err(
+            gettext(
+                'Players can only be added directly with solo or mixed '
+                'registration.'
+            )
+        )
     return Ok(None)
 
 

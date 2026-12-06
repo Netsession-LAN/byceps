@@ -22,7 +22,7 @@ from byceps.services.tournament.blueprints.admin.routes_stage_actions import (
 )
 from byceps.services.tournament.blueprints.admin.routes_stage_builder_review_plan import (
     handle_stage_builder_plan_result,
-    parse_review_plan_kwargs,
+    parse_review_plan,
 )
 from byceps.services.tournament.blueprints.admin.routes_stage_builder_wizard_helpers import (
     apply_main_form_to_state,
@@ -263,17 +263,18 @@ def stage_builder_wizard_review_submit(party_id, tournament_id):
     if redirect_response is not None:
         return redirect_response
 
-    match parse_review_plan_kwargs(state):
+    match parse_review_plan(state):
         case Err((message, step_endpoint)):
             flash_error(message)
             return redirect_to_wizard_step(step_endpoint, party, tournament)
-        case Ok(plan_kwargs):
+        case Ok((structure, timing)):
             return handle_stage_builder_plan_result(
                 build_stage_builder_plan(
                     party.id,
                     tournament.id,
-                    **plan_kwargs,
-                    initiator=g.user.as_user(),
+                    structure,
+                    timing,
+                    g.user.as_user(),
                 ),
                 party,
                 tournament,

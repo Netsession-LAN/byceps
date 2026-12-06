@@ -120,6 +120,40 @@ def _select_open_tournament_matches(matches: list[Match]) -> list[Match]:
 
 
 def get_open_matches_for_party(party_id: PartyID) -> list[Match]:
+    db_matches = _get_open_db_matches_of_live_tournaments(party_id)
+    if not db_matches:
+        return []
+
+    match_ids = [db_match.id for db_match in db_matches]
+    db_slots = db.session.scalars(
+        select(DbTournamentMatchSlot)
+        .filter(DbTournamentMatchSlot.match_id.in_(match_ids))
+        .order_by(
+            DbTournamentMatchSlot.match_id.asc(),
+            DbTournamentMatchSlot.slot_no.asc(),
+        )
+    ).all()
+    slots_by_match_id = _group_tournament_slots_by_match_id(db_slots)
+
+    participant_status_value_by_participant_id = (
+        get_participant_status_value_by_participant_id_for_slots(db_slots)
+    )
+
+    matches = [
+        _db_match_to_model_with_effective_state(
+            db_match,
+            tournament_status=TournamentStatus.live.value,
+            db_match_slots=slots_by_match_id.get(db_match.id, []),
+            participant_status_value_by_participant_id=participant_status_value_by_participant_id,
+        )
+        for db_match in db_matches
+    ]
+    return _select_open_tournament_matches(matches)
+
+
+def _get_open_db_matches_of_live_tournaments(
+    party_id: PartyID,
+) -> Sequence[DbTournamentMatch]:
     stmt = (
         select(DbTournamentMatch)
         .join(
@@ -140,48 +174,7 @@ def get_open_matches_for_party(party_id: PartyID) -> list[Match]:
         )
         .order_by(DbTournamentMatch.scheduled_at.asc().nullslast())
     )
-    db_matches = db.session.scalars(stmt).all()
-    if not db_matches:
-        return []
-
-    match_ids = [db_match.id for db_match in db_matches]
-    db_slots = db.session.scalars(
-        select(DbTournamentMatchSlot)
-        .filter(DbTournamentMatchSlot.match_id.in_(match_ids))
-        .order_by(
-            DbTournamentMatchSlot.match_id.asc(),
-            DbTournamentMatchSlot.slot_no.asc(),
-        )
-    ).all()
-    slots_by_match_id: dict[MatchID, list[DbTournamentMatchSlot]] = defaultdict(
-        list
-    )
-    for db_slot in db_slots:
-        slots_by_match_id[db_slot.match_id].append(db_slot)
-
-    participant_status_value_by_participant_id = (
-        get_participant_status_value_by_participant_id_for_slots(db_slots)
-    )
-
-    return [
-        match
-        for match in (
-            _db_match_to_model_with_effective_state(
-                db_match,
-                tournament_status=TournamentStatus.live.value,
-                db_match_slots=slots_by_match_id.get(db_match.id, []),
-                participant_status_value_by_participant_id=participant_status_value_by_participant_id,
-            )
-            for db_match in db_matches
-        )
-        if match.state
-        in {
-            MatchState.ready,
-            MatchState.in_progress,
-            MatchState.pending_confirmation,
-            MatchState.needs_admin_review,
-        }
-    ]
+    return db.session.scalars(stmt).all()
 
 
 def find_match_for_tournament(
@@ -238,9 +231,28 @@ def get_match_timeline_entries(
     if db_match is None:
         return []
 
+    db_entries = _get_match_timeline_audit_log_entries(tournament_id, db_match)
+
+    return [
+        {
+            'id': entry.id,
+            'actor_user_id': entry.actor_user_id,
+            'action': entry.action,
+            'payload': dict(entry.payload_json or {}),
+            'created_at': entry.created_at,
+        }
+        for entry in db_entries
+        if entry.action != 'chat_message_posted'
+    ]
+
+
+def _get_match_timeline_audit_log_entries(
+    tournament_id: TournamentID, db_match: DbTournamentMatch
+) -> Sequence[DbTournamentAuditLog]:
+    match_id = db_match.id
     # Tournament events only from the match's lifetime: "tournament is
     # live" usually happened before the match existed.
-    db_entries = db.session.scalars(
+    return db.session.scalars(
         select(DbTournamentAuditLog)
         .filter(
             or_(
@@ -264,18 +276,6 @@ def get_match_timeline_entries(
         )
         .order_by(DbTournamentAuditLog.created_at.asc())
     ).all()
-
-    return [
-        {
-            'id': entry.id,
-            'actor_user_id': entry.actor_user_id,
-            'action': entry.action,
-            'payload': dict(entry.payload_json or {}),
-            'created_at': entry.created_at,
-        }
-        for entry in db_entries
-        if entry.action != 'chat_message_posted'
-    ]
 
 
 def get_match_slots(match_ids: set[MatchID]) -> dict[MatchID, list[MatchSlot]]:

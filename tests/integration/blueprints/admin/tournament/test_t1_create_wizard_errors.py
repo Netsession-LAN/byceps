@@ -8,7 +8,10 @@ from byceps.services.tournament import (
     logo_service,
     tournament_rule_template_service,
 )
-from byceps.services.tournament.models import RuleTemplateBodyFormat
+from byceps.services.tournament.models import (
+    LogoUpload,
+    RuleTemplateBodyFormat,
+)
 
 from .t1_wizard_steps import (
     ADMIN_BASE_URL,
@@ -168,9 +171,7 @@ def test_details_with_deleted_logo_is_refused(
     ).unwrap()
     (asset,) = [
         asset
-        for asset in logo_service.get_tournament_logo_assets(
-            wizard_party.party.id
-        )
+        for asset in logo_service.get_tournament_logo_assets()
         if asset.url_path == logo_url
     ]
     post_format(tourney_admin_client, wizard_party)
@@ -195,11 +196,13 @@ def test_details_with_deleted_sponsor_logo_is_refused(
     tourney_admin_client, wizard_party, tourney_admin
 ):
     logo_url = logo_service.upload_sponsor_logo_image(
-        wizard_party.party.id, tourney_admin, png(), label='T1 Sponsor Gone'
+        wizard_party.party.id,
+        tourney_admin,
+        LogoUpload(stream=png(), label='T1 Sponsor Gone'),
     ).unwrap()
     (asset,) = [
         asset
-        for asset in logo_service.get_sponsor_logo_assets(wizard_party.party.id)
+        for asset in logo_service.get_sponsor_logo_assets()
         if asset.url_path == logo_url
     ]
     details = {'is_sponsored': 'y', 'sponsor_logo_url': logo_url}

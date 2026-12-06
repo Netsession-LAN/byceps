@@ -11,6 +11,7 @@ Steps of the admin route that sets a match result (see
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
 from flask import g, request
@@ -40,7 +41,10 @@ from byceps.services.tournament.match_queries import (
     get_match_slots,
     get_matches_for_tournament,
 )
-from byceps.services.tournament.result_service import report_result
+from byceps.services.tournament.result_service import (
+    report_result,
+    ResultSubmission,
+)
 from byceps.services.tournament.tournament_queries import (
     get_stages_for_tournament,
 )
@@ -68,29 +72,33 @@ def is_ffa_result_stage(stage: Any) -> bool:
     return stage is not None and is_ffa_result_stage_type(stage.type)
 
 
+@dataclass(frozen=True, kw_only=True)
+class _AdminResult:
+    idempotency_key: str
+    winner_slot: Any
+    score: Any
+    ranking: Any
+    comment: str | None
+
+
 def _report_admin_result(
-    party_id: PartyID,
-    tournament_id: Any,
-    match_id: Any,
-    idempotency_key: str,
-    winner_slot: Any,
-    score: Any,
-    ranking: Any,
-    comment: str | None,
+    party_id: PartyID, tournament_id: Any, match_id: Any, result: _AdminResult
 ) -> None:
     match report_result(
         party_id,
         tournament_id,
         match_id,
-        g.user.id,
-        idempotency_key=idempotency_key,
-        winner_slot=winner_slot,
-        score=score,
-        ranking=ranking,
-        actor_is_admin_or_referee=True,
-        admin_comment=comment,
-        reason_code='admin_override',
-        correlation_id=request.headers.get('X-Correlation-ID'),
+        ResultSubmission(
+            actor_user_id=g.user.id,
+            idempotency_key=result.idempotency_key,
+            winner_slot=result.winner_slot,
+            score=result.score,
+            ranking=result.ranking,
+            actor_is_admin_or_referee=True,
+            admin_comment=result.comment,
+            reason_code='admin_override',
+            correlation_id=request.headers.get('X-Correlation-ID'),
+        ),
     ):
         case Ok(_):
             flash_success(gettext('Result has been saved.'))
@@ -135,11 +143,13 @@ def set_ffa_result(
         party_id,
         tournament_id,
         match_id,
-        idempotency_key,
-        winner_slot,
-        score,
-        ranking,
-        comment,
+        _AdminResult(
+            idempotency_key=idempotency_key,
+            winner_slot=winner_slot,
+            score=score,
+            ranking=ranking,
+            comment=comment,
+        ),
     )
     return redirect_to_match_or_tournament_view(
         party_id, tournament_id, match_id
@@ -170,18 +180,19 @@ def set_two_slot_result(
     score = build_score_payload(
         f'{form.slot_1_points.data}:{form.slot_2_points.data}'
     )
-    ranking: dict = {}
     idempotency_key = get_or_create_idempotency_key(form.idempotency_key.data)
     comment = stripped_or_none(form.comment.data)
     _report_admin_result(
         party_id,
         tournament_id,
         match_id,
-        idempotency_key,
-        winner_slot,
-        score,
-        ranking,
-        comment,
+        _AdminResult(
+            idempotency_key=idempotency_key,
+            winner_slot=winner_slot,
+            score=score,
+            ranking={},
+            comment=comment,
+        ),
     )
     return redirect_to_match_or_tournament_view(
         party_id, tournament_id, match_id

@@ -38,6 +38,16 @@ from byceps.util.views import redirect_to
 
 
 @dataclass(frozen=True, kw_only=True)
+class ErroneousGenerationInput:
+    """The posted values to show again in the generation form."""
+
+    auto_seed_participant_ids: list[str] | None = None
+    manual_seed_values_by_participant_id: Any = None
+    round_start_values_by_round_no: dict[int, str] | None = None
+    flatout2_generation_form: Any = None
+
+
+@dataclass(frozen=True, kw_only=True)
 class StageGenerationRequest:
     party: Party
     tournament: Any

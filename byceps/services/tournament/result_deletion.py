@@ -26,9 +26,7 @@ from .dbmodels import (
     DbTournamentStage,
 )
 from .models import (
-    Match,
     MatchID,
-    MatchState,
     StageType,
     TournamentID,
 )
@@ -40,12 +38,11 @@ from .result_deletion_blockers import (
     _get_delete_blocker_error,
     find_match_result_delete_blocker as find_match_result_delete_blocker,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
-    db_match_to_model,
     db_stage_to_model,
 )
-from .signals import match_disputed
 from .tournament_queries import (
     find_db_tournament_for_party,
 )
@@ -74,8 +71,7 @@ def delete_match_result_by_admin(
     now = datetime.utcnow()
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='match',
-        object_id=match_id,
+        subject=AuditObject(object_type='match', object_id=match_id),
         action='result_deleted',
         payload={
             'deleted_match_ids': [
@@ -266,89 +262,3 @@ def _reset_match_after_result_delete(
     db_match.dispute_comment = None
     db_match.updated_at = datetime.utcnow()
     db_match.lock_version += 1
-
-
-DISPUTABLE_MATCH_STATES = frozenset(
-    state.value
-    for state in (
-        MatchState.ready,
-        MatchState.in_progress,
-        MatchState.pending_confirmation,
-        MatchState.needs_admin_review,
-    )
-)
-
-
-def open_match_dispute(
-    party_id: PartyID,
-    tournament_id: TournamentID,
-    match_id: MatchID,
-    initiator: User,
-    *,
-    reason_code: str,
-    comment: str,
-    correlation_id: str | None = None,
-) -> Result[Match, str]:
-    db_tournament = find_db_tournament_for_party(party_id, tournament_id)
-    if db_tournament is None:
-        return Err(gettext('Unknown tournament.'))
-
-    reason_code = reason_code.strip()
-    comment = comment.strip()
-    if not reason_code:
-        return Err(gettext('Please specify a reason.'))
-    if not comment:
-        return Err(gettext('Please enter a comment.'))
-
-    db_match = db.session.scalar(
-        select(DbTournamentMatch).filter_by(
-            id=match_id, tournament_id=tournament_id
-        )
-    )
-    if db_match is None:
-        return Err(gettext('Unknown match.'))
-    if db_match.state not in DISPUTABLE_MATCH_STATES:
-        return Err(
-            gettext(
-                'A dispute is only possible for open matches. A completed result '
-                'can be corrected.'
-            )
-        )
-
-    db_match.state = MatchState.disputed.value
-    db_match.dispute_reason_code = reason_code
-    db_match.dispute_comment = comment
-    db_match.updated_at = datetime.utcnow()
-
-    append_audit_log(
-        actor_user_id=initiator.id,
-        object_type='match',
-        object_id=match_id,
-        action='match_disputed',
-        payload={
-            'reason_code': reason_code,
-            'comment': comment,
-            'correlation_id': correlation_id,
-        },
-        created_at=datetime.utcnow(),
-    )
-
-    match_disputed.send(
-        None,
-        db_match=db_match,
-        actor_user_id=initiator.id,
-        reason_code=reason_code,
-    )
-
-    db.session.commit()
-
-    log.info(
-        'tournament.match_disputed',
-        tournament_id=str(tournament_id),
-        match_id=str(match_id),
-        actor_user_id=str(initiator.id),
-        reason_code=reason_code,
-        correlation_id=correlation_id,
-    )
-
-    return Ok(db_match_to_model(db_match))

@@ -18,6 +18,7 @@ from byceps.services.tournament.blueprints.admin.stage_builder_flatout2_form imp
 from byceps.services.tournament.blueprints.admin.stage_builder_flatout2_match_state import (
     _build_match_state,
     _build_race_state,
+    Flatout2StateInput,
 )
 from byceps.services.tournament.flatout2 import (
     FLATOUT2_MAX_RACES_PER_ROUND,
@@ -29,11 +30,10 @@ def build_flatout2_round_state(
     round_no: int,
     *,
     default_round: dict,
-    raw_match_blueprints: dict,
-    posted_form,
-    max_players_per_match: int,
-    participant_choice_values: set[str],
+    state_input: Flatout2StateInput,
 ) -> dict:
+    posted_form = state_input.posted_form
+    raw_match_blueprints = state_input.raw_match_blueprints
     match_count = _get_state_match_count(posted_form, round_no, default_round)
     default_round_races = _get_default_round_races(
         default_round, raw_match_blueprints, round_no
@@ -50,15 +50,7 @@ def build_flatout2_round_state(
     ]
 
     matches = [
-        _build_match_state(
-            posted_form,
-            round_no,
-            match_no,
-            raw_match_blueprints=raw_match_blueprints,
-            match_count=match_count,
-            max_players_per_match=max_players_per_match,
-            participant_choice_values=participant_choice_values,
-        )
+        _build_match_state(state_input, round_no, match_no, match_count)
         for match_no in range(1, FLATOUT2_MAX_MATCH_COUNT_PER_ROUND + 1)
     ]
 

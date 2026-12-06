@@ -16,6 +16,7 @@ from tests.integration.blueprints.admin.tournament.conftest_t2 import (
     page_text,
     pop_flashes,
     publish,
+    report_all_open_duel_matches,
     report_open_duel_matches,
     tournament_path,
 )
@@ -53,9 +54,11 @@ def _make_setup(make_tournament, add_players, manager):
     stage = stage_service.create_stage(
         tournament.party_id,
         tournament.id,
-        StageType.single_elimination,
-        'KO',
-        {'match_duration_minutes': 30},
+        stage_service.StageDetails(
+            type=StageType.single_elimination,
+            name='KO',
+            settings={'match_duration_minutes': 30},
+        ),
         manager,
     ).unwrap()
     url = f'{tournament_path(tournament)}/stages/{stage.id}/generate'
@@ -69,7 +72,7 @@ def _participants(tournament):
 
 
 def test_form_lists_seeds_and_round_starts(manager_client, shared_setup):
-    tournament, players, _, url = shared_setup
+    _, players, _, url = shared_setup
 
     response = manager_client.get(url)
 
@@ -242,7 +245,7 @@ def test_generation_blocked_after_reported_result(
 def test_generation_blocked_for_canceled_tournament(
     manager_client, setup, manager
 ):
-    tournament, _, stage, url = setup
+    tournament, _, _, url = setup
     tournament_lifecycle_service.cancel_tournament(
         tournament.party_id, tournament.id, manager
     ).unwrap()
@@ -263,9 +266,9 @@ def test_form_with_too_few_participants(
     stage = stage_service.create_stage(
         tournament.party_id,
         tournament.id,
-        StageType.single_elimination,
-        'KO',
-        {},
+        stage_service.StageDetails(
+            type=StageType.single_elimination, name='KO', settings={}
+        ),
         manager,
     ).unwrap()
     url = f'{tournament_path(tournament)}/stages/{stage.id}/generate'
@@ -280,7 +283,12 @@ def test_form_with_too_few_participants(
 
 def _create_stage(tournament, manager, stage_type, name, settings):
     return stage_service.create_stage(
-        tournament.party_id, tournament.id, stage_type, name, settings, manager
+        tournament.party_id,
+        tournament.id,
+        stage_service.StageDetails(
+            type=stage_type, name=name, settings=settings
+        ),
+        manager,
     ).unwrap()
 
 
@@ -322,8 +330,7 @@ def test_qualifier_stage_blocked_until_source_is_complete(
         'Phase "Gruppen" ist noch nicht abgeschlossen.'
     ]
 
-    while report_open_duel_matches(manager_client, tournament):
-        pass
+    report_all_open_duel_matches(manager_client, tournament)
     response = manager_client.get(final_url)
     assert response.status_code == 200
     response = manager_client.post(

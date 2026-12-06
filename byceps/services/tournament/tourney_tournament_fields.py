@@ -29,34 +29,35 @@ from .tournament_settings import (
     clean_text,
     ModeChanges,
     sponsor_logo_url_if_sponsored,
+    TournamentSettings,
     validate_tournament_settings,
 )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TournamentFieldValues:
     mode: TournamentMode
     registration_mode: RegistrationMode
     title: str
-    subtitle: str | None
-    logo_url: str | None
-    is_sponsored: bool
-    sponsor_logo_url: str | None
-    game: str | None
-    starts_at: datetime | None
-    visible_on_site: bool
-    registration_open: bool
-    rules_page_slug: str | None
-    registration_deadline: datetime | None
-    roster_lock_at: datetime | None
-    checkin_open_at: datetime | None
-    checkin_close_at: datetime | None
-    team_size: int | None
-    substitute_count: int | None
-    participant_limit: int | None
-    coin_cost: int
-    coin_refund_policy: CoinRefundPolicy
-    coin_charge_mode: CoinChargeMode
+    subtitle: str | None = None
+    logo_url: str | None = None
+    is_sponsored: bool = False
+    sponsor_logo_url: str | None = None
+    game: str | None = None
+    starts_at: datetime | None = None
+    visible_on_site: bool = True
+    registration_open: bool = True
+    rules_page_slug: str | None = None
+    registration_deadline: datetime | None = None
+    roster_lock_at: datetime | None = None
+    checkin_open_at: datetime | None = None
+    checkin_close_at: datetime | None = None
+    team_size: int | None = None
+    substitute_count: int | None = None
+    participant_limit: int | None = None
+    coin_cost: int = 0
+    coin_refund_policy: CoinRefundPolicy = CoinRefundPolicy.until_tournament_end
+    coin_charge_mode: CoinChargeMode = CoinChargeMode.captain_only
 
     def normalized(self) -> TournamentFieldValues:
         """Solo registration forces a team size of 1, no substitutes and
@@ -73,12 +74,14 @@ class TournamentFieldValues:
     def settings_error(self) -> str | None:
         """Return an error message, or `None` if the settings are fine."""
         return validate_tournament_settings(
-            mode=self.mode,
-            registration_mode=self.registration_mode,
-            team_size=self.team_size,
-            substitute_count=self.substitute_count,
-            participant_limit=self.participant_limit,
-            coin_cost=self.coin_cost,
+            TournamentSettings(
+                mode=self.mode,
+                registration_mode=self.registration_mode,
+                team_size=self.team_size,
+                substitute_count=self.substitute_count,
+                participant_limit=self.participant_limit,
+                coin_cost=self.coin_cost,
+            )
         )
 
 

@@ -40,6 +40,7 @@ from .registration_service import (
 from .registration_validation import (
     get_max_team_member_count,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
     db_participant_to_model,
@@ -64,19 +65,12 @@ def join_team_by_invite_code(
     invite_code: str,
     user: User,
 ) -> Result[Participant, str]:
-    db_tournament = find_db_tournament_for_party(party_id, tournament_id)
-    if db_tournament is None:
-        return Err(gettext('Unknown tournament.'))
-
-    tournament = db_tournament_to_model(db_tournament)
-    if tournament.registration_mode == RegistrationMode.solo:
-        return Err(gettext('This tournament only allows solo registrations.'))
-
-    entry_error = validate_user_can_enter_tournament(
-        party_id, tournament_id, tournament, user.id, check_capacity=False
+    tournament_result = _get_tournament_to_join_team_in(
+        party_id, tournament_id, user
     )
-    if entry_error is not None:
-        return Err(entry_error)
+    if tournament_result.is_err():
+        return Err(tournament_result.unwrap_err())
+    tournament = tournament_result.unwrap()
 
     team_result = _find_joinable_team_by_invite_code(
         tournament_id, tournament, invite_code
@@ -98,6 +92,26 @@ def join_team_by_invite_code(
     db.session.commit()
 
     return Ok(db_participant_to_model(db_participant))
+
+
+def _get_tournament_to_join_team_in(
+    party_id: PartyID, tournament_id: TournamentID, user: User
+) -> Result[Tournament, str]:
+    db_tournament = find_db_tournament_for_party(party_id, tournament_id)
+    if db_tournament is None:
+        return Err(gettext('Unknown tournament.'))
+
+    tournament = db_tournament_to_model(db_tournament)
+    if tournament.registration_mode == RegistrationMode.solo:
+        return Err(gettext('This tournament only allows solo registrations.'))
+
+    entry_error = validate_user_can_enter_tournament(
+        tournament, user.id, check_capacity=False
+    )
+    if entry_error is not None:
+        return Err(entry_error)
+
+    return Ok(tournament)
 
 
 def _find_joinable_team_by_invite_code(
@@ -179,8 +193,9 @@ def regenerate_team_invite_code_for_manager(
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=participant_id,
+        subject=AuditObject(
+            object_type='participant', object_id=participant_id
+        ),
         action='team_invite_code_regenerated',
         payload={},
         created_at=datetime.utcnow(),

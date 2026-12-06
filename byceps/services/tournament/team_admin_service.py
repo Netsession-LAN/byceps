@@ -28,6 +28,7 @@ from .dbmodels import (
 )
 from .models import (
     CoinChargeMode,
+    NewTeam,
     Participant,
     ParticipantID,
     ParticipantStatus,
@@ -43,6 +44,7 @@ from .registration_service import (
     generate_unique_invite_code_for_tournament,
     set_registration_state_for_user,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
     db_participant_to_model,
@@ -71,20 +73,14 @@ PARTICIPANTS_DRAFT_ONLY_MESSAGE = lazy_gettext(
 def create_team_by_admin(
     party_id: PartyID,
     tournament_id: TournamentID,
-    team_name: str,
+    team: NewTeam,
     captain_user: User,
     initiator: User,
-    *,
-    team_logo_url: str | None = None,
 ) -> Result[Participant, str]:
-    db_tournament = find_db_tournament_for_party(party_id, tournament_id)
-    if db_tournament is None:
-        return Err(gettext('Unknown tournament.'))
-
-    tournament = db_tournament_to_model(db_tournament)
-    state_error = _check_team_admin_tournament_state(tournament)
-    if state_error is not None:
-        return Err(state_error)
+    tournament_result = _get_team_admin_tournament(party_id, tournament_id)
+    if tournament_result.is_err():
+        return Err(tournament_result.unwrap_err())
+    tournament = tournament_result.unwrap()
     registration_check = _check_team_registration_by_admin(
         party_id, tournament_id, tournament, captain_user.id
     )
@@ -101,34 +97,14 @@ def create_team_by_admin(
         return Err(charge_result.unwrap_err())
 
     now = datetime.utcnow()
-    invite_code = generate_unique_invite_code_for_tournament(tournament_id)
-    db_participant = DbTournamentParticipant(
-        ParticipantID(generate_uuid7()),
-        tournament_id,
-        ParticipantType.team,
-        team_name.strip(),
-        now,
-        logo_url=team_logo_url.strip() if team_logo_url else None,
-        manager_user_id=captain_user.id,
-        status=ParticipantStatus.forming,
-        invite_code=invite_code,
-    )
-    db.session.add(db_participant)
-    db.session.add(
-        DbTournamentTeamMember(
-            TeamMemberID(generate_uuid7()),
-            db_participant.id,
-            captain_user.id,
-            TeamMemberRole.captain,
-            now,
-        )
-    )
+    db_participant = _add_db_team(tournament_id, team, captain_user.id, now)
     ensure_registration_is_registered(tournament_id, captain_user.id)
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=db_participant.id,
+        subject=AuditObject(
+            object_type='participant', object_id=db_participant.id
+        ),
         action='team_created_by_admin',
         payload={'captain_user_id': str(captain_user.id)},
         created_at=now,
@@ -145,18 +121,14 @@ def add_team_member_by_admin(
     member_user: User,
     initiator: User,
 ) -> Result[None, str]:
-    db_tournament = find_db_tournament_for_party(party_id, tournament_id)
-    if db_tournament is None:
-        return Err(gettext('Unknown tournament.'))
-
-    tournament = db_tournament_to_model(db_tournament)
-    state_error = _check_team_admin_tournament_state(tournament)
-    if state_error is not None:
-        return Err(state_error)
+    tournament_result = _get_team_admin_tournament(party_id, tournament_id)
+    if tournament_result.is_err():
+        return Err(tournament_result.unwrap_err())
+    tournament = tournament_result.unwrap()
 
     db_participant = _find_active_db_team(participant_id, tournament_id)
     if db_participant is None:
-        return Err(gettext('Unknown team.'))
+        return Err(_unknown_team_message())
 
     member_check = _check_team_member_addable_by_admin(
         party_id, tournament_id, tournament, participant_id, member_user.id
@@ -170,6 +142,18 @@ def add_team_member_by_admin(
     if charge_result.is_err():
         return charge_result
 
+    _add_team_member(tournament_id, participant_id, member_user, initiator)
+    db.session.commit()
+
+    return Ok(None)
+
+
+def _add_team_member(
+    tournament_id: TournamentID,
+    participant_id: ParticipantID,
+    member_user: User,
+    initiator: User,
+) -> None:
     db.session.add(
         DbTournamentTeamMember(
             TeamMemberID(generate_uuid7()),
@@ -183,15 +167,13 @@ def add_team_member_by_admin(
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=participant_id,
+        subject=AuditObject(
+            object_type='participant', object_id=participant_id
+        ),
         action='team_member_added_by_admin',
         payload={'member_user_id': str(member_user.id)},
         created_at=datetime.utcnow(),
     )
-    db.session.commit()
-
-    return Ok(None)
 
 
 def remove_team_member_by_admin(
@@ -208,32 +190,17 @@ def remove_team_member_by_admin(
         return Err(tournament_result.unwrap_err())
     tournament = tournament_result.unwrap()
 
-    db_participant = db.session.scalar(
-        select(DbTournamentParticipant)
-        .filter_by(
-            id=participant_id,
-            tournament_id=tournament_id,
-            type=ParticipantType.team.value,
-        )
-        .filter(
-            DbTournamentParticipant.status.in_(ACTIVE_PARTICIPANT_STATUS_VALUES)
-        )
-    )
+    db_participant = _find_active_db_team(participant_id, tournament_id)
     if db_participant is None:
-        return Err(gettext('Unknown team.'))
+        return Err(_unknown_team_message())
 
-    db_member = db.session.scalar(
-        select(DbTournamentTeamMember).filter_by(
-            participant_id=participant_id,
-            user_id=member_user_id,
-        )
+    member_result = _find_removable_db_team_member(
+        participant_id, member_user_id
     )
-    if db_member is None:
-        return Err(gettext('Unknown team member.'))
-    if db_member.role == TeamMemberRole.captain.value:
-        return Err(gettext('The captain cannot be removed from the team.'))
+    if member_result.is_err():
+        return Err(member_result.unwrap_err())
 
-    db.session.delete(db_member)
+    db.session.delete(member_result.unwrap())
     set_registration_state_for_user(
         tournament_id, member_user_id, RegistrationState.canceled
     )
@@ -245,8 +212,9 @@ def remove_team_member_by_admin(
     )
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=participant_id,
+        subject=AuditObject(
+            object_type='participant', object_id=participant_id
+        ),
         action='team_member_removed_by_admin',
         payload={'member_user_id': str(member_user_id)},
         created_at=datetime.utcnow(),
@@ -263,18 +231,13 @@ def assign_team_captain_by_admin(
     member_user_id: UserID,
     initiator: User,
 ) -> Result[None, str]:
-    db_tournament = find_db_tournament_for_party(party_id, tournament_id)
-    if db_tournament is None:
-        return Err(gettext('Unknown tournament.'))
-
-    tournament = db_tournament_to_model(db_tournament)
-    state_error = _check_team_admin_tournament_state(tournament)
-    if state_error is not None:
-        return Err(state_error)
+    tournament_result = _get_team_admin_tournament(party_id, tournament_id)
+    if tournament_result.is_err():
+        return Err(tournament_result.unwrap_err())
 
     db_participant = _find_active_db_team(participant_id, tournament_id)
     if db_participant is None:
-        return Err(gettext('Unknown team.'))
+        return Err(_unknown_team_message())
 
     if db_participant.manager_user_id == member_user_id:
         return Ok(None)
@@ -291,8 +254,9 @@ def assign_team_captain_by_admin(
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=participant_id,
+        subject=AuditObject(
+            object_type='participant', object_id=participant_id
+        ),
         action='team_captain_changed_by_admin',
         payload=_build_captain_change_payload(
             old_captain_user_id, member_user_id
@@ -302,6 +266,69 @@ def assign_team_captain_by_admin(
     db.session.commit()
 
     return Ok(None)
+
+
+def _get_team_admin_tournament(
+    party_id: PartyID, tournament_id: TournamentID
+) -> Result[Tournament, str]:
+    db_tournament = find_db_tournament_for_party(party_id, tournament_id)
+    if db_tournament is None:
+        return Err(gettext('Unknown tournament.'))
+
+    tournament = db_tournament_to_model(db_tournament)
+    state_error = _check_team_admin_tournament_state(tournament)
+    if state_error is not None:
+        return Err(state_error)
+
+    return Ok(tournament)
+
+
+def _add_db_team(
+    tournament_id: TournamentID,
+    team: NewTeam,
+    captain_user_id: UserID,
+    now: datetime,
+) -> DbTournamentParticipant:
+    invite_code = generate_unique_invite_code_for_tournament(tournament_id)
+    db_participant = DbTournamentParticipant(
+        ParticipantID(generate_uuid7()),
+        tournament_id,
+        ParticipantType.team,
+        team.name.strip(),
+        now,
+        logo_url=team.logo_url.strip() if team.logo_url else None,
+        manager_user_id=captain_user_id,
+        status=ParticipantStatus.forming,
+        invite_code=invite_code,
+    )
+    db.session.add(db_participant)
+    db.session.add(
+        DbTournamentTeamMember(
+            TeamMemberID(generate_uuid7()),
+            db_participant.id,
+            captain_user_id,
+            TeamMemberRole.captain,
+            now,
+        )
+    )
+    return db_participant
+
+
+def _find_removable_db_team_member(
+    participant_id: ParticipantID, member_user_id: UserID
+) -> Result[DbTournamentTeamMember, str]:
+    db_member = db.session.scalar(
+        select(DbTournamentTeamMember).filter_by(
+            participant_id=participant_id,
+            user_id=member_user_id,
+        )
+    )
+    if db_member is None:
+        return Err(gettext('Unknown team member.'))
+    if db_member.role == TeamMemberRole.captain.value:
+        return Err(gettext('The captain cannot be removed from the team.'))
+
+    return Ok(db_member)
 
 
 def _find_active_db_team(
@@ -374,3 +401,7 @@ def _build_captain_change_payload(
         ),
         'new_captain_user_id': str(new_captain_user_id),
     }
+
+
+def _unknown_team_message() -> str:
+    return gettext('Unknown team.')

@@ -14,32 +14,28 @@ from byceps.util.result import Err, Ok, Result
 from .models import (
     StageType,
 )
+from .models import StageBuilderStructure
 from .stage_builder_settings import (
     STAGE_BUILDER_MAIN_STAGE_SIZES,
 )
 
 
 def validate_ffa_stage_builder_settings(
-    *,
-    main_stage_type: StageType,
-    main_stage_size: int,
-    max_players_per_match: int | None,
-    preliminary_type: StageType | None,
-    generation_basis: str,
+    options: StageBuilderStructure,
 ) -> Result[None, str]:
     error = _check_ffa_stage_builder_structure(
-        main_stage_type=main_stage_type,
-        main_stage_size=main_stage_size,
-        preliminary_type=preliminary_type,
-        generation_basis=generation_basis,
+        main_stage_type=options.main_stage_type,
+        main_stage_size=options.main_stage_size,
+        preliminary_type=options.preliminary_type,
+        generation_basis=options.generation_basis,
     )
     if error is not None:
         return Err(error)
 
     error = _check_ffa_stage_builder_max_players(
-        main_stage_type=main_stage_type,
-        preliminary_type=preliminary_type,
-        max_players_per_match=max_players_per_match,
+        main_stage_type=options.main_stage_type,
+        preliminary_type=options.preliminary_type,
+        max_players_per_match=options.max_players_per_match,
     )
     if error is not None:
         return Err(error)

@@ -17,7 +17,7 @@ from byceps.database import db
 from byceps.services.party.models import PartyID
 from byceps.services.user.models import UserID
 
-from .coin_service import append_coin_ledger_entry
+from .coin_service import CoinLedgerEntryDraft, append_coin_ledger_entry
 from .dbmodels import DbTournamentCoinLedgerEntry
 from .models import CoinLedgerEntryKind, Tournament
 from .team_coins_and_readiness import get_unrefunded_registration_coins
@@ -50,15 +50,17 @@ def refund_all_coins_of_canceled_tournament(
         if not unrefunded:
             continue
         append_coin_ledger_entry(
-            party_id,
-            user_id,
-            unrefunded,
-            CoinLedgerEntryKind.tournament_registration_refund,
-            now,
-            reference_type='tournament',
-            reference_id=str(tournament.id),
-            note=tournament.title,
-            created_by_user_id=initiator_id,
+            CoinLedgerEntryDraft(
+                party_id=party_id,
+                user_id=user_id,
+                amount_delta=unrefunded,
+                kind=CoinLedgerEntryKind.tournament_registration_refund,
+                created_at=now,
+                reference_type='tournament',
+                reference_id=str(tournament.id),
+                note=tournament.title,
+                created_by_user_id=initiator_id,
+            ),
         )
         refund_count += 1
     return refund_count

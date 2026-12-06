@@ -26,6 +26,9 @@ from byceps.services.tournament.models import (
     RegistrationMode,
     TournamentMode,
 )
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 from tests.helpers import generate_token
 
@@ -44,10 +47,12 @@ def test_simultaneous_registrations_respect_the_participant_limit(
     tournament = tournament_service.create_tournament(
         party.id,
         'tournament-race-' + generate_token().lower(),
-        'NS Race',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         admin_user,
+        TournamentFieldValues(
+            title='NS Race',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
     ).unwrap()
     db.session.execute(
         update(DbTournament)
@@ -107,12 +112,14 @@ def test_self_service_captain_gets_a_registration(
     tournament = tournament_service.create_tournament(
         party.id,
         'tournament-captain-reg-' + generate_token().lower(),
-        'NS Captain Reg',
-        TournamentMode.duel,
-        RegistrationMode.team_captain_managed,
         admin_user,
-        team_size=2,
-        substitute_count=0,
+        TournamentFieldValues(
+            title='NS Captain Reg',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.team_captain_managed,
+            team_size=2,
+            substitute_count=0,
+        ),
     ).unwrap()
     captain = _player(party, make_user, make_ticket_category)
 
@@ -134,12 +141,14 @@ def test_team_invite_codes_are_long_enough(
     tournament = tournament_service.create_tournament(
         party.id,
         'tournament-invite-' + generate_token().lower(),
-        'NS Invite',
-        TournamentMode.duel,
-        RegistrationMode.team_captain_managed,
         admin_user,
-        team_size=2,
-        substitute_count=0,
+        TournamentFieldValues(
+            title='NS Invite',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.team_captain_managed,
+            team_size=2,
+            substitute_count=0,
+        ),
     ).unwrap()
     captain = _player(party, make_user, make_ticket_category)
     team = team_captain_service.create_team_for_captain(

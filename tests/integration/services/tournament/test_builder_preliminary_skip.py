@@ -21,38 +21,49 @@ from byceps.services.tournament.blueprints.admin.stage_builder_helpers import (
 )
 from byceps.services.tournament.models import (
     RegistrationMode,
+    StageBuilderStructure,
     StageType,
     TournamentMode,
 )
+from byceps.services.tournament.stage_builder_timing import StageTiming
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 from tests.helpers import generate_token
+
+
+NO_STAGE_TIMING = StageTiming(
+    match_duration_minutes=None,
+    max_matches_per_round=None,
+    break_between_rounds_minutes=None,
+)
 
 
 def _builder_tournament(party, admin_user, make_user, make_ticket_category, n):
     tournament = tournament_service.create_tournament(
         party.id,
         'tournament-builder-skip-' + generate_token().lower(),
-        'NS Builder Skip',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         admin_user,
-        participant_limit=64,
+        TournamentFieldValues(
+            title='NS Builder Skip',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+            participant_limit=64,
+        ),
     ).unwrap()
     assert stage_builder_service.build_stage_builder_plan(
         party.id,
         tournament.id,
-        generation_basis='ready',
-        main_stage_type=StageType.single_elimination,
-        main_stage_size=8,
-        max_players_per_match=None,
-        preliminary_type=StageType.round_robin_groups,
-        round_robin_builder_mode='standard',
-        round_robin_group_count=None,
-        swiss_threshold=None,
-        match_duration_minutes=None,
-        max_matches_per_round=None,
-        break_between_rounds_minutes=None,
-        initiator=admin_user,
+        StageBuilderStructure(
+            generation_basis='ready',
+            main_stage_type=StageType.single_elimination,
+            main_stage_size=8,
+            preliminary_type=StageType.round_robin_groups,
+            round_robin_builder_mode='standard',
+        ),
+        NO_STAGE_TIMING,
+        admin_user,
     ).is_ok()
     for _ in range(n):
         player = make_user('NS_Skip_' + generate_token())

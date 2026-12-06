@@ -29,6 +29,7 @@ from byceps.services.tournament.blueprints.admin.result_redirects import (
 )
 from byceps.services.tournament.blueprints.admin.routes_tournament_update_helpers import (
     build_submitted_update_form,
+    build_update_follow_up,
     handle_update_result,
     parse_update_selection,
     set_update_form_choices,
@@ -132,57 +133,59 @@ def build_update_form_context(
     }
 
 
-def register_tournament_update_routes(blueprint) -> None:
-    @blueprint.get(
-        '/for_party/<party_id>/tournaments/<uuid:tournament_id>/update'
+@permission_required('tournament.manage')
+@templated
+def update_form(party_id, tournament_id, erroneous_form=None):
+    party = get_party_or_404(party_id)
+    redirect_response = assert_party_has_categories_or_redirect(party)
+    if redirect_response is not None:
+        return redirect_response
+
+    return build_update_form_context(party, tournament_id, erroneous_form)
+
+
+@permission_required('tournament.manage')
+def update(party_id, tournament_id):
+    party = get_party_or_404(party_id)
+    redirect_response = assert_party_has_categories_or_redirect(party)
+    if redirect_response is not None:
+        return redirect_response
+
+    tournament = _get_tournament_or_404(party.id, tournament_id)
+
+    form, available_admin_user_ids = build_submitted_update_form(
+        party.id, tournament
     )
-    @permission_required('tournament.manage')
-    @templated
-    def update_form(party_id, tournament_id, erroneous_form=None):
-        party = get_party_or_404(party_id)
-        redirect_response = assert_party_has_categories_or_redirect(party)
-        if redirect_response is not None:
-            return redirect_response
+    if not form.validate():
+        return update_form(party.id, tournament.id, form)
 
-        return build_update_form_context(party, tournament_id, erroneous_form)
+    selection = parse_update_selection(form)
+    if selection is None:
+        return update_form(party.id, tournament.id, form)
 
-    @blueprint.post('/for_party/<party_id>/tournaments/<uuid:tournament_id>')
-    @permission_required('tournament.manage')
-    def update(party_id, tournament_id):
-        party = get_party_or_404(party_id)
-        redirect_response = assert_party_has_categories_or_redirect(party)
-        if redirect_response is not None:
-            return redirect_response
+    follow_up = build_update_follow_up(
+        form, tournament, available_admin_user_ids
+    )
+    result = update_tournament_from_form(
+        party.id, tournament.id, form, selection
+    )
+    if not handle_update_result(result, party.id, tournament.id, follow_up):
+        return update_form(party.id, tournament.id, form)
 
-        tournament = _get_tournament_or_404(party.id, tournament_id)
+    return redirect_to_related_tournament_view(party.id, tournament.id)
 
-        form, available_admin_user_ids = build_submitted_update_form(
-            party.id, tournament
-        )
-        if not form.validate():
-            return update_form(party.id, tournament.id, form)
 
-        selection = parse_update_selection(party.id, form)
-        if selection is None:
-            return update_form(party.id, tournament.id, form)
+def register_tournament_update_routes(blueprint) -> None:
+    blueprint.add_url_rule(
+        '/for_party/<party_id>/tournaments/<uuid:tournament_id>/update',
+        'update_form',
+        update_form,
+        methods=['GET'],
+    )
 
-        mode_changed = form.mode.data != tournament.mode.value
-        registration_mode_changed = (
-            form.registration_mode.data != tournament.registration_mode.value
-        )
-
-        result = update_tournament_from_form(
-            party.id, tournament.id, form, selection
-        )
-        if not handle_update_result(
-            result,
-            party.id,
-            tournament.id,
-            form,
-            available_admin_user_ids,
-            mode_changed,
-            registration_mode_changed,
-        ):
-            return update_form(party.id, tournament.id, form)
-
-        return redirect_to_related_tournament_view(party.id, tournament.id)
+    blueprint.add_url_rule(
+        '/for_party/<party_id>/tournaments/<uuid:tournament_id>',
+        'update',
+        update,
+        methods=['POST'],
+    )

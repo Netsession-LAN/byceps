@@ -22,6 +22,7 @@ from byceps.services.tournament.models import (
     StageType,
     TournamentMode,
 )
+from byceps.services.tournament.models import StageBuilderStructure
 from byceps.services.tournament.stage_builder_preview import (
     preview_stage_builder_plan,
 )
@@ -65,16 +66,20 @@ def is_stage_builder_preliminary_complete(state: dict) -> bool:
     if not preliminary_type:
         return False
 
+    return _is_preliminary_type_complete(state, preliminary_type)
+
+
+def _is_preliminary_type_complete(state: dict, preliminary_type: str) -> bool:
     if (
         preliminary_type == StageType.round_robin_groups.value
         and state.get('round_robin_builder_mode') == 'manual_group_count'
     ):
         return state.get('round_robin_group_count') is not None
 
-    if preliminary_type != StageType.swiss.value:
-        return True
+    if preliminary_type == StageType.swiss.value:
+        return state.get('swiss_threshold') is not None
 
-    return state.get('swiss_threshold') is not None
+    return True
 
 
 def is_ffa_stage_builder_tournament(tournament) -> bool:
@@ -143,14 +148,16 @@ def build_stage_builder_review_preview(
     preview_result = preview_stage_builder_plan(
         party.id,
         tournament.id,
-        generation_basis=str(state.get('generation_basis') or ''),
-        main_stage_type=main_stage_type,
-        main_stage_size=main_stage_size,
-        max_players_per_match=state.get('max_players_per_match'),
-        preliminary_type=preliminary_type,
-        round_robin_builder_mode=state.get('round_robin_builder_mode'),
-        round_robin_group_count=state.get('round_robin_group_count'),
-        swiss_threshold=state.get('swiss_threshold'),
+        StageBuilderStructure(
+            generation_basis=str(state.get('generation_basis') or ''),
+            main_stage_type=main_stage_type,
+            main_stage_size=main_stage_size,
+            preliminary_type=preliminary_type,
+            max_players_per_match=state.get('max_players_per_match'),
+            round_robin_builder_mode=state.get('round_robin_builder_mode'),
+            round_robin_group_count=state.get('round_robin_group_count'),
+            swiss_threshold=state.get('swiss_threshold'),
+        ),
     )
     if preview_result.is_err():
         return {

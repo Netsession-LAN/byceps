@@ -66,15 +66,46 @@ from .user_state_helpers import (
 def view_overview(slug):
     tournament = _get_tournament_or_404(slug)
     stages = get_stages_for_tournament(g.party.id, tournament.id)
-    stages_by_id = {stage.id: stage for stage in stages}
-    hide_bracket_tab = uses_only_ffa_simple_stages(stages, [])
-    is_flatout2_tournament = uses_only_flatout2_stages(stages, [])
-    stage_type_label = build_overview_stage_type_label(stages)
-
     participants = get_participants_for_tournament(g.party.id, tournament.id)
     members_by_participant_id = get_team_members_for_participants(
         {participant.id for participant in participants}
     )
+    rule_template = _find_tournament_rule_template(tournament)
+    preliminary_link_rows = build_preliminary_link_rows(tournament, stages)
+
+    return {
+        'tournament': tournament,
+        'stage_type_label': build_overview_stage_type_label(stages),
+        'starts_at_label': build_starts_at_label(tournament.starts_at),
+        'starts_at_mobile_lines': build_starts_at_mobile_lines(
+            tournament.starts_at
+        ),
+        **_build_overview_people(
+            tournament, participants, members_by_participant_id
+        ),
+        'registration_state': get_registration_state_for_tournament(tournament),
+        'public_status': build_public_tournament_status(tournament),
+        'coin_settings': get_party_coin_settings(),
+        'current_user_coin_balance': get_current_user_coin_balance(),
+        'captain_team': get_captain_team_for_current_user(tournament.id),
+        **_build_current_user_overview(
+            tournament, stages, participants, members_by_participant_id
+        ),
+        'prizes': build_prizes_with_html(tournament.id),
+        'preliminary_link_rows': preliminary_link_rows,
+        'rule_template': rule_template,
+        'rules_html': render_tournament_rule_template_body_html(rule_template),
+        'hide_bracket_tab': uses_only_ffa_simple_stages(stages, []),
+        'show_preliminaries_tab': bool(preliminary_link_rows)
+        and not uses_only_flatout2_stages(stages, []),
+        'current_page': get_main_nav_current_page_id(),
+        'current_tournament_page': 'overview',
+    }
+
+
+def _build_overview_people(
+    tournament, participants, members_by_participant_id
+) -> dict:
     admin_user_ids = get_tournament_admin_user_ids(tournament.id)
     users_by_id = user_service.get_users_indexed_by_id(
         collect_overview_user_ids(
@@ -82,60 +113,32 @@ def view_overview(slug):
         ),
         include_avatars=True,
     )
-    admin_users = sort_admin_users(users_by_id, admin_user_ids)
-    registration_state = get_registration_state_for_tournament(tournament)
-    coin_settings = get_party_coin_settings()
-    current_user_coin_balance = get_current_user_coin_balance()
-    captain_team = get_captain_team_for_current_user(tournament.id)
-    current_user_tournament_membership = get_current_user_tournament_membership(
-        participants,
-        members_by_participant_id,
-    )
-    current_user_team_role_label, current_user_team_role_icon_id = (
-        build_current_user_team_role(current_user_tournament_membership)
-    )
-    current_user_overview_matches = build_current_user_overview_matches(
-        tournament,
-        participants,
-        stages_by_id,
-        current_user_tournament_membership,
-    )
-    starts_at_label = build_starts_at_label(tournament.starts_at)
-    starts_at_mobile_lines = build_starts_at_mobile_lines(tournament.starts_at)
-    rule_template = _find_tournament_rule_template(tournament)
-    rules_html = render_tournament_rule_template_body_html(rule_template)
-    public_status = build_public_tournament_status(tournament)
-    prizes_with_html = build_prizes_with_html(tournament.id)
-    preliminary_link_rows = build_preliminary_link_rows(tournament, stages)
-    current_page_id = get_main_nav_current_page_id()
-
     return {
-        'tournament': tournament,
-        'stage_type_label': stage_type_label,
-        'starts_at_label': starts_at_label,
-        'starts_at_mobile_lines': starts_at_mobile_lines,
-        'admin_users': admin_users,
+        'admin_users': sort_admin_users(users_by_id, admin_user_ids),
         'participants': participants,
         'members_by_participant_id': members_by_participant_id,
         'users_by_id': users_by_id,
-        'registration_state': registration_state,
-        'public_status': public_status,
-        'coin_settings': coin_settings,
-        'current_user_coin_balance': current_user_coin_balance,
-        'captain_team': captain_team,
-        'current_user_tournament_membership': current_user_tournament_membership,
-        'current_user_team_role_label': current_user_team_role_label,
-        'current_user_team_role_icon_id': current_user_team_role_icon_id,
-        'current_user_overview_matches': current_user_overview_matches,
-        'prizes': prizes_with_html,
-        'preliminary_link_rows': preliminary_link_rows,
-        'rule_template': rule_template,
-        'rules_html': rules_html,
-        'hide_bracket_tab': hide_bracket_tab,
-        'show_preliminaries_tab': bool(preliminary_link_rows)
-        and not is_flatout2_tournament,
-        'current_page': current_page_id,
-        'current_tournament_page': 'overview',
+    }
+
+
+def _build_current_user_overview(
+    tournament, stages, participants, members_by_participant_id
+) -> dict:
+    membership = get_current_user_tournament_membership(
+        participants,
+        members_by_participant_id,
+    )
+    role_label, role_icon_id = build_current_user_team_role(membership)
+    return {
+        'current_user_tournament_membership': membership,
+        'current_user_team_role_label': role_label,
+        'current_user_team_role_icon_id': role_icon_id,
+        'current_user_overview_matches': build_current_user_overview_matches(
+            tournament,
+            participants,
+            {stage.id: stage for stage in stages},
+            membership,
+        ),
     }
 
 

@@ -10,6 +10,7 @@ from byceps.services.tournament import (
     team_admin_service,
 )
 from byceps.services.tournament.models import (
+    NewTeam,
     RegistrationMode,
     StageType,
     TournamentMode,
@@ -143,7 +144,7 @@ def test_view_of_team_tournament_lists_members(
     team = team_admin_service.create_team_by_admin(
         tourney.party.id,
         tourney.tournament.id,
-        'Team Rocket',
+        NewTeam(name='Team Rocket'),
         captain,
         t3_manager,
     ).unwrap()

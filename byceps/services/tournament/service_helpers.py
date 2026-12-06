@@ -38,6 +38,7 @@ from .dbmodels import (
     DbTournamentTicketCategoryCoinSettings,
 )
 from .models import (
+    AuditObject,
     AuditLogID,
     CheckinState,
     CoinChargeMode,
@@ -77,8 +78,7 @@ log = structlog.get_logger()
 def append_audit_log(
     *,
     actor_user_id: UserID | None,
-    object_type: str,
-    object_id,
+    subject: AuditObject,
     action: str,
     payload: dict[str, Any],
     created_at: datetime,
@@ -86,8 +86,8 @@ def append_audit_log(
     db.session.add(
         DbTournamentAuditLog(
             AuditLogID(generate_uuid7()),
-            object_type,
-            object_id,
+            subject.object_type,
+            subject.object_id,
             action,
             created_at,
             actor_user_id=actor_user_id,
@@ -98,8 +98,8 @@ def append_audit_log(
     log.info(
         'tournament.audit',
         action=action,
-        object_type=object_type,
-        object_id=str(object_id),
+        object_type=subject.object_type,
+        object_id=str(subject.object_id),
         actor_user_id=str(actor_user_id) if actor_user_id else None,
     )
 

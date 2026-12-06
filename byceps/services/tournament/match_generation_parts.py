@@ -45,7 +45,6 @@ from .stage_generation_base import (
 
 def _announce_generated_stage_matches(
     party_id: PartyID,
-    tournament_id: TournamentID,
     stage_id: StageID,
     payload: StageGenerationPayload,
     matches: list[Match],
@@ -55,7 +54,7 @@ def _announce_generated_stage_matches(
         stage_started.send(
             None,
             party_id=party_id,
-            tournament_id=tournament_id,
+            tournament_id=payload.tournament.id,
             stage_id=stage_id,
             stage_name=payload.stage.name,
         )

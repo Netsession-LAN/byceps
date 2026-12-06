@@ -41,14 +41,13 @@ class DetailsSelection:
 
 
 def _get_logo_error(
-    party_id: PartyID,
     tournament_logo_url: str | None,
     is_sponsored: bool,
     sponsor_logo_url: str | None,
 ) -> str | None:
-    if is_invalid_tournament_logo_url(party_id, tournament_logo_url):
+    if is_invalid_tournament_logo_url(tournament_logo_url):
         return gettext('Invalid tournament logo selected.')
-    return get_sponsor_logo_error(party_id, is_sponsored, sponsor_logo_url)
+    return get_sponsor_logo_error(is_sponsored, sponsor_logo_url)
 
 
 def parse_details_selection(
@@ -59,9 +58,7 @@ def parse_details_selection(
     tournament_logo_url = stripped_or_none(form.tournament_logo_url.data)
     is_sponsored = bool(form.is_sponsored.data)
     sponsor_logo_url = stripped_or_none(form.sponsor_logo_url.data)
-    error = _get_logo_error(
-        party_id, tournament_logo_url, is_sponsored, sponsor_logo_url
-    )
+    error = _get_logo_error(tournament_logo_url, is_sponsored, sponsor_logo_url)
     if error is not None:
         flash_error(error)
         return None

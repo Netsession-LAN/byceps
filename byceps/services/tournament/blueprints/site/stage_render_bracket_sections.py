@@ -19,6 +19,7 @@ from .builder_helpers import (
     build_pending_builder_round_summary_lines,
 )
 from .match_helpers import build_match_labels
+from .match_render_data import MatchLookups
 from .presentation_helpers import combine_stage_section_title
 from .public_match_page_data import index_stages_by_id
 from .stage_filters import (
@@ -39,13 +40,7 @@ from .stage_render_team_history import (
 
 
 def _build_stage_public_bracket_sections(
-    stage,
-    stage_matches,
-    slots_by_match_id,
-    results_by_match_id,
-    participants_by_id,
-    match_labels_by_id,
-    stages_by_id,
+    stage, stage_matches, data: MatchLookups
 ):
     if not stage_matches:
         if _is_flatout2_stage(stage):
@@ -57,18 +52,18 @@ def _build_stage_public_bracket_sections(
     if is_ffa_single_elimination_stage(stage):
         return build_ffa_single_elimination_bracket_sections(
             stage_matches,
-            slots_by_match_id,
-            results_by_match_id,
-            match_labels_by_id,
-            stages_by_id,
+            data.slots_by_match_id,
+            data.results_by_match_id,
+            data.match_labels_by_id,
+            data.stages_by_id,
         )
 
     stage_bracket = build_bracket_data(
         stage_matches,
-        slots_by_match_id,
-        participants_by_id,
+        data.slots_by_match_id,
+        data.participants_by_id,
     )
-    return build_bracket_sections(stage_bracket, match_labels_by_id)
+    return build_bracket_sections(stage_bracket, data.match_labels_by_id)
 
 
 def _get_subsection_title(subsection, stage):
@@ -105,43 +100,25 @@ def build_builder_main_stage_bracket_sections(
     sections = []
     for stage in main_stages:
         stage_matches = matches_by_stage_id.get(stage.id, [])
+        stage_data = _scope_to_stage(
+            stage_matches,
+            slots_by_match_id,
+            results_by_match_id,
+            participants_by_id,
+            stages_by_id,
+        )
         sections.extend(
-            _build_main_stage_bracket_sections(
-                stage,
-                stage_matches,
-                slots_by_match_id,
-                results_by_match_id,
-                participants_by_id,
-                stages_by_id,
-            )
+            _build_main_stage_bracket_sections(stage, stage_matches, stage_data)
         )
 
     return sections
 
 
 def _build_main_stage_bracket_sections(
-    stage,
-    stage_matches,
-    slots_by_match_id,
-    results_by_match_id,
-    participants_by_id,
-    stages_by_id,
+    stage, stage_matches, stage_data: MatchLookups
 ) -> list[dict]:
-    (
-        stage_slots_by_match_id,
-        stage_participants_by_id,
-        stage_match_labels_by_id,
-    ) = _scope_to_stage(
-        stage_matches, slots_by_match_id, participants_by_id, stages_by_id
-    )
     stage_sections = _build_stage_public_bracket_sections(
-        stage,
-        stage_matches,
-        stage_slots_by_match_id,
-        results_by_match_id,
-        stage_participants_by_id,
-        stage_match_labels_by_id,
-        stages_by_id,
+        stage, stage_matches, stage_data
     )
     if not stage_sections:
         return [_build_pending_bracket_summary_section(stage)]
@@ -154,7 +131,7 @@ def _build_main_stage_bracket_sections(
                 stage.name, _get_subsection_title(subsection, stage)
             ),
             'presentation': _get_bracket_presentation(stage),
-            'match_labels_by_id': stage_match_labels_by_id,
+            'match_labels_by_id': stage_data.match_labels_by_id,
             'rounds': subsection['rounds'],
         }
         for subsection in stage_sections
@@ -166,10 +143,14 @@ def _get_bracket_presentation(stage) -> str:
 
 
 def _scope_to_stage(
-    stage_matches, slots_by_match_id, participants_by_id, stages_by_id
-):
-    """Return slots, participants and match labels limited to the
-    stage's matches.
+    stage_matches,
+    slots_by_match_id,
+    results_by_match_id,
+    participants_by_id,
+    stages_by_id,
+) -> MatchLookups:
+    """Limit slots, participants and match labels to the stage's
+    matches.
     """
     stage_match_ids = {match.id for match in stage_matches}
     stage_slots_by_match_id = {
@@ -184,10 +165,12 @@ def _scope_to_stage(
         stage_slots_by_match_id,
         stages_by_id,
     )
-    return (
-        stage_slots_by_match_id,
-        stage_participants_by_id,
-        stage_match_labels_by_id,
+    return MatchLookups(
+        slots_by_match_id=stage_slots_by_match_id,
+        results_by_match_id=results_by_match_id,
+        participants_by_id=stage_participants_by_id,
+        match_labels_by_id=stage_match_labels_by_id,
+        stages_by_id=stages_by_id,
     )
 
 

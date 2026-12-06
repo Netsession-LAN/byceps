@@ -17,38 +17,30 @@ from byceps.services.tournament.score_parsing import (
     parse_numeric_score_value,
 )
 
-from .swiss_public_round_outcomes import _build_round_outcomes, SwissRenderData
+from .match_render_data import MatchRenderData
+from .swiss_public_round_outcomes import (
+    _build_round_outcomes,
+    SwissRoundContext,
+)
 
 
 def build_logical_round(
-    round_layout,
-    round_matches,
-    threshold,
-    previous_round_match_id_by_participant_id,
-    cumulative_points_by_participant_id,
-    data: SwissRenderData,
+    round_layout, round_matches, context: SwissRoundContext
 ) -> dict:
-    round_no = round_layout['round_no']
-    pool_views = _build_pool_views(
-        round_layout,
+    pool_views = _build_pool_views(round_layout, round_matches, context)
+
+    _add_round_points(
+        context.cumulative_points_by_participant_id,
         round_matches,
-        threshold,
-        previous_round_match_id_by_participant_id,
-        data,
+        context.data,
     )
 
-    _add_round_points(cumulative_points_by_participant_id, round_matches, data)
-
     qualified_outcome, eliminated_outcome = _build_round_outcomes(
-        round_no,
-        pool_views,
-        threshold,
-        cumulative_points_by_participant_id,
-        data,
+        pool_views, context
     )
 
     return {
-        'round_no': round_no,
+        'round_no': context.round_no,
         'pools': pool_views,
         'outcomes': [
             outcome
@@ -63,11 +55,7 @@ def build_logical_round(
 
 
 def _build_pool_views(
-    round_layout,
-    round_matches,
-    threshold,
-    previous_round_match_id_by_participant_id,
-    data: SwissRenderData,
+    round_layout, round_matches, context: SwissRoundContext
 ) -> list[dict]:
     match_cursor = 0
     pool_views = []
@@ -76,36 +64,16 @@ def _build_pool_views(
             match_cursor : match_cursor + pool['match_count']
         ]
         match_cursor += pool['match_count']
-        pool_views.append(
-            _build_pool_view(
-                round_layout['round_no'],
-                pool,
-                pool_matches,
-                threshold,
-                previous_round_match_id_by_participant_id,
-                data,
-            )
-        )
+        pool_views.append(_build_pool_view(pool, pool_matches, context))
     return pool_views
 
 
-def _build_pool_view(
-    round_no,
-    pool,
-    pool_matches,
-    threshold,
-    previous_round_match_id_by_participant_id,
-    data: SwissRenderData,
-) -> dict:
+def _build_pool_view(pool, pool_matches, context: SwissRoundContext) -> dict:
+    round_no = context.round_no
+    threshold = context.threshold
     pool_label = f'{pool["wins"]}-{pool["losses"]}'
     pool_items = [
-        _build_pool_item(
-            pool_match,
-            pool_label,
-            round_no,
-            previous_round_match_id_by_participant_id,
-            data,
-        )
+        _build_pool_item(pool_match, pool_label, context)
         for pool_match in pool_matches
     ]
 
@@ -124,12 +92,9 @@ def _build_pool_view(
 
 
 def _build_pool_item(
-    pool_match,
-    pool_label: str,
-    round_no,
-    previous_round_match_id_by_participant_id,
-    data: SwissRenderData,
+    pool_match, pool_label: str, context: SwissRoundContext
 ) -> dict:
+    data = context.data
     slots = sorted(
         data.slots_by_match_id.get(pool_match.id, []),
         key=lambda slot: slot.slot_no,
@@ -137,15 +102,7 @@ def _build_pool_item(
     result = data.results_by_match_id.get(pool_match.id)
     slot_scores = data.slot_scores_by_match_id.get(pool_match.id, {})
     slot_views = [
-        _build_slot_view(
-            slot,
-            slots,
-            slot_scores,
-            round_no,
-            previous_round_match_id_by_participant_id,
-            data.participants_by_id,
-        )
-        for slot in slots
+        _build_slot_view(slot, slots, slot_scores, context) for slot in slots
     ]
 
     return {
@@ -161,15 +118,10 @@ def _build_pool_item(
 
 
 def _build_slot_view(
-    slot,
-    slots,
-    slot_scores,
-    round_no,
-    previous_round_match_id_by_participant_id,
-    participants_by_id,
+    slot, slots, slot_scores, context: SwissRoundContext
 ) -> dict:
     participant = (
-        participants_by_id.get(slot.participant_id)
+        context.data.participants_by_id.get(slot.participant_id)
         if slot.participant_id
         else None
     )
@@ -177,8 +129,8 @@ def _build_slot_view(
         other_slot.participant_id is not None for other_slot in slots
     )
     source_match_id = None
-    if slot.participant_id is not None and round_no > 1:
-        source_match_id = previous_round_match_id_by_participant_id.get(
+    if slot.participant_id is not None and context.round_no > 1:
+        source_match_id = context.previous_round_match_id_by_participant_id.get(
             slot.participant_id
         )
     return {
@@ -213,7 +165,7 @@ def _get_loser_target_id(round_no, pool, threshold) -> str:
 
 
 def _add_round_points(
-    cumulative_points_by_participant_id, round_matches, data: SwissRenderData
+    cumulative_points_by_participant_id, round_matches, data: MatchRenderData
 ) -> None:
     for round_match in round_matches:
         slot_scores = data.slot_scores_by_match_id.get(round_match.id, {})

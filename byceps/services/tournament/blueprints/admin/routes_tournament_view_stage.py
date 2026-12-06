@@ -22,10 +22,15 @@ from byceps.services.tournament.blueprints.site.bracket_helpers import (
 from byceps.services.tournament.blueprints.site.match_helpers import (
     build_match_labels,
     build_skipped_double_grand_final_match_ids,
-    build_slot_scores_by_match_id,
+)
+from byceps.services.tournament.blueprints.site.match_render_data import (
+    MatchRenderData,
 )
 from byceps.services.tournament.blueprints.site.round_based_public_rendering import (
     build_match_overview_sections,
+)
+from byceps.services.tournament.blueprints.site.slot_score_parsing import (
+    build_slot_scores_by_match_id,
 )
 from byceps.services.tournament.blueprints.site.swiss_public_rendering import (
     build_swiss_bracket_sections,
@@ -108,26 +113,28 @@ def _build_round_sections(
     }:
         return [], []
 
+    data = MatchRenderData(
+        slots_by_match_id=stage_context['selected_stage_slots_by_match_id'],
+        results_by_match_id=stage_context['selected_stage_results_by_match_id'],
+        participants_by_id=stage_context['selected_stage_participants_by_id'],
+        users_by_id=stage_context['selected_stage_users_by_id'],
+        slot_scores_by_match_id=stage_context[
+            'selected_stage_slot_scores_by_match_id'
+        ],
+        match_labels_by_id=stage_context['selected_stage_match_labels_by_id'],
+        skipped_match_ids=stage_context[
+            'selected_stage_skipped_double_grand_final_match_ids'
+        ],
+        stages_by_id={selected_stage.id: selected_stage},
+    )
+
     if selected_stage.type == StageType.swiss:
         return build_swiss_bracket_sections(
-            stage_context['selected_stage_matches'],
-            stage_context['selected_stage_slots_by_match_id'],
-            stage_context['selected_stage_results_by_match_id'],
-            stage_context['selected_stage_slot_scores_by_match_id'],
-            stage_context['selected_stage_participants_by_id'],
-            stage_context['selected_stage_users_by_id'],
-            stage_context['selected_stage_match_labels_by_id'],
-            {selected_stage.id: selected_stage},
+            stage_context['selected_stage_matches'], data
         ), []
 
     return [], build_match_overview_sections(
-        stage_context['selected_stage_bracket_sections'],
-        {selected_stage.id: selected_stage},
-        stage_context['selected_stage_results_by_match_id'],
-        stage_context['selected_stage_slot_scores_by_match_id'],
-        stage_context['selected_stage_match_labels_by_id'],
-        stage_context['selected_stage_users_by_id'],
-        stage_context['selected_stage_skipped_double_grand_final_match_ids'],
+        stage_context['selected_stage_bracket_sections'], data
     )
 
 

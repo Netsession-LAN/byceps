@@ -18,7 +18,9 @@ from byceps.services.user.models import User
 from .dbmodels import DbTournamentStage
 from .models import StageType
 from .result_report_mode import RESULT_REPORT_MODE_ADMIN_ONLY
+from .models import AuditObject
 from .service_helpers import append_audit_log
+from .models import StageBuilderStructure
 from .stage_builder_settings import (
     STAGE_BUILDER_KIND_V1,
     STAGE_BUILDER_MAIN_STAGE_SIZES,
@@ -42,36 +44,28 @@ DUEL_PRELIMINARY_TYPES = {None, StageType.round_robin_groups, StageType.swiss}
 
 
 def validate_duel_builder_input(
-    *,
-    main_stage_type: StageType,
-    main_stage_size: int,
-    generation_basis: str,
-    preliminary_type: StageType | None,
-    round_robin_builder_mode: str | None,
-    round_robin_group_count: int | None,
-    swiss_threshold: int | None,
-    timing: StageTiming,
+    options: StageBuilderStructure, timing: StageTiming
 ) -> str | None:
     """Return an error message, or `None` if the input is fine."""
     structure_error = _validate_duel_builder_structure(
-        main_stage_type=main_stage_type,
-        main_stage_size=main_stage_size,
-        generation_basis=generation_basis,
-        preliminary_type=preliminary_type,
+        main_stage_type=options.main_stage_type,
+        main_stage_size=options.main_stage_size,
+        generation_basis=options.generation_basis,
+        preliminary_type=options.preliminary_type,
     )
     if structure_error is not None:
         return structure_error
 
-    if preliminary_type == StageType.round_robin_groups:
+    if options.preliminary_type == StageType.round_robin_groups:
         round_robin_error = validate_round_robin_builder_options(
-            round_robin_builder_mode, round_robin_group_count
+            options.round_robin_builder_mode, options.round_robin_group_count
         )
         if round_robin_error is not None:
             return round_robin_error
 
     if (
-        preliminary_type == StageType.swiss
-        and swiss_threshold not in SWISS_THRESHOLDS
+        options.preliminary_type == StageType.swiss
+        and options.swiss_threshold not in SWISS_THRESHOLDS
     ):
         return gettext(
             'Please choose a valid threshold for a Swiss preliminary round.'
@@ -103,56 +97,48 @@ def _validate_duel_builder_structure(
 
 
 def duel_preliminary_settings(
-    *,
-    preliminary_type: StageType,
-    generation_basis: str,
-    main_stage_size: int,
-    round_robin_builder_mode: str | None,
-    round_robin_group_count: int | None,
-    swiss_threshold: int | None,
-    timing: StageTiming,
+    options: StageBuilderStructure, timing: StageTiming
 ) -> dict[str, Any]:
+    preliminary_type = options.preliminary_type
     settings: dict[str, Any] = {
         'participant_source_mode': 'tournament',
         'builder_kind': STAGE_BUILDER_KIND_V1,
         'builder_role': 'preliminary',
-        'builder_generation_basis': generation_basis,
-        'builder_main_stage_size': main_stage_size,
+        'builder_generation_basis': options.generation_basis,
+        'builder_main_stage_size': options.main_stage_size,
         'builder_auto_skip_if_not_needed': True,
         'result_report_mode': RESULT_REPORT_MODE_ADMIN_ONLY
         if preliminary_type == StageType.swiss
         else 'both_must_confirm',
     }
     if preliminary_type == StageType.swiss:
-        settings['swiss_threshold'] = swiss_threshold
+        settings['swiss_threshold'] = options.swiss_threshold
         settings['round_count'] = get_swiss_round_count_for_threshold(
-            swiss_threshold
+            options.swiss_threshold
         )
     elif preliminary_type == StageType.round_robin_groups:
         settings['builder_round_robin_mode'] = (
-            round_robin_builder_mode or 'standard'
+            options.round_robin_builder_mode or 'standard'
         )
-        if round_robin_group_count is not None:
+        if options.round_robin_group_count is not None:
             settings['builder_round_robin_group_count'] = (
-                round_robin_group_count
+                options.round_robin_group_count
             )
     settings.update(timing.settings())
     return settings
 
 
 def duel_main_stage_settings(
-    *,
-    generation_basis: str,
-    main_stage_size: int,
+    options: StageBuilderStructure,
     preliminary_stage: DbTournamentStage | None,
-    preliminary_type: StageType | None,
     timing: StageTiming,
 ) -> dict[str, Any]:
+    preliminary_type = options.preliminary_type
     settings: dict[str, Any] = {
         'builder_kind': STAGE_BUILDER_KIND_V1,
         'builder_role': 'main',
-        'builder_generation_basis': generation_basis,
-        'builder_main_stage_size': main_stage_size,
+        'builder_generation_basis': options.generation_basis,
+        'builder_main_stage_size': options.main_stage_size,
         'result_report_mode': 'both_must_confirm',
     }
     if preliminary_stage is None:
@@ -166,7 +152,9 @@ def duel_main_stage_settings(
             else 'per_stage'
         )
         settings['qualifier_top_n'] = (
-            main_stage_size if preliminary_type == StageType.swiss else 1
+            options.main_stage_size
+            if preliminary_type == StageType.swiss
+            else 1
         )
         settings['builder_auto_qualifier_count'] = True
         settings['builder_preliminary_stage_id'] = str(preliminary_stage.id)
@@ -182,8 +170,9 @@ def audit_created_stages(
     for created_stage in created_stages:
         append_audit_log(
             actor_user_id=initiator.id,
-            object_type='stage',
-            object_id=created_stage.id,
+            subject=AuditObject(
+                object_type='stage', object_id=created_stage.id
+            ),
             action='stage_created',
             payload={
                 'type': created_stage.type,

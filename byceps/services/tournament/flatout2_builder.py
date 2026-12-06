@@ -7,7 +7,6 @@ FlatOut 2: round stages of the stage builder and match generation.
 
 from __future__ import annotations
 
-from datetime import datetime
 import math
 from typing import Any
 
@@ -26,12 +25,12 @@ from .flatout2_builder_payload import (
 from .gen_flatout2_builder_parts import (
     build_flatout2_builder_round_stage_settings,
     create_flatout2_builder_container_stage,
+    Flatout2BuilderContainer,
+    Flatout2BuilderRound,
     Flatout2InitialRoundSource,
 )
 from .models import (
     StageID,
-    StageType,
-    TournamentID,
 )
 from .stage_generation_base import (
     distribute_evenly,
@@ -123,36 +122,12 @@ def _build_flatout2_round_stage_display_title(
 
 
 def create_flatout2_builder_round_stages(
-    *,
-    tournament_id: TournamentID,
-    order_no_start: int,
-    container_name: str,
-    role: str,
-    stage_type: StageType,
+    container: Flatout2BuilderContainer,
     round_summaries: list[dict[str, int]],
-    common_settings: dict[str, Any],
-    initial_source_mode: str,
-    initial_source_stage_ids: list[StageID] | None,
-    initial_qualifier_top_n: int | None,
-    initial_qualifier_top_n_per_match: int | None,
-    now: datetime,
+    initial_source: Flatout2InitialRoundSource,
 ) -> tuple[DbTournamentStage, list[DbTournamentStage]]:
     container_settings, container_stage = (
-        create_flatout2_builder_container_stage(
-            tournament_id=tournament_id,
-            order_no_start=order_no_start,
-            container_name=container_name,
-            role=role,
-            stage_type=stage_type,
-            common_settings=common_settings,
-            now=now,
-        )
-    )
-    initial_source = Flatout2InitialRoundSource(
-        source_mode=initial_source_mode,
-        source_stage_ids=initial_source_stage_ids,
-        qualifier_top_n=initial_qualifier_top_n,
-        qualifier_top_n_per_match=initial_qualifier_top_n_per_match,
+        create_flatout2_builder_container_stage(container)
     )
 
     created_round_stages: list[DbTournamentStage] = []
@@ -160,35 +135,19 @@ def create_flatout2_builder_round_stages(
     total_round_count = len(round_summaries)
 
     for index, round_summary in enumerate(round_summaries, start=1):
-        round_no = int(round_summary.get('round_no') or index)
-        display_title = _build_flatout2_round_stage_display_title(
-            round_no,
-            total_round_count,
-            role,
+        builder_round = _build_flatout2_builder_round(
+            index, round_summary, total_round_count, container.role
         )
-        stage_name = display_title
         round_settings = build_flatout2_builder_round_stage_settings(
-            common_settings,
-            role=role,
-            container_stage_id=container_stage.id,
-            round_no=round_no,
-            display_title=display_title,
-            total_round_count=total_round_count,
-            round_summary=round_summary,
-            previous_stage_id=previous_stage_id,
-            initial_source=initial_source,
+            container,
+            container_stage.id,
+            builder_round,
+            previous_stage_id,
+            initial_source,
         )
-
-        db_round_stage = DbTournamentStage(
-            StageID(generate_uuid7()),
-            tournament_id,
-            order_no_start + index,
-            stage_type,
-            stage_name,
-            now,
-            settings_json=round_settings,
+        db_round_stage = _add_flatout2_builder_round_stage(
+            container, index, builder_round.display_title, round_settings
         )
-        db.session.add(db_round_stage)
         created_round_stages.append(db_round_stage)
         previous_stage_id = db_round_stage.id
 
@@ -201,3 +160,39 @@ def create_flatout2_builder_round_stages(
     container_stage.settings_json = container_settings
 
     return container_stage, created_round_stages
+
+
+def _build_flatout2_builder_round(
+    index: int,
+    round_summary: dict[str, int],
+    total_round_count: int,
+    role: str,
+) -> Flatout2BuilderRound:
+    round_no = int(round_summary.get('round_no') or index)
+    return Flatout2BuilderRound(
+        round_no=round_no,
+        display_title=_build_flatout2_round_stage_display_title(
+            round_no, total_round_count, role
+        ),
+        is_final=round_no == total_round_count,
+        summary=round_summary,
+    )
+
+
+def _add_flatout2_builder_round_stage(
+    container: Flatout2BuilderContainer,
+    index: int,
+    stage_name: str,
+    round_settings: dict[str, Any],
+) -> DbTournamentStage:
+    db_round_stage = DbTournamentStage(
+        StageID(generate_uuid7()),
+        container.tournament_id,
+        container.order_no_start + index,
+        container.stage_type,
+        stage_name,
+        container.now,
+        settings_json=round_settings,
+    )
+    db.session.add(db_round_stage)
+    return db_round_stage

@@ -17,60 +17,52 @@ from uuid import UUID
 
 from flask_babel import gettext
 
-from .presentation_helpers import get_participant_image
+from .match_render_data import MatchRenderData
+from .participant_display import get_participant_image
 
 
 @dataclass(frozen=True, kw_only=True)
-class SwissRenderData:
-    slots_by_match_id: Any
-    results_by_match_id: Any
-    slot_scores_by_match_id: Any
-    participants_by_id: Any
-    users_by_id: Any
-    match_labels_by_id: Any
+class SwissRoundContext:
+    round_no: int
+    threshold: int
+    previous_round_match_id_by_participant_id: dict[Any, Any]
+    cumulative_points_by_participant_id: dict[Any, int]
+    data: MatchRenderData
 
 
 def _build_round_outcomes(
-    round_no,
-    pool_views,
-    threshold,
-    cumulative_points_by_participant_id,
-    data: SwissRenderData,
+    pool_views, context: SwissRoundContext
 ) -> tuple[dict | None, dict | None]:
     (
         qualified_count,
         eliminated_count,
         qualified_participant_ids,
         eliminated_participant_ids,
-    ) = _collect_round_outcome_participants(pool_views, threshold, data)
+    ) = _collect_round_outcome_participants(
+        pool_views, context.threshold, context.data
+    )
 
     qualified_outcome = None
     eliminated_outcome = None
     if qualified_count:
         qualified_outcome = _build_qualified_outcome(
-            round_no,
             pool_views,
-            threshold,
             qualified_count,
             qualified_participant_ids,
-            cumulative_points_by_participant_id,
-            data,
+            context,
         )
     if eliminated_count:
         eliminated_outcome = _build_eliminated_outcome(
-            round_no,
             pool_views,
-            threshold,
             eliminated_count,
             eliminated_participant_ids,
-            cumulative_points_by_participant_id,
-            data,
+            context,
         )
     return qualified_outcome, eliminated_outcome
 
 
 def _collect_round_outcome_participants(
-    pool_views, threshold, data: SwissRenderData
+    pool_views, threshold, data: MatchRenderData
 ) -> tuple[int, int, list, list]:
     qualified_count = 0
     eliminated_count = 0
@@ -82,22 +74,15 @@ def _collect_round_outcome_participants(
         loser_count = participant_count_in_pool // 2
         reaches_qualified = pool_view['wins'] + 1 >= threshold
         reaches_eliminated = pool_view['losses'] + 1 >= threshold
+        winner_ids, loser_ids = _collect_pool_outcome_participants(
+            pool_view, data
+        )
         if reaches_qualified:
             qualified_count += winner_count
+            qualified_participant_ids.extend(winner_ids)
         if reaches_eliminated:
             eliminated_count += loser_count
-
-        if not reaches_qualified and not reaches_eliminated:
-            continue
-
-        _collect_pool_outcome_participants(
-            pool_view,
-            reaches_qualified,
-            reaches_eliminated,
-            qualified_participant_ids,
-            eliminated_participant_ids,
-            data,
-        )
+            eliminated_participant_ids.extend(loser_ids)
 
     return (
         qualified_count,
@@ -108,13 +93,13 @@ def _collect_round_outcome_participants(
 
 
 def _collect_pool_outcome_participants(
-    pool_view,
-    reaches_qualified: bool,
-    reaches_eliminated: bool,
-    qualified_participant_ids: list,
-    eliminated_participant_ids: list,
-    data: SwissRenderData,
-) -> None:
+    pool_view, data: MatchRenderData
+) -> tuple[list, list]:
+    """Return the IDs of the winners and of the losers of the pool's
+    decided matches.
+    """
+    winner_participant_ids: list = []
+    loser_participant_ids: list = []
     for pool_item in pool_view['matches']:
         pool_match = pool_item['match']
         result = data.results_by_match_id.get(pool_match.id)
@@ -124,15 +109,10 @@ def _collect_pool_outcome_participants(
         slots = data.slots_by_match_id.get(pool_match.id, [])
         winner_slot, loser_slots = _split_winner_and_loser_slots(slots, result)
 
-        if reaches_qualified:
-            _append_winner_participant_id(
-                qualified_participant_ids, winner_slot
-            )
+        _append_winner_participant_id(winner_participant_ids, winner_slot)
+        _extend_loser_participant_ids(loser_participant_ids, loser_slots)
 
-        if reaches_eliminated:
-            _extend_loser_participant_ids(
-                eliminated_participant_ids, loser_slots
-            )
+    return winner_participant_ids, loser_participant_ids
 
 
 def _split_winner_and_loser_slots(slots, result):
@@ -161,14 +141,13 @@ def _append_winner_participant_id(participant_ids: list, winner_slot) -> None:
 
 
 def _build_qualified_outcome(
-    round_no,
     pool_views,
-    threshold,
     qualified_count,
     qualified_participant_ids,
-    cumulative_points_by_participant_id,
-    data: SwissRenderData,
+    context: SwissRoundContext,
 ) -> dict:
+    round_no = context.round_no
+    threshold = context.threshold
     qualified_source_row_position = next(
         (
             pool_view['row_position']
@@ -185,8 +164,8 @@ def _build_qualified_outcome(
         'count': qualified_count,
         'participants': _build_outcome_participant_rows(
             qualified_participant_ids,
-            cumulative_points_by_participant_id,
-            data,
+            context.cumulative_points_by_participant_id,
+            context.data,
         ),
         'pending_count': max(
             0,
@@ -197,14 +176,13 @@ def _build_qualified_outcome(
 
 
 def _build_eliminated_outcome(
-    round_no,
     pool_views,
-    threshold,
     eliminated_count,
     eliminated_participant_ids,
-    cumulative_points_by_participant_id,
-    data: SwissRenderData,
+    context: SwissRoundContext,
 ) -> dict:
+    round_no = context.round_no
+    threshold = context.threshold
     eliminated_source_row_position = next(
         (
             pool_view['row_position']
@@ -221,8 +199,8 @@ def _build_eliminated_outcome(
         'count': eliminated_count,
         'participants': _build_outcome_participant_rows(
             eliminated_participant_ids,
-            cumulative_points_by_participant_id,
-            data,
+            context.cumulative_points_by_participant_id,
+            context.data,
         ),
         'pending_count': max(
             0,
@@ -235,7 +213,7 @@ def _build_eliminated_outcome(
 def _build_outcome_participant_rows(
     participant_ids: list[UUID],
     cumulative_points_by_participant_id: dict,
-    data: SwissRenderData,
+    data: MatchRenderData,
 ) -> list[dict]:
     rows = []
     seen_participant_ids = set()

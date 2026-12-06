@@ -813,8 +813,15 @@
     })();
   </script>
 
+  <script src="{{ url_for('tournament.assets.static', filename='bracket_canvas_cards.js', v=tournament_asset_version) }}"></script>
+  <script src="{{ url_for('tournament.assets.static', filename='bracket_canvas_connections.js', v=tournament_asset_version) }}"></script>
+  <script src="{{ url_for('tournament.assets.static', filename='bracket_canvas_positions.js', v=tournament_asset_version) }}"></script>
+  <script src="{{ url_for('tournament.assets.static', filename='bracket_canvas_layout.js', v=tournament_asset_version) }}"></script>
   <script src="{{ url_for('tournament.assets.static', filename='bracket_canvas.js', v=tournament_asset_version) }}"></script>
   <script src="{{ url_for('tournament.assets.static', filename='bracket.js', v=tournament_asset_version) }}"></script>
 
+  <script src="{{ url_for('tournament.assets.static', filename='swiss_boards_common.js', v=tournament_asset_version) }}"></script>
+  <script src="{{ url_for('tournament.assets.static', filename='swiss_boards_columns.js', v=tournament_asset_version) }}"></script>
+  <script src="{{ url_for('tournament.assets.static', filename='swiss_boards_layout.js', v=tournament_asset_version) }}"></script>
   <script src="{{ url_for('tournament.assets.static', filename='swiss_boards.js', v=tournament_asset_version) }}"></script>
 {% endblock %}

@@ -7,6 +7,7 @@ Reporting match results (by players or admins) and walkovers.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
@@ -24,6 +25,7 @@ from .builder_auto_generation import (
     auto_generate_builder_main_stages_from_completed_source,
 )
 from .dbmodels import (
+    DbTournament,
     DbTournamentMatch,
     DbTournamentStage,
 )
@@ -31,6 +33,8 @@ from .models import (
     MatchID,
     MatchResult,
     MatchState,
+    Stage,
+    Tournament,
     TournamentID,
     TournamentMode,
 )
@@ -65,33 +69,93 @@ from .tournament_queries import (
 log = structlog.get_logger()
 
 
+@dataclass(frozen=True, kw_only=True)
+class ResultSubmission:
+    """What a player or admin submits as the result of a match."""
+
+    actor_user_id: UserID
+    idempotency_key: str
+    winner_slot: int | None
+    score: dict[str, Any] | None = None
+    ranking: dict[str, Any] | None = None
+    actor_is_admin_or_referee: bool = False
+    admin_comment: str | None = None
+    reason_code: str | None = None
+    correlation_id: str | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class WalkoverSubmission:
+    """An admin's decision that a match is won by walkover."""
+
+    winner_slot: int
+    idempotency_key: str
+    comment: str
+    correlation_id: str | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class _ReportTarget:
+    db_tournament: DbTournament
+    tournament: Tournament
+    db_match: DbTournamentMatch
+    stage: Stage
+
+
 def report_result(
     party_id: PartyID,
     tournament_id: TournamentID,
     match_id: MatchID,
-    actor_user_id: UserID,
-    *,
-    idempotency_key: str,
-    winner_slot: int | None,
-    score: dict[str, Any] | None = None,
-    ranking: dict[str, Any] | None = None,
-    actor_is_admin_or_referee: bool = False,
-    admin_comment: str | None = None,
-    reason_code: str | None = None,
-    correlation_id: str | None = None,
+    submission: ResultSubmission,
 ) -> Result[MatchResult, str]:
-    report = _build_result_report(
-        actor_user_id=actor_user_id,
-        idempotency_key=idempotency_key,
-        winner_slot=winner_slot,
-        score=score,
-        ranking=ranking,
-        by_admin=actor_is_admin_or_referee,
-        admin_comment=admin_comment,
-        reason_code=reason_code,
-        correlation_id=correlation_id,
+    report = _build_result_report(submission)
+
+    lock_result = _lock_tournament_match(party_id, tournament_id, match_id)
+    if lock_result.is_err():
+        return Err(lock_result.unwrap_err())
+    db_tournament, db_match = lock_result.unwrap()
+
+    repeated = find_result_of_repeated_report(match_id, report.idempotency_key)
+    if repeated is not None:
+        return repeated
+
+    db_stage = db.session.get(DbTournamentStage, db_match.stage_id)
+    if db_stage is None:
+        return Err(gettext('Unknown stage.'))
+    target = _ReportTarget(
+        db_tournament=db_tournament,
+        tournament=db_tournament_to_model(db_tournament),
+        db_match=db_match,
+        stage=db_stage_to_model(db_stage),
     )
 
+    check_result = _check_report_permitted(
+        target.tournament, db_match, target.stage, match_id, report
+    )
+    if check_result.is_err():
+        return Err(check_result.unwrap_err())
+    sides, report_mode = check_result.unwrap()
+
+    return _apply_report(target, sides, report, report_mode)
+
+
+def _build_result_report(submission: ResultSubmission) -> ResultReport:
+    return ResultReport(
+        actor_user_id=submission.actor_user_id,
+        idempotency_key=submission.idempotency_key,
+        winner_slot=submission.winner_slot,
+        score_data=submission.score or {},
+        ranking_data=submission.ranking or {},
+        by_admin=submission.actor_is_admin_or_referee,
+        admin_comment=submission.admin_comment,
+        reason_code=submission.reason_code,
+        correlation_id=submission.correlation_id,
+    )
+
+
+def _lock_tournament_match(
+    party_id: PartyID, tournament_id: TournamentID, match_id: MatchID
+) -> Result[tuple[DbTournament, DbTournamentMatch], str]:
     db_tournament = find_db_tournament_for_party(party_id, tournament_id)
     if db_tournament is None:
         return Err(gettext('Unknown tournament.'))
@@ -104,51 +168,7 @@ def report_result(
     if db_match is None:
         return Err(gettext('Unknown match.'))
 
-    repeated = find_result_of_repeated_report(match_id, idempotency_key)
-    if repeated is not None:
-        return repeated
-
-    db_stage = db.session.get(DbTournamentStage, db_match.stage_id)
-    if db_stage is None:
-        return Err(gettext('Unknown stage.'))
-    stage = db_stage_to_model(db_stage)
-    tournament = db_tournament_to_model(db_tournament)
-
-    check_result = _check_report_permitted(
-        tournament, db_match, stage, match_id, report
-    )
-    if check_result.is_err():
-        return Err(check_result.unwrap_err())
-    sides, report_mode = check_result.unwrap()
-
-    return _apply_report(
-        db_tournament, tournament, db_match, stage, sides, report, report_mode
-    )
-
-
-def _build_result_report(
-    *,
-    actor_user_id: UserID,
-    idempotency_key: str,
-    winner_slot: int | None,
-    score: dict[str, Any] | None,
-    ranking: dict[str, Any] | None,
-    by_admin: bool,
-    admin_comment: str | None,
-    reason_code: str | None,
-    correlation_id: str | None,
-) -> ResultReport:
-    return ResultReport(
-        actor_user_id=actor_user_id,
-        idempotency_key=idempotency_key,
-        winner_slot=winner_slot,
-        score_data=score or {},
-        ranking_data=ranking or {},
-        by_admin=by_admin,
-        admin_comment=admin_comment,
-        reason_code=reason_code,
-        correlation_id=correlation_id,
-    )
+    return Ok((db_tournament, db_match))
 
 
 def _check_report_permitted(
@@ -207,9 +227,15 @@ def _check_duel_slots_occupied(
 
 
 def _apply_report(
-    db_tournament, tournament, db_match, stage, sides, report, report_mode
+    target: _ReportTarget,
+    sides: MatchSides,
+    report: ResultReport,
+    report_mode: Any,
 ) -> Result[MatchResult, str]:
     """Store the (validated) report, update the match and announce it."""
+    tournament = target.tournament
+    db_match = target.db_match
+    stage = target.stage
     now = datetime.utcnow()
     store_result = store_reported_result(db_match.id, report, now)
     if store_result.is_err():
@@ -242,20 +268,26 @@ def _apply_report(
     )
     if completed:
         _announce_and_continue_after_completion(
-            db_tournament, db_match, stage, sides, report
+            target.db_tournament, db_match, stage, sides, report
         )
     db.session.commit()
 
+    _log_result_reported(target, report, new_state)
+    return Ok(db_match_result_to_model(db_result))
+
+
+def _log_result_reported(
+    target: _ReportTarget, report: ResultReport, new_state: MatchState
+) -> None:
     log.info(
         'tournament.result_reported',
-        tournament_id=str(tournament.id),
-        stage_id=str(stage.id),
-        match_id=str(db_match.id),
+        tournament_id=str(target.tournament.id),
+        stage_id=str(target.stage.id),
+        match_id=str(target.db_match.id),
         actor_user_id=str(report.actor_user_id),
         correlation_id=report.correlation_id,
         state=new_state.value,
     )
-    return Ok(db_match_result_to_model(db_result))
 
 
 def _announce_and_continue_after_completion(
@@ -265,7 +297,6 @@ def _announce_and_continue_after_completion(
     builder once their preliminaries are complete."""
     match_completed.send(
         None,
-        db_tournament=db_tournament,
         db_match=db_match,
         stage=stage,
         sides=sides,
@@ -285,13 +316,9 @@ def apply_walkover_result(
     tournament_id: TournamentID,
     match_id: MatchID,
     initiator: User,
-    *,
-    winner_slot: int,
-    idempotency_key: str,
-    comment: str,
-    correlation_id: str | None = None,
+    walkover: WalkoverSubmission,
 ) -> Result[MatchResult, str]:
-    comment = comment.strip()
+    comment = walkover.comment.strip()
     if not comment:
         return Err(gettext('Please enter a comment.'))
     db_match = db.session.get(DbTournamentMatch, match_id)
@@ -306,13 +333,15 @@ def apply_walkover_result(
         party_id,
         tournament_id,
         match_id,
-        initiator.id,
-        idempotency_key=idempotency_key,
-        winner_slot=winner_slot,
-        score={'walkover': True},
-        ranking={},
-        actor_is_admin_or_referee=True,
-        admin_comment=comment,
-        reason_code='walkover',
-        correlation_id=correlation_id,
+        ResultSubmission(
+            actor_user_id=initiator.id,
+            idempotency_key=walkover.idempotency_key,
+            winner_slot=walkover.winner_slot,
+            score={'walkover': True},
+            ranking={},
+            actor_is_admin_or_referee=True,
+            admin_comment=comment,
+            reason_code='walkover',
+            correlation_id=walkover.correlation_id,
+        ),
     )

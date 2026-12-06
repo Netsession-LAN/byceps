@@ -34,6 +34,7 @@ from .match_advancement_slots import (
     _apply_downstream_slot_updates,
     _build_winner_slot_updates,
     _find_loser_participant_id,
+    _SourceMatchOutcome,
     _split_downstream_slots,
 )
 from .match_ready import announce_match_ready
@@ -46,6 +47,7 @@ from .models import (
     StageType,
     TournamentID,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
 )
@@ -71,8 +73,7 @@ def resolve_pending_confirmations() -> int:
         db_match.confirmation_deadline_at = None
         append_audit_log(
             actor_user_id=None,
-            object_type='match',
-            object_id=db_match.id,
+            subject=AuditObject(object_type='match', object_id=db_match.id),
             action='result_confirmation_timed_out',
             payload={'reason_code': 'confirmation_timeout'},
             created_at=now,
@@ -101,9 +102,7 @@ def auto_advance_byes(
             )
         ).all()
         for db_match in db_matches:
-            if _auto_advance_bye_match(
-                tournament_id, stage, db_match, engine=engine
-            ):
+            if _auto_advance_bye_match(stage, db_match, engine=engine):
                 progressed = True
         db.session.flush()
         if not progressed:
@@ -111,7 +110,6 @@ def auto_advance_byes(
 
 
 def _auto_advance_bye_match(
-    tournament_id: TournamentID,
     stage: Stage,
     db_match: DbTournamentMatch,
     *,
@@ -128,12 +126,11 @@ def _auto_advance_bye_match(
     if bye is None:
         return False
 
-    _complete_bye_match(tournament_id, stage, db_match, bye, engine=engine)
+    _complete_bye_match(stage, db_match, bye, engine=engine)
     return True
 
 
 def _complete_bye_match(
-    tournament_id: TournamentID,
     stage: Stage,
     db_match: DbTournamentMatch,
     bye: _Bye,
@@ -159,7 +156,6 @@ def _complete_bye_match(
     db_match.updated_at = datetime.utcnow()
 
     advance_stage_from_match(
-        tournament_id=tournament_id,
         stage=stage,
         source_match_id=db_match.id,
         winner_participant_id=winner_participant_id,
@@ -172,7 +168,6 @@ def _complete_bye_match(
 
 def advance_stage_from_match(
     *,
-    tournament_id: TournamentID,
     stage: Stage,
     source_match_id: MatchID,
     winner_participant_id: ParticipantID | None,
@@ -184,7 +179,7 @@ def advance_stage_from_match(
         return
 
     if stage.type == StageType.swiss:
-        _advance_swiss_stage(tournament_id, stage)
+        _advance_swiss_stage(stage.tournament_id, stage)
         return
 
     source_slot = db.session.scalar(
@@ -196,7 +191,6 @@ def advance_stage_from_match(
         return
 
     _advance_from_source_slot(
-        tournament_id=tournament_id,
         stage=stage,
         source_match_id=source_match_id,
         source_slot=source_slot,
@@ -207,20 +201,15 @@ def advance_stage_from_match(
 
 def _advance_from_source_slot(
     *,
-    tournament_id: TournamentID,
     stage: Stage,
     source_match_id: MatchID,
     source_slot: DbTournamentMatchSlot,
     winner_participant_id: ParticipantID | None,
     engine: StageEngine,
 ) -> None:
-    source_match_slots = db.session.scalars(
-        select(DbTournamentMatchSlot)
-        .filter_by(match_id=source_match_id)
-        .order_by(DbTournamentMatchSlot.slot_no.asc())
-    ).all()
+    outcome = _load_source_match_outcome(source_match_id, winner_participant_id)
     loser_participant_id = _find_loser_participant_id(
-        source_match_slots, winner_participant_id
+        outcome.slots, winner_participant_id
     )
 
     downstream_db_slots = db.session.scalars(
@@ -233,12 +222,7 @@ def _advance_from_source_slot(
     )
 
     updates = _build_winner_slot_updates(
-        stage,
-        engine,
-        source_match_id=source_match_id,
-        source_match_slots=source_match_slots,
-        winner_participant_id=winner_participant_id,
-        downstream_winner_slots=downstream_winner_slots,
+        stage, engine, outcome, downstream_winner_slots
     )
     updates.extend(
         (
@@ -248,10 +232,27 @@ def _advance_from_source_slot(
         )
         for match_id, slot_no in downstream_loser_slots
     )
-    ready_match_ids = _apply_downstream_slot_updates(tournament_id, updates)
+    ready_match_ids = _apply_downstream_slot_updates(
+        stage.tournament_id, updates
+    )
     db.session.flush()
 
     _announce_still_ready_matches(ready_match_ids)
+
+
+def _load_source_match_outcome(
+    source_match_id: MatchID, winner_participant_id: ParticipantID | None
+) -> _SourceMatchOutcome:
+    source_match_slots = db.session.scalars(
+        select(DbTournamentMatchSlot)
+        .filter_by(match_id=source_match_id)
+        .order_by(DbTournamentMatchSlot.slot_no.asc())
+    ).all()
+    return _SourceMatchOutcome(
+        match_id=source_match_id,
+        slots=list(source_match_slots),
+        winner_participant_id=winner_participant_id,
+    )
 
 
 def _announce_still_ready_matches(

@@ -17,14 +17,10 @@ from byceps.services.tournament.filter_parsing import (
     parse_tournament_status,
 )
 from byceps.services.tournament.match_queries import (
-    get_match_slots,
     get_open_matches_for_party,
 )
 from byceps.services.tournament.participant_admin_service import (
     get_active_participant_counts_for_tournaments,
-)
-from byceps.services.tournament.registration_validation import (
-    get_team_members_for_participants,
 )
 from byceps.services.tournament.tournament_category_service import (
     get_tournament_categories_for_party,
@@ -39,17 +35,12 @@ from .common import (
     find_tournament_subnav_menu_id,
     get_categories_with_tournaments,
     get_main_nav_current_page_id,
-    get_participants_for_tournament_indexed_by_id,
 )
+from .open_match_rows import build_open_match_rows, load_open_match_data
 from .routes_index_helpers import (
     build_index_filter_values,
-    build_open_match_labels,
-    build_open_match_rows,
     build_public_statuses_by_tournament_id,
     build_registration_states_by_tournament_id,
-    build_stages_by_tournament_id,
-    build_tournaments_by_id,
-    collect_slot_participant_ids,
 )
 from .timetable_helpers import build_party_timetable
 from .user_state_helpers import (
@@ -86,18 +77,8 @@ def index():
     )
 
     tournament_ids = {tournament.id for tournament in tournaments}
-    active_participant_counts = get_active_participant_counts_for_tournaments(
-        g.party.id, tournament_ids
-    )
-    user_registered_tournament_ids = get_user_registered_tournament_ids(
-        g.party.id, tournament_ids
-    )
-    registration_states_by_tournament_id = (
-        build_registration_states_by_tournament_id(
-            tournaments,
-            active_participant_counts,
-            user_registered_tournament_ids,
-        )
+    registration_states_by_tournament_id = _build_registration_states(
+        tournaments, tournament_ids
     )
     public_statuses_by_tournament_id = build_public_statuses_by_tournament_id(
         tournaments
@@ -120,6 +101,20 @@ def index():
     }
 
 
+def _build_registration_states(tournaments, tournament_ids) -> dict:
+    active_participant_counts = get_active_participant_counts_for_tournaments(
+        g.party.id, tournament_ids
+    )
+    user_registered_tournament_ids = get_user_registered_tournament_ids(
+        g.party.id, tournament_ids
+    )
+    return build_registration_states_by_tournament_id(
+        tournaments,
+        active_participant_counts,
+        user_registered_tournament_ids,
+    )
+
+
 @blueprint.get('/open-matches')
 @templated
 def open_matches():
@@ -128,33 +123,8 @@ def open_matches():
         abort(404)
 
     matches = get_open_matches_for_party(g.party.id)
-    slots_by_match_id = get_match_slots({match.id for match in matches})
-    tournament_ids = {match.tournament_id for match in matches}
-    participant_ids = collect_slot_participant_ids(slots_by_match_id)
-
-    participants = get_participants_for_tournament_indexed_by_id(
-        g.party.id, participant_ids
-    )
-    members_by_participant_id = get_team_members_for_participants(
-        participant_ids
-    )
-    tournaments_by_id = build_tournaments_by_id(g.party.id, tournament_ids)
-    stages_by_tournament_id = build_stages_by_tournament_id(
-        g.party.id, tournament_ids
-    )
-
-    match_labels_by_id = build_open_match_labels(
-        matches, slots_by_match_id, stages_by_tournament_id
-    )
-
     rows = build_open_match_rows(
-        matches,
-        slots_by_match_id,
-        tournaments_by_id,
-        stages_by_tournament_id,
-        participants,
-        members_by_participant_id,
-        match_labels_by_id,
+        matches, load_open_match_data(g.party.id, matches)
     )
 
     current_page_id = get_main_nav_current_page_id()

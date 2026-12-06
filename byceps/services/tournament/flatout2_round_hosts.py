@@ -34,6 +34,7 @@ from .models import (
     TournamentID,
     TournamentStatus,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
     db_match_to_model,
@@ -62,30 +63,14 @@ def set_flatout2_match_host_by_admin(
         return Err(match_and_stage_result.unwrap_err())
     db_match, db_stage = match_and_stage_result.unwrap()
 
-    allowed_participant_ids = _get_match_slot_participant_ids(match_id)
-
-    if (
-        host_participant_id is not None
-        and host_participant_id not in allowed_participant_ids
-    ):
+    if not _is_allowed_host(match_id, host_participant_id):
         return Err(gettext('The selected host does not play in this match.'))
 
     previous_host_participant_id = apply_flatout2_match_host(
         db_match, db_stage, host_participant_id
     )
 
-    append_audit_log(
-        actor_user_id=initiator.id,
-        object_type='match',
-        object_id=match_id,
-        action='flatout2_match_host_updated_by_admin',
-        payload={
-            'host_participant_id': _format_optional_participant_id(
-                host_participant_id
-            ),
-        },
-        created_at=datetime.utcnow(),
-    )
+    _append_host_updated_audit_log(initiator, match_id, host_participant_id)
 
     if _should_announce_flatout2_host_assignment(
         db_tournament,
@@ -120,6 +105,35 @@ def _find_flatout2_match_and_stage_for_update(
     return Ok((db_match, db_stage))
 
 
+def _is_allowed_host(
+    match_id: MatchID, host_participant_id: ParticipantID | None
+) -> bool:
+    """Tell whether the participant may host the match, i.e. plays in it
+    (or no host is to be set)."""
+    return (
+        host_participant_id is None
+        or host_participant_id in _get_match_slot_participant_ids(match_id)
+    )
+
+
+def _append_host_updated_audit_log(
+    initiator: User,
+    match_id: MatchID,
+    host_participant_id: ParticipantID | None,
+) -> None:
+    append_audit_log(
+        actor_user_id=initiator.id,
+        subject=AuditObject(object_type='match', object_id=match_id),
+        action='flatout2_match_host_updated_by_admin',
+        payload={
+            'host_participant_id': _format_optional_participant_id(
+                host_participant_id
+            ),
+        },
+        created_at=datetime.utcnow(),
+    )
+
+
 def _get_match_slot_participant_ids(match_id: MatchID) -> set[ParticipantID]:
     return {
         slot.participant_id
@@ -142,9 +156,11 @@ def _should_announce_flatout2_host_assignment(
     host_participant_id: ParticipantID | None,
     previous_host_participant_id: ParticipantID | None,
 ) -> bool:
+    if host_participant_id is None:
+        return False
+
     return (
-        host_participant_id is not None
-        and str(host_participant_id) != str(previous_host_participant_id or '')
+        str(host_participant_id) != str(previous_host_participant_id or '')
         and db_tournament.status == TournamentStatus.live.value
         and db_match.state == MatchState.ready.value
     )

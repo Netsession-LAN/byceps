@@ -14,6 +14,9 @@ from byceps.services.tournament.models import (
     RuleTemplateBodyFormat,
     TournamentMode,
 )
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 from tests.helpers import generate_token
 
@@ -32,10 +35,12 @@ def _create_tournament(party_id, admin):
     return tournament_service.create_tournament(
         party_id,
         f't1-prize-{generate_token().lower()}',
-        'T1 Prize Cup',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         admin,
+        TournamentFieldValues(
+            title='T1 Prize Cup',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
     ).unwrap()
 
 

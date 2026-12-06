@@ -12,71 +12,47 @@ from __future__ import annotations
 
 from flask_babel import gettext
 
+from .match_render_data import MatchLookups
 from .round_based_public_rendering import _get_score_display
 from .stage_filters import _is_ffa_scoring_stage, _is_flatout2_stage
 from .stage_render_team_history_scores import _get_ffa_scores, _get_score_side
 
 
-def build_team_history_rows(
-    team,
-    matches,
-    slots_by_match_id,
-    results_by_match_id,
-    participants_by_id,
-    match_labels_by_id,
-    stages_by_id,
-):
+def build_team_history_rows(team, matches, data: MatchLookups):
     history_rows = []
     for match in matches:
-        history_row = _build_team_history_row(
-            team,
-            match,
-            slots_by_match_id,
-            results_by_match_id,
-            participants_by_id,
-            match_labels_by_id,
-            stages_by_id,
-        )
+        history_row = _build_team_history_row(team, match, data)
         if history_row is not None:
             history_rows.append(history_row)
 
     return history_rows
 
 
-def _build_team_history_row(
-    team,
-    match,
-    slots_by_match_id,
-    results_by_match_id,
-    participants_by_id,
-    match_labels_by_id,
-    stages_by_id,
-) -> dict | None:
-    slots = slots_by_match_id.get(match.id, [])
+def _build_team_history_row(team, match, data: MatchLookups) -> dict | None:
+    slots = data.slots_by_match_id.get(match.id, [])
     own_slot = _find_own_slot(slots, team)
     if own_slot is None:
         return None
 
+    participants_by_id = data.participants_by_id
     opponents = _get_opponents(slots, team, participants_by_id)
-    stage = stages_by_id.get(match.stage_id)
-    result = results_by_match_id.get(match.id)
+    stage = data.stages_by_id.get(match.stage_id)
+    result = data.results_by_match_id.get(match.id)
     outcome = _get_outcome(result, own_slot)
 
     is_ffa_scoring_match = _is_ffa_scoring_stage(stage)
     is_flatout2_match = _is_flatout2_stage(stage)
-    placement = None
-    points = 0
-    total_points = 0
-    if is_ffa_scoring_match:
-        placement, points, total_points = _get_ffa_scores(
-            stage, result, slots, own_slot
-        )
+    placement, points, total_points = (
+        _get_ffa_scores(stage, result, slots, own_slot)
+        if is_ffa_scoring_match
+        else (None, 0, 0)
+    )
 
     return {
         'match': match,
         'is_ffa_scoring_match': is_ffa_scoring_match,
         'is_flatout2_match': is_flatout2_match,
-        'match_label': match_labels_by_id.get(
+        'match_label': data.match_labels_by_id.get(
             match.id, f'{gettext("Match")} #{match.match_no}'
         ),
         'own_slot': own_slot,

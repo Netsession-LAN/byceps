@@ -39,11 +39,17 @@ def add_round_robin_groups(
         section['groups'] = [
             _build_group(
                 index,
-                section['rounds'],
-                group_index_by_participant_id,
+                _select_group_rounds(
+                    index,
+                    section['rounds'],
+                    group_index_by_participant_id,
+                    slots_by_match_id,
+                ),
+                _select_group_participants(
+                    index, group_index_by_participant_id, participants_by_id
+                ),
                 slots_by_match_id,
                 results_by_match_id,
-                participants_by_id,
             )
             for index in range(group_count)
         ]
@@ -56,19 +62,12 @@ def _is_round_robin_groups_section(rows, stages_by_id) -> bool:
 
 def _build_group(
     index,
-    rounds,
-    group_index_by_participant_id,
+    group_rounds,
+    participants,
     slots_by_match_id,
     results_by_match_id,
-    participants_by_id,
 ) -> dict:
-    group_rounds = _select_group_rounds(
-        index, rounds, group_index_by_participant_id, slots_by_match_id
-    )
     matches = [row['match'] for round in group_rounds for row in round['rows']]
-    participants = _select_group_participants(
-        index, group_index_by_participant_id, participants_by_id
-    )
 
     return {
         'title': gettext('Group') + ' ' + _group_letter(index),

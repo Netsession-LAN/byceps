@@ -12,6 +12,9 @@ from byceps.services.tournament.models import (
     RegistrationMode,
     TournamentMode,
 )
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 
 ADMIN_BASE_URL = 'http://admin.acmecon.test/tournaments'
@@ -27,10 +30,12 @@ def tournament(tourney_party, tourney_admin):
     return tournament_service.create_tournament(
         tourney_party.id,
         't1-overview-cup',
-        'T1 Overview Cup',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         tourney_admin,
+        TournamentFieldValues(
+            title='T1 Overview Cup',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
     ).unwrap()
 
 

@@ -39,16 +39,12 @@ def create_tournament_rule_template(
     body_format: RuleTemplateBodyFormat,
     body: str,
 ) -> Result[TournamentRuleTemplate, str]:
-    normalized_slug = slug.strip()
-    normalized_title = title.strip()
-    normalized_body = body.strip()
-
-    if not normalized_slug:
-        return Err(gettext('Please enter a slug for the rule template.'))
-    if not normalized_title:
-        return Err(gettext('Please enter a title for the rule template.'))
-    if not normalized_body:
-        return Err(gettext('Please enter a text for the rule template.'))
+    normalize_result = _normalize_rule_template_input(slug, title, body)
+    if normalize_result.is_err():
+        return Err(normalize_result.unwrap_err())
+    normalized_slug, normalized_title, normalized_body = (
+        normalize_result.unwrap()
+    )
 
     db_party = db.session.get(DbParty, party_id)
     if db_party is None:
@@ -81,6 +77,23 @@ def create_tournament_rule_template(
     return Ok(db_tournament_rule_template_to_model(db_rule_template))
 
 
+def _normalize_rule_template_input(
+    slug: str, title: str, body: str
+) -> Result[tuple[str, str, str], str]:
+    normalized_slug = slug.strip()
+    normalized_title = title.strip()
+    normalized_body = body.strip()
+
+    if not normalized_slug:
+        return Err(gettext('Please enter a slug for the rule template.'))
+    if not normalized_title:
+        return Err(gettext('Please enter a title for the rule template.'))
+    if not normalized_body:
+        return Err(gettext('Please enter a text for the rule template.'))
+
+    return Ok((normalized_slug, normalized_title, normalized_body))
+
+
 def update_tournament_rule_template(
     rule_template_id: TournamentRuleTemplateID,
     slug: str,
@@ -92,16 +105,12 @@ def update_tournament_rule_template(
     if db_rule_template is None:
         return Err(gettext('Unknown rule template.'))
 
-    normalized_slug = slug.strip()
-    normalized_title = title.strip()
-    normalized_body = body.strip()
-
-    if not normalized_slug:
-        return Err(gettext('Please enter a slug for the rule template.'))
-    if not normalized_title:
-        return Err(gettext('Please enter a title for the rule template.'))
-    if not normalized_body:
-        return Err(gettext('Please enter a text for the rule template.'))
+    normalize_result = _normalize_rule_template_input(slug, title, body)
+    if normalize_result.is_err():
+        return Err(normalize_result.unwrap_err())
+    normalized_slug, normalized_title, normalized_body = (
+        normalize_result.unwrap()
+    )
 
     existing_db_rule_template = db.session.scalar(
         select(DbTournamentRuleTemplate).filter_by(

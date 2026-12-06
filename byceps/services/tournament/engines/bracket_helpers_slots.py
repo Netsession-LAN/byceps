@@ -8,6 +8,7 @@ the stage engines.
 
 from __future__ import annotations
 
+from itertools import accumulate
 import math
 
 from byceps.services.tournament.models import ParticipantID
@@ -38,27 +39,36 @@ def chunked_evenly[T](items: list[T], chunk_count: int) -> list[list[T]]:
         return []
 
     chunk_sizes = distribute_evenly(len(items), chunk_count)
-    chunks: list[list[T]] = []
-    offset = 0
-    for chunk_size in chunk_sizes:
-        chunks.append(items[offset : offset + chunk_size])
-        offset += chunk_size
+    offsets = accumulate(chunk_sizes, initial=0)
+    chunks = [
+        items[offset : offset + chunk_size]
+        for offset, chunk_size in zip(offsets, chunk_sizes, strict=False)
+    ]
 
-    return [chunk for chunk in chunks if chunk]
+    return list(filter(None, chunks))
 
 
 def snake_groups[T](items: list[T], group_count: int) -> list[list[T]]:
     """Deal items (ordered by seed) into groups in snake order: A B C, C B
     A, A B C … so the strongest do not all land in the first group."""
-    groups: list[list[T]] = [[] for _ in range(max(group_count, 0))]
-    if not groups:
+    if group_count <= 0:
         return []
-    for index, item in enumerate(items):
-        round_index, position = divmod(index, group_count)
-        if round_index % 2 == 1:
-            position = group_count - 1 - position
-        groups[position].append(item)
-    return [group for group in groups if group]
+    groups = [
+        [
+            item
+            for index, item in enumerate(items)
+            if _get_snake_position(index, group_count) == group_index
+        ]
+        for group_index in range(group_count)
+    ]
+    return list(filter(None, groups))
+
+
+def _get_snake_position(index: int, group_count: int) -> int:
+    round_index, position = divmod(index, group_count)
+    if round_index % 2 == 1:
+        return group_count - 1 - position
+    return position
 
 
 def distribute_evenly(total: int, bucket_count: int) -> list[int]:
@@ -93,37 +103,49 @@ def with_computed_round_numbers(
     specs_by_match_no: dict[int, tuple[list[SlotSpec], str]],
 ) -> list[MatchSpec]:
     round_no_by_match_no: dict[int, int] = {}
-
-    def get_round_no(match_no: int) -> int:
-        existing = round_no_by_match_no.get(match_no)
-        if existing is not None:
-            return existing
-
-        slots, _ = specs_by_match_no[match_no]
-        source_match_nos = [
-            slot.source_match_no
-            for slot in slots
-            if slot.source_match_no is not None
-        ]
-        if not source_match_nos:
-            round_no = 1
-        else:
-            round_no = (
-                max(get_round_no(source) for source in source_match_nos) + 1
-            )
-
-        round_no_by_match_no[match_no] = round_no
-        return round_no
-
     return [
         MatchSpec(
-            round_no=get_round_no(match_no),
+            round_no=_get_round_no(
+                match_no, specs_by_match_no, round_no_by_match_no
+            ),
             match_no=match_no,
             slots=slots,
             state=state,
         )
         for match_no, (slots, state) in sorted(specs_by_match_no.items())
     ]
+
+
+def _get_round_no(
+    match_no: int,
+    specs_by_match_no: dict[int, tuple[list[SlotSpec], str]],
+    round_no_by_match_no: dict[int, int],
+) -> int:
+    """Return the round number of a match: one more than the latest round
+    of its source matches (memoized in `round_no_by_match_no`)."""
+    existing = round_no_by_match_no.get(match_no)
+    if existing is not None:
+        return existing
+
+    slots, _ = specs_by_match_no[match_no]
+    round_no = (
+        max(
+            (
+                _get_round_no(
+                    slot.source_match_no,
+                    specs_by_match_no,
+                    round_no_by_match_no,
+                )
+                for slot in slots
+                if slot.source_match_no is not None
+            ),
+            default=0,
+        )
+        + 1
+    )
+
+    round_no_by_match_no[match_no] = round_no
+    return round_no
 
 
 def _next_power_of_two(value: int) -> int:

@@ -7,9 +7,9 @@ grand final reset), derived from how matches feed into each other.
 
 - Winner of the final is 1st, its loser 2nd.
 - A third-place match (fed only by losers, feeding nothing) ranks its
-  winner and loser next.
+    winner and loser next.
 - Everybody else is ranked by how close to the final they were
-  eliminated; participants eliminated equally close share a place.
+    eliminated; participants eliminated equally close share a place.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from .elimination_ranking_outcomes import (
 from .elimination_ranking_structure import (
     _build_targets,
     _distances_to_final,
+    _eliminating_matches,
     _find_final_and_third_place,
     _outcome_value,
     MatchId,
@@ -57,7 +58,7 @@ def build_elimination_placements(
     if not _is_bracket_finished(played, final_id, slots_by_match_id, results):
         return None
 
-    distance = _distances_to_final(played, targets, final_id)
+    distance = _distances_to_final(targets, final_id)
     groups: list[list[ParticipantId]] = []
     groups += _winner_and_loser_groups(final_id, slots_by_match_id, results)
     if third_place_id is not None:
@@ -66,10 +67,8 @@ def build_elimination_placements(
         )
 
     groups += _eliminated_groups(
-        played,
-        targets,
+        _eliminating_matches(played, targets, {final_id, third_place_id}),
         distance,
-        {final_id, third_place_id},
         slots_by_match_id,
         results,
     )

@@ -73,10 +73,12 @@ def test_close_needs_all_results(
         tourney.party.id,
         tourney.tournament.id,
         match.id,
-        t3_manager.id,
-        idempotency_key='t3-close-' + generate_token(),
-        winner_slot=1,
-        actor_is_admin_or_referee=True,
+        result_service.ResultSubmission(
+            actor_user_id=t3_manager.id,
+            idempotency_key='t3-close-' + generate_token(),
+            winner_slot=1,
+            actor_is_admin_or_referee=True,
+        ),
     ).unwrap()
 
     _post(t3_client, tourney.url + '/close')

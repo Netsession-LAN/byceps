@@ -33,7 +33,9 @@ def _parse_stage_uuid(value: str) -> UUID | None:
 
 
 def _get_default_stage(stage_tabs: list[Any], stages: list[Any]) -> Any:
-    return stage_tabs[0] if stage_tabs else (stages[0] if stages else None)
+    if stage_tabs:
+        return stage_tabs[0]
+    return stages[0] if stages else None
 
 
 def _find_stage(stages: list[Any], stage_id: UUID, default: Any) -> Any:

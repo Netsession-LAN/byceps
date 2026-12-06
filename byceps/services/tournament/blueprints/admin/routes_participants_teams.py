@@ -24,6 +24,7 @@ from byceps.services.tournament.forms import (
 from byceps.services.tournament.logo_service import (
     upload_logo_image,
 )
+from byceps.services.tournament.models import NewTeam
 from byceps.services.tournament.team_admin_service import (
     add_team_member_by_admin,
     assign_team_captain_by_admin,
@@ -80,10 +81,9 @@ def _create_team(
     match create_team_by_admin(
         party_id,
         tournament_id,
-        name,
+        NewTeam(name=name, logo_url=team_logo_url),
         captain_user,
         g.user.as_user(),
-        team_logo_url=team_logo_url,
     ):
         case Ok(_):
             flash_success(gettext('Team has been created.'))
@@ -91,138 +91,154 @@ def _create_team(
             flash_error(message)
 
 
-def register_team_create_routes(blueprint):
-    @blueprint.post(
-        '/for_party/<party_id>/tournaments/<uuid:tournament_id>/teams/create'
-    )
-    @permission_required('tournament.manage')
-    def team_create(party_id, tournament_id):
-        party = get_party_or_404(party_id)
-        tournament = _get_tournament_or_404(party.id, tournament_id)
+@permission_required('tournament.manage')
+def team_create(party_id, tournament_id):
+    party = get_party_or_404(party_id)
+    tournament = _get_tournament_or_404(party.id, tournament_id)
 
-        form = AdminTeamCreateForm(_get_team_form_fields())
-        if not form.validate():
-            flash_error(gettext('Invalid team data.'))
-            return redirect_to_related_tournament_view(party.id, tournament.id)
-
-        captain_screen_name = form.captain_screen_name.data.strip()
-        captain_user = user_service.find_user_by_screen_name(
-            captain_screen_name
-        )
-        if captain_user is None:
-            flash_error(gettext('Unknown user.'))
-            return redirect_to_related_tournament_view(party.id, tournament.id)
-
-        logo_result = _upload_team_logo(party.id, form)
-        if logo_result.is_err():
-            flash_error(logo_result.unwrap_err())
-            return redirect_to_related_tournament_view(party.id, tournament.id)
-        team_logo_url = logo_result.unwrap()
-
-        _create_team(
-            party.id, tournament.id, form.name.data, captain_user, team_logo_url
-        )
-
+    form = AdminTeamCreateForm(_get_team_form_fields())
+    if not form.validate():
+        flash_error(gettext('Invalid team data.'))
         return redirect_to_related_tournament_view(party.id, tournament.id)
+
+    captain_screen_name = form.captain_screen_name.data.strip()
+    captain_user = user_service.find_user_by_screen_name(captain_screen_name)
+    if captain_user is None:
+        flash_error(gettext('Unknown user.'))
+        return redirect_to_related_tournament_view(party.id, tournament.id)
+
+    logo_result = _upload_team_logo(party.id, form)
+    if logo_result.is_err():
+        flash_error(logo_result.unwrap_err())
+        return redirect_to_related_tournament_view(party.id, tournament.id)
+    team_logo_url = logo_result.unwrap()
+
+    _create_team(
+        party.id, tournament.id, form.name.data, captain_user, team_logo_url
+    )
+
+    return redirect_to_related_tournament_view(party.id, tournament.id)
+
+
+def register_team_create_routes(blueprint):
+    blueprint.add_url_rule(
+        '/for_party/<party_id>/tournaments/<uuid:tournament_id>/teams/create',
+        'team_create',
+        team_create,
+        methods=['POST'],
+    )
+
+
+@permission_required('tournament.manage')
+def team_member_add(party_id, tournament_id, participant_id):
+    party = get_party_or_404(party_id)
+    tournament = _get_tournament_or_404(party.id, tournament_id)
+
+    form = AdminTeamMemberAddForm(request.form)
+    if not form.validate():
+        flash_error(gettext('Invalid team member data.'))
+        return redirect_to_participant_or_tournament_view(
+            party.id, tournament.id, participant_id
+        )
+
+    screen_name = form.screen_name.data.strip()
+    member_user = user_service.find_user_by_screen_name(screen_name)
+    if member_user is None:
+        flash_error(gettext('Unknown user.'))
+        return redirect_to_participant_or_tournament_view(
+            party.id, tournament.id, participant_id
+        )
+
+    match add_team_member_by_admin(
+        party.id,
+        tournament.id,
+        participant_id,
+        member_user,
+        g.user.as_user(),
+    ):
+        case Ok(_):
+            flash_success(gettext('Team member has been added.'))
+        case Err(message):
+            flash_error(message)
+
+    return redirect_to_participant_or_tournament_view(
+        party.id, tournament.id, participant_id
+    )
+
+
+@permission_required('tournament.manage')
+def team_member_remove(party_id, tournament_id, participant_id, member_user_id):
+    party = get_party_or_404(party_id)
+    tournament = _get_tournament_or_404(party.id, tournament_id)
+
+    match remove_team_member_by_admin(
+        party.id,
+        tournament.id,
+        participant_id,
+        member_user_id,
+        g.user.as_user(),
+    ):
+        case Ok(_):
+            flash_success(gettext('Team member has been removed.'))
+        case Err(message):
+            flash_error(message)
+
+    return redirect_to_participant_or_tournament_view(
+        party.id, tournament.id, participant_id
+    )
 
 
 def register_team_member_routes(blueprint):
-    @blueprint.post(
-        '/for_party/<party_id>/tournaments/<uuid:tournament_id>/teams/<uuid:participant_id>/members/add'
+    blueprint.add_url_rule(
+        '/for_party/<party_id>/tournaments/<uuid:tournament_id>/teams/<uuid:participant_id>/members/add',
+        'team_member_add',
+        team_member_add,
+        methods=['POST'],
     )
-    @permission_required('tournament.manage')
-    def team_member_add(party_id, tournament_id, participant_id):
-        party = get_party_or_404(party_id)
-        tournament = _get_tournament_or_404(party.id, tournament_id)
 
-        form = AdminTeamMemberAddForm(request.form)
-        if not form.validate():
-            flash_error(gettext('Invalid team member data.'))
-            return redirect_to_participant_or_tournament_view(
-                party.id, tournament.id, participant_id
-            )
+    blueprint.add_url_rule(
+        '/for_party/<party_id>/tournaments/<uuid:tournament_id>/teams/<uuid:participant_id>/members/<uuid:member_user_id>/remove',
+        'team_member_remove',
+        team_member_remove,
+        methods=['POST'],
+    )
 
-        screen_name = form.screen_name.data.strip()
-        member_user = user_service.find_user_by_screen_name(screen_name)
-        if member_user is None:
-            flash_error(gettext('Unknown user.'))
-            return redirect_to_participant_or_tournament_view(
-                party.id, tournament.id, participant_id
-            )
 
-        match add_team_member_by_admin(
-            party.id,
-            tournament.id,
-            participant_id,
-            member_user,
-            g.user.as_user(),
-        ):
-            case Ok(_):
-                flash_success(gettext('Team member has been added.'))
-            case Err(message):
-                flash_error(message)
+@permission_required('tournament.manage')
+def team_captain_set(party_id, tournament_id, participant_id):
+    party = get_party_or_404(party_id)
+    tournament = _get_tournament_or_404(party.id, tournament_id)
 
+    raw_member_user_id = (request.form.get('member_user_id') or '').strip()
+    try:
+        member_user_id = UserID(UUID(raw_member_user_id))
+    except ValueError:
+        flash_error(gettext('Invalid team member.'))
         return redirect_to_participant_or_tournament_view(
             party.id, tournament.id, participant_id
         )
 
-    @blueprint.post(
-        '/for_party/<party_id>/tournaments/<uuid:tournament_id>/teams/<uuid:participant_id>/members/<uuid:member_user_id>/remove'
-    )
-    @permission_required('tournament.manage')
-    def team_member_remove(
-        party_id, tournament_id, participant_id, member_user_id
+    match assign_team_captain_by_admin(
+        party.id,
+        tournament.id,
+        participant_id,
+        member_user_id,
+        g.user.as_user(),
     ):
-        party = get_party_or_404(party_id)
-        tournament = _get_tournament_or_404(party.id, tournament_id)
+        case Ok(_):
+            flash_success(gettext('Team captain has been changed.'))
+        case Err(message):
+            flash_error(message)
 
-        match remove_team_member_by_admin(
-            party.id,
-            tournament.id,
-            participant_id,
-            member_user_id,
-            g.user.as_user(),
-        ):
-            case Ok(_):
-                flash_success(gettext('Team member has been removed.'))
-            case Err(message):
-                flash_error(message)
-
-        return redirect_to_participant_or_tournament_view(
-            party.id, tournament.id, participant_id
-        )
+    return redirect_to_participant_or_tournament_view(
+        party.id, tournament.id, participant_id
+    )
 
 
 def register_team_captain_routes(blueprint):
-    @blueprint.post(
-        '/for_party/<party_id>/tournaments/<uuid:tournament_id>/teams/<uuid:participant_id>/captain'
+    blueprint.add_url_rule(
+        '/for_party/<party_id>/tournaments/<uuid:tournament_id>/teams/<uuid:participant_id>/captain',
+        'team_captain_set',
+        team_captain_set,
+        methods=['POST'],
     )
-    @permission_required('tournament.manage')
-    def team_captain_set(party_id, tournament_id, participant_id):
-        party = get_party_or_404(party_id)
-        tournament = _get_tournament_or_404(party.id, tournament_id)
-
-        raw_member_user_id = (request.form.get('member_user_id') or '').strip()
-        try:
-            member_user_id = UserID(UUID(raw_member_user_id))
-        except ValueError:
-            flash_error(gettext('Invalid team member.'))
-            return redirect_to_participant_or_tournament_view(
-                party.id, tournament.id, participant_id
-            )
-
-        match assign_team_captain_by_admin(
-            party.id,
-            tournament.id,
-            participant_id,
-            member_user_id,
-            g.user.as_user(),
-        ):
-            case Ok(_):
-                flash_success(gettext('Team captain has been changed.'))
-            case Err(message):
-                flash_error(message)
-
-        return redirect_to_participant_or_tournament_view(
-            party.id, tournament.id, participant_id
-        )
