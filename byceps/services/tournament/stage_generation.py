@@ -148,17 +148,12 @@ def build_stage_generation_payload(
         return Err(ordered_participants_result.unwrap_err())
     ordered_participants = ordered_participants_result.unwrap()
 
-    resolved_stage_result = resolve_stage_builder_stage_for_generation(
-        setup.stage,
-        participant_count=len(ordered_participants),
+    resolved_setup_result = _resolve_builder_stage(
+        setup, len(ordered_participants)
     )
-    if resolved_stage_result.is_err():
-        return Err(resolved_stage_result.unwrap_err())
-    setup = StageGenerationSetup(
-        tournament=setup.tournament,
-        stage=resolved_stage_result.unwrap(),
-        engine=setup.engine,
-    )
+    if resolved_setup_result.is_err():
+        return Err(resolved_setup_result.unwrap_err())
+    setup = resolved_setup_result.unwrap()
 
     if _is_manual_flatout2_stage(setup.stage):
         return build_manual_flatout2_stage_generation_payload(
@@ -171,6 +166,26 @@ def build_stage_generation_payload(
         setup,
         ordered_participants,
         require_flatout2_hosts=require_flatout2_hosts,
+    )
+
+
+def _resolve_builder_stage(
+    setup: StageGenerationSetup, participant_count: int
+) -> Result[StageGenerationSetup, str]:
+    """Resolve the stage builder settings of the setup's stage for the
+    number of participants."""
+    resolved_stage_result = resolve_stage_builder_stage_for_generation(
+        setup.stage,
+        participant_count=participant_count,
+    )
+    if resolved_stage_result.is_err():
+        return Err(resolved_stage_result.unwrap_err())
+    return Ok(
+        StageGenerationSetup(
+            tournament=setup.tournament,
+            stage=resolved_stage_result.unwrap(),
+            engine=setup.engine,
+        )
     )
 
 
