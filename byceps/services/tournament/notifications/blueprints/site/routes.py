@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from flask import current_app, g, jsonify, render_template, request, url_for
 
+from byceps.services.party.models import PartyID
+from byceps.services.tournament.models import TournamentID
 from byceps.services.tournament.notifications.browser_push_service import (
     is_browser_push_enabled_for_party,
 )
@@ -34,6 +36,7 @@ from byceps.services.tournament.tournament_service import (
 from byceps.services.tournament.notifications.models import (
     BrowserPushSubscriptionData,
 )
+from byceps.services.user.models import UserID
 from byceps.util.views import login_required
 
 from .index_context import (
@@ -42,10 +45,12 @@ from .index_context import (
 )
 
 
-def get_involved_party_tournament_ids(party_id, user_id):
-    tournament_ids = [
+def get_involved_party_tournament_ids(
+    party_id: PartyID, user_id: UserID
+) -> set[TournamentID]:
+    tournament_ids = {
         tournament.id for tournament in get_tournaments_for_party(party_id)
-    ]
+    }
     return get_user_active_participation_tournament_ids(
         party_id,
         tournament_ids,
