@@ -25,6 +25,7 @@ from .models import (
     TournamentAdminID,
     TournamentID,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
 )
@@ -72,8 +73,7 @@ def set_tournament_admin_user_ids(
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='tournament',
-        object_id=tournament_id,
+        subject=AuditObject(object_type='tournament', object_id=tournament_id),
         action='tournament_admins_set',
         payload={
             'admin_user_ids': [

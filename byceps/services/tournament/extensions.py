@@ -12,7 +12,7 @@ core blueprints. For that it may provide these functions:
 - `register_admin(blueprint)`: called with the admin blueprint,
 - `register_site(blueprint)`: called with the site blueprint,
 - `get_timer_tasks()`: returns time-driven tasks (`timers.TimerTask`)
-  for the `run-tournament-timers` command.
+    for the `run-tournament-timers` command.
 
 Both are called while the blueprint is being set up, i.e. before it is
 registered on the application. An extension is active if its module is

@@ -11,6 +11,9 @@ round (see `stage_builder_helpers`).
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from typing import Any
+
 from flask_babel import gettext
 
 from byceps.services.tournament.blueprints.admin.stage_builder_flatout2_form import (
@@ -23,6 +26,16 @@ from byceps.services.tournament.flatout2 import (
     FLATOUT2_VEHICLE_SET_BY_MODE,
 )
 from byceps.util.result import Err, Ok, Result
+
+
+@dataclass(frozen=True, kw_only=True)
+class _RoundAssignmentInput:
+    """The submitted form and the limits of one round's assignments."""
+
+    request_form: Any
+    round_no: int
+    participant_ids_by_str: dict
+    max_players_per_match: int
 
 
 def _get_form_value(form, name: str) -> str:
@@ -61,12 +74,14 @@ def parse_flatout2_round_configuration(
     }
 
     assignments_result = _parse_match_assignments(
-        request_form,
-        round_no,
+        _RoundAssignmentInput(
+            request_form=request_form,
+            round_no=round_no,
+            participant_ids_by_str=participant_ids_by_str,
+            max_players_per_match=max_players_per_match,
+        ),
         match_count,
         round_races,
-        participant_ids_by_str,
-        max_players_per_match,
     )
     if assignments_result.is_err():
         return Err(assignments_result.unwrap_err())
@@ -169,24 +184,17 @@ def _parse_race(request_form, round_no: int, race_no: int) -> Result[dict, str]:
 
 
 def _parse_match_assignments(
-    request_form,
-    round_no: int,
+    round_input: _RoundAssignmentInput,
     match_count: int,
     round_races: list[dict],
-    participant_ids_by_str: dict,
-    max_players_per_match: int,
 ) -> Result[tuple[dict[str, dict], dict[tuple[int, int], dict]], str]:
+    round_no = round_input.round_no
     match_blueprints: dict[str, dict] = {}
     match_settings_by_round_and_match_no: dict[tuple[int, int], dict] = {}
     assigned_participant_ids_for_round: set[str] = set()
     for match_no in range(1, match_count + 1):
         slots_result = _parse_match_slots(
-            request_form,
-            round_no,
-            match_no,
-            max_players_per_match,
-            participant_ids_by_str,
-            assigned_participant_ids_for_round,
+            round_input, match_no, assigned_participant_ids_for_round
         )
         if slots_result.is_err():
             return Err(slots_result.unwrap_err())
@@ -218,18 +226,16 @@ def _parse_match_assignments(
 
 
 def _parse_match_slots(
-    request_form,
-    round_no: int,
+    round_input: _RoundAssignmentInput,
     match_no: int,
-    max_players_per_match: int,
-    participant_ids_by_str: dict,
     assigned_participant_ids_for_round: set[str],
 ) -> Result[tuple[list[str | None], list[str]], str]:
+    round_no = round_input.round_no
     participant_ids_for_match: list[str | None] = []
     real_participant_ids_for_match: list[str] = []
-    for slot_no in range(1, max_players_per_match + 1):
+    for slot_no in range(1, round_input.max_players_per_match + 1):
         raw_participant_id = _get_form_value(
-            request_form,
+            round_input.request_form,
             f'flatout2_participant_round_{round_no}_match_{match_no}_slot_{slot_no}',
         )
         if not raw_participant_id:
@@ -237,9 +243,8 @@ def _parse_match_slots(
             continue
         error = _get_slot_assignment_error(
             raw_participant_id,
-            round_no,
+            round_input,
             match_no,
-            participant_ids_by_str,
             real_participant_ids_for_match,
             assigned_participant_ids_for_round,
         )
@@ -254,13 +259,13 @@ def _parse_match_slots(
 
 def _get_slot_assignment_error(
     raw_participant_id: str,
-    round_no: int,
+    round_input: _RoundAssignmentInput,
     match_no: int,
-    participant_ids_by_str: dict,
     real_participant_ids_for_match: list[str],
     assigned_participant_ids_for_round: set[str],
 ) -> str | None:
-    if raw_participant_id not in participant_ids_by_str:
+    round_no = round_input.round_no
+    if raw_participant_id not in round_input.participant_ids_by_str:
         return gettext(
             'The participant assignment for round %(round_no)s, match %(match_no)s is invalid.',
             round_no=round_no,

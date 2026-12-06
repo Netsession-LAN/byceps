@@ -1,5 +1,5 @@
 /* FFA tournaments without a knockout tree: one card per match with the
-   standings (placement, team, kills). Used on the bracket page. */
+  standings (placement, team, kills). Used on the bracket page. */
 
 .tournament-match-overview-ffa-list {
   display: grid;

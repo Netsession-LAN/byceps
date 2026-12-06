@@ -8,6 +8,7 @@ group; the main stage then takes the best of each group.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
@@ -21,6 +22,7 @@ from byceps.util.uuid import generate_uuid7
 
 from .dbmodels import DbTournamentStage
 from .models import StageID, StageStatus, StageType, TournamentID
+from .models import AuditObject
 from .service_helpers import append_audit_log
 from .stage_builder_settings import BuilderGroupStageSpec
 
@@ -69,21 +71,81 @@ def shift_following_stages(
         db_other_stage.order_no += by
 
 
-def create_group_stage(
-    tournament_id: TournamentID,
+@dataclass(frozen=True, kw_only=True)
+class _GroupStageCreation:
+    db_preliminary_stage: DbTournamentStage
+    inherited_settings: dict[str, Any]
+    initiator: User
+    now: datetime
+
+
+def create_group_stages(
     db_stage: DbTournamentStage,
-    index: int,
-    group_stage_spec: BuilderGroupStageSpec,
-    *,
+    group_stage_specs: list[BuilderGroupStageSpec],
     preliminary_settings: dict[str, Any],
     initiator: User,
     now: datetime,
+) -> list[StageID]:
+    """Create one stage per group right after the preliminary."""
+    creation = _GroupStageCreation(
+        db_preliminary_stage=db_stage,
+        inherited_settings={
+            key: value
+            for key, value in preliminary_settings.items()
+            if key in INHERITED_SETTING_KEYS
+        },
+        initiator=initiator,
+        now=now,
+    )
+    return [
+        _create_group_stage(creation, index, group_stage_spec).id
+        for index, group_stage_spec in enumerate(group_stage_specs, start=1)
+    ]
+
+
+def _create_group_stage(
+    creation: _GroupStageCreation,
+    index: int,
+    group_stage_spec: BuilderGroupStageSpec,
 ) -> DbTournamentStage:
-    group_settings = {
-        key: value
-        for key, value in preliminary_settings.items()
-        if key in INHERITED_SETTING_KEYS
-    }
+    db_stage = creation.db_preliminary_stage
+    group_settings = _build_group_stage_settings(
+        creation.inherited_settings, db_stage, group_stage_spec
+    )
+    db_group_stage = DbTournamentStage(
+        StageID(generate_uuid7()),
+        db_stage.tournament_id,
+        db_stage.order_no + index,
+        StageType.round_robin_groups,
+        gettext(
+            'Preliminary round group %(label)s', label=group_stage_spec.label
+        ),
+        creation.now,
+        settings_json=group_settings,
+    )
+    db.session.add(db_group_stage)
+
+    append_audit_log(
+        actor_user_id=creation.initiator.id,
+        subject=AuditObject(object_type='stage', object_id=db_group_stage.id),
+        action='stage_created',
+        payload={
+            'type': StageType.round_robin_groups.value,
+            'name': db_group_stage.name,
+            'settings': group_settings,
+            'created_by_builder_materialization': True,
+        },
+        created_at=creation.now,
+    )
+    return db_group_stage
+
+
+def _build_group_stage_settings(
+    inherited_settings: dict[str, Any],
+    db_stage: DbTournamentStage,
+    group_stage_spec: BuilderGroupStageSpec,
+) -> dict[str, Any]:
+    group_settings = dict(inherited_settings)
     group_settings.update(
         {
             'group_count': 1,
@@ -98,33 +160,7 @@ def create_group_stage(
             ],
         }
     )
-    db_group_stage = DbTournamentStage(
-        StageID(generate_uuid7()),
-        tournament_id,
-        db_stage.order_no + index,
-        StageType.round_robin_groups,
-        gettext(
-            'Preliminary round group %(label)s', label=group_stage_spec.label
-        ),
-        now,
-        settings_json=group_settings,
-    )
-    db.session.add(db_group_stage)
-
-    append_audit_log(
-        actor_user_id=initiator.id,
-        object_type='stage',
-        object_id=db_group_stage.id,
-        action='stage_created',
-        payload={
-            'type': StageType.round_robin_groups.value,
-            'name': db_group_stage.name,
-            'settings': group_settings,
-            'created_by_builder_materialization': True,
-        },
-        created_at=now,
-    )
-    return db_group_stage
+    return group_settings
 
 
 def mark_preliminary_split(

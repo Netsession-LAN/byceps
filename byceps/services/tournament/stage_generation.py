@@ -7,7 +7,7 @@ Match generation of a stage: payload and preview (round titles, pairings).
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from typing import Any
 
 from flask_babel import gettext
@@ -21,7 +21,6 @@ from .checkin_service import check_generation_allowed
 from .dbmodels import (
     DbTournamentStage,
 )
-from .engines.base import StageEngine
 from .engines.registry import (
     find_stage_engine,
     get_stage_type_spec,
@@ -42,7 +41,6 @@ from .match_schedule import (
 )
 from .models import (
     Participant,
-    ParticipantID,
     Stage,
     StageID,
     StageType,
@@ -61,6 +59,7 @@ from .stage_builder_preview import (
 )
 from .stage_generation_base import (
     StageGenerationPayload,
+    StageGenerationSetup,
 )
 from .stage_generation_previews import (
     _build_generated_match_previews_by_round_no,
@@ -124,13 +123,6 @@ def preview_stage_match_generation(
     )
 
 
-@dataclass(frozen=True, kw_only=True)
-class _StageGenerationSetup:
-    tournament: Tournament
-    stage: Stage
-    engine: StageEngine
-
-
 def build_stage_generation_payload(
     party_id: PartyID,
     tournament_id: TournamentID,
@@ -148,40 +140,32 @@ def build_stage_generation_payload(
     if setup_result.is_err():
         return Err(setup_result.unwrap_err())
     setup = setup_result.unwrap()
-    tournament = setup.tournament
-    stage = setup.stage
-    engine = setup.engine
 
     ordered_participants_result = _select_ordered_generation_participants(
-        party_id, tournament_id, tournament, stage
+        party_id, tournament_id, setup.tournament, setup.stage
     )
     if ordered_participants_result.is_err():
         return Err(ordered_participants_result.unwrap_err())
     ordered_participants = ordered_participants_result.unwrap()
 
-    participant_ids = [participant.id for participant in ordered_participants]
     resolved_stage_result = resolve_stage_builder_stage_for_generation(
-        stage,
-        participant_count=len(participant_ids),
+        setup.stage,
+        participant_count=len(ordered_participants),
     )
     if resolved_stage_result.is_err():
         return Err(resolved_stage_result.unwrap_err())
-    stage = resolved_stage_result.unwrap()
+    setup = replace(setup, stage=resolved_stage_result.unwrap())
 
-    if _is_manual_flatout2_stage(stage):
+    if _is_manual_flatout2_stage(setup.stage):
         return build_manual_flatout2_stage_generation_payload(
-            tournament=tournament,
-            stage=stage,
-            engine=engine,
+            tournament=setup.tournament,
+            stage=setup.stage,
+            engine=setup.engine,
         )
 
     return _generate_stage_generation_payload(
-        tournament=tournament,
-        stage=stage,
-        engine=engine,
-        ordered_participants=ordered_participants,
-        participant_ids=participant_ids,
-        tournament_id=tournament_id,
+        setup,
+        ordered_participants,
         require_flatout2_hosts=require_flatout2_hosts,
     )
 
@@ -201,7 +185,7 @@ def _load_stage_generation_setup(
     stage_id: StageID,
     *,
     stage_settings_override: dict[str, Any] | None,
-) -> Result[_StageGenerationSetup, str]:
+) -> Result[StageGenerationSetup, str]:
     db_tournament = find_db_tournament_for_party(party_id, tournament_id)
     if db_tournament is None:
         return Err(gettext('Unknown tournament.'))
@@ -231,7 +215,7 @@ def _load_stage_generation_setup(
         )
 
     return Ok(
-        _StageGenerationSetup(tournament=tournament, stage=stage, engine=engine)
+        StageGenerationSetup(tournament=tournament, stage=stage, engine=engine)
     )
 
 
@@ -275,36 +259,32 @@ def _select_ordered_generation_participants(
 
 
 def _generate_stage_generation_payload(
+    setup: StageGenerationSetup,
+    participants: list[Participant],
     *,
-    tournament: Tournament,
-    stage: Stage,
-    engine: StageEngine,
-    ordered_participants: list[Participant],
-    participant_ids: list[ParticipantID],
-    tournament_id: TournamentID,
     require_flatout2_hosts: bool,
 ) -> Result[StageGenerationPayload, str]:
+    stage = setup.stage
+    engine = setup.engine
+    participant_ids = [participant.id for participant in participants]
+
     validation_result = engine.validate(stage, participant_ids)
     if validation_result.is_err():
         return Err(validation_result.unwrap_err())
 
     if stage.type == StageType.ffa_flatout2_single_elimination:
         return build_flatout2_stage_generation_payload(
-            tournament=tournament,
-            stage=stage,
-            engine=engine,
-            participants=ordered_participants,
-            tournament_id=tournament_id,
+            setup,
+            participants,
             require_hosts=require_flatout2_hosts,
         )
 
     if stage.type == StageType.swiss:
         return build_swiss_stage_generation_payload(
-            tournament=tournament,
+            tournament=setup.tournament,
             stage=stage,
             engine=engine,
-            participants=ordered_participants,
-            tournament_id=tournament_id,
+            participants=participants,
         )
 
     generation_result = engine.generate(stage, participant_ids)
@@ -313,10 +293,10 @@ def _generate_stage_generation_payload(
 
     return Ok(
         StageGenerationPayload(
-            tournament=tournament,
+            tournament=setup.tournament,
             stage=stage,
             engine=engine,
-            participants=ordered_participants,
+            participants=participants,
             match_specs=generation_result.unwrap(),
         )
     )

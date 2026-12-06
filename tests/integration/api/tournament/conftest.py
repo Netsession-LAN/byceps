@@ -19,6 +19,9 @@ from byceps.services.tournament import (
     tournament_service,
 )
 from byceps.services.tournament.models import RegistrationMode
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 from tests.helpers import generate_token
 
@@ -51,17 +54,19 @@ def make_live_tourney(
         tournament = tournament_service.create_tournament(
             party.id,
             'tournament-api-' + generate_token().lower(),
-            'NS API ' + stage_type.value,
-            mode,
-            RegistrationMode.solo,
             admin_user,
+            TournamentFieldValues(
+                title='NS API ' + stage_type.value,
+                mode=mode,
+                registration_mode=RegistrationMode.solo,
+            ),
         ).unwrap()
         stage = stage_service.create_stage(
             party.id,
             tournament.id,
-            stage_type,
-            'Stage',
-            settings or {},
+            stage_service.StageDetails(
+                type=stage_type, name='Stage', settings=settings or {}
+            ),
             admin_user,
         ).unwrap()
         category = make_ticket_category(party.id, 'NS-API-' + generate_token())

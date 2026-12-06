@@ -11,6 +11,9 @@ from byceps.services.tournament.models import (
     RegistrationMode,
     TournamentMode,
 )
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 from tests.helpers import generate_token, http_client
 
@@ -21,10 +24,12 @@ def test_anonymous_user_can_view_tournaments_and_details(
     create_result = tournament_service.create_tournament(
         party.id,
         'tournament-public-' + generate_token().lower(),
-        'NS Public Visibility',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         admin_user,
+        TournamentFieldValues(
+            title='NS Public Visibility',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
     )
     assert create_result.is_ok()
     tournament = create_result.unwrap()
@@ -87,10 +92,12 @@ def test_tournaments_are_grouped_by_category_on_index(
     main_tourney_result = tournament_service.create_tournament(
         party.id,
         'tournament-main-ui-' + generate_token().lower(),
-        'Main UI Cup',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         admin_user,
+        TournamentFieldValues(
+            title='Main UI Cup',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
         category_id=main_category.id,
     )
     assert main_tourney_result.is_ok()
@@ -98,10 +105,12 @@ def test_tournaments_are_grouped_by_category_on_index(
     side_tourney_result = tournament_service.create_tournament(
         party.id,
         'tournament-side-ui-' + generate_token().lower(),
-        'Side UI Cup',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         admin_user,
+        TournamentFieldValues(
+            title='Side UI Cup',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
         category_id=side_category.id,
     )
     assert side_tourney_result.is_ok()
@@ -121,10 +130,12 @@ def test_anonymous_user_cannot_register(site_app, party, admin_user):
     create_result = tournament_service.create_tournament(
         party.id,
         'tournament-anon-register-' + generate_token().lower(),
-        'NS Anonymous Register Forbidden',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         admin_user,
+        TournamentFieldValues(
+            title='NS Anonymous Register Forbidden',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
     )
     assert create_result.is_ok()
     tournament = create_result.unwrap()

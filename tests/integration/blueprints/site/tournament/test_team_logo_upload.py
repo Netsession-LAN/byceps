@@ -14,6 +14,9 @@ from byceps.services.tournament.models import (
     RegistrationMode,
     TournamentMode,
 )
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 from tests.helpers import generate_token, http_client, log_in_user
 
@@ -31,12 +34,14 @@ def test_user_without_ticket_cannot_store_a_team_logo(
     tournament = tournament_service.create_tournament(
         party.id,
         'tournament-logo-' + generate_token().lower(),
-        'NS Logo',
-        TournamentMode.duel,
-        RegistrationMode.team_captain_managed,
         admin_user,
-        team_size=2,
-        substitute_count=0,
+        TournamentFieldValues(
+            title='NS Logo',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.team_captain_managed,
+            team_size=2,
+            substitute_count=0,
+        ),
     ).unwrap()
     stranger = make_user('NS_LogoStranger_' + generate_token())  # no ticket
 

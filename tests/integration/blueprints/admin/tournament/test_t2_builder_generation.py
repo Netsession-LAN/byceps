@@ -4,7 +4,12 @@ boxes, generation summaries and generating them in order."""
 import pytest
 
 from byceps.services.tournament import stage_builder_service
-from byceps.services.tournament.models import StageType, TournamentMode
+from byceps.services.tournament.models import (
+    StageBuilderStructure,
+    StageType,
+    TournamentMode,
+)
+from byceps.services.tournament.stage_builder_timing import StageTiming
 
 from tests.integration.blueprints.admin.tournament import conftest_t2
 from tests.integration.blueprints.admin.tournament.conftest_t2 import (
@@ -14,7 +19,7 @@ from tests.integration.blueprints.admin.tournament.conftest_t2 import (
     page_text,
     pop_flashes,
     publish,
-    report_open_duel_matches,
+    report_all_open_duel_matches,
     tournament_path,
 )
 
@@ -32,22 +37,21 @@ tourney_app = conftest_t2.tourney_app
 @pytest.fixture(scope='module')
 def build_plan(manager):
     def _wrapper(tournament, main_stage_type, main_stage_size, **kwargs):
-        kwargs.setdefault('max_players_per_match', None)
-        kwargs.setdefault('preliminary_type', None)
-        kwargs.setdefault('round_robin_builder_mode', None)
-        kwargs.setdefault('round_robin_group_count', None)
-        kwargs.setdefault('swiss_threshold', None)
         return stage_builder_service.build_stage_builder_plan(
             tournament.party_id,
             tournament.id,
-            generation_basis='ready',
-            main_stage_type=main_stage_type,
-            main_stage_size=main_stage_size,
-            match_duration_minutes=None,
-            max_matches_per_round=None,
-            break_between_rounds_minutes=None,
-            initiator=manager,
-            **kwargs,
+            StageBuilderStructure(
+                generation_basis='ready',
+                main_stage_type=main_stage_type,
+                main_stage_size=main_stage_size,
+                **kwargs,
+            ),
+            StageTiming(
+                match_duration_minutes=None,
+                max_matches_per_round=None,
+                break_between_rounds_minutes=None,
+            ),
+            manager,
         ).unwrap()
 
     return _wrapper
@@ -138,8 +142,7 @@ def test_round_robin_preliminary_then_main_stage(
     assert 'Vorrunde Gruppe A' in page_text(view)
 
     publish(tournament, manager)
-    while report_open_duel_matches(manager_client, tournament, groups):
-        pass
+    report_all_open_duel_matches(manager_client, tournament, groups)
 
     body = _page(manager_client, tournament, main, 'generate')
     assert 'manual_seed_' not in body

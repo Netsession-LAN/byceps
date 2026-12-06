@@ -19,7 +19,10 @@ from byceps.services.tournament.tournament_service import (
 )
 
 from .timetable_agenda_days import _build_agenda_days
-from .timetable_tournament_agenda import _collect_tournament_agenda
+from .timetable_tournament_agenda import (
+    _collect_tournament_agenda,
+    TimetableAxis,
+)
 
 
 def build_party_timetable(
@@ -34,6 +37,7 @@ def build_party_timetable(
         party, selected_day
     )
 
+    axis = TimetableAxis(starts_at=axis_start, ends_at=axis_end)
     tournaments = _get_sorted_party_tournaments(party)
 
     agenda_items_by_day: dict[date, list[dict[str, Any]]] = defaultdict(list)
@@ -42,8 +46,7 @@ def build_party_timetable(
         _collect_tournament_agenda(
             party,
             tournament,
-            axis_start,
-            axis_end,
+            axis,
             agenda_items_by_day,
             unscheduled_tournaments,
         )

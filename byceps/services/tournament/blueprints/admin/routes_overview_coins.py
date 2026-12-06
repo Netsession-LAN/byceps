@@ -79,69 +79,88 @@ def _build_coins_index_context(
     }
 
 
-def register_coin_routes(blueprint) -> None:
-    @blueprint.get('/for_party/<party_id>/coins')
-    @permission_required('tournament.view')
-    @templated('admin/tournament/coins/index')
-    def coins_index(
-        party_id, erroneous_settings_form=None, erroneous_adjustment_form=None
+@permission_required('tournament.view')
+@templated('admin/tournament/coins/index')
+def coins_index(
+    party_id, erroneous_settings_form=None, erroneous_adjustment_form=None
+):
+    party = get_party_or_404(party_id)
+    return _build_coins_index_context(
+        party, erroneous_settings_form, erroneous_adjustment_form
+    )
+
+
+@permission_required('tournament.manage')
+def coins_update(party_id):
+    party = get_party_or_404(party_id)
+    form = CoinSettingsForm(request.form)
+    if not form.validate():
+        flash_error(gettext('Coin settings could not be saved.'))
+        return coins_index(party.id, erroneous_settings_form=form)
+
+    category_coin_amounts = parse_category_coin_amounts(party.id)
+    if category_coin_amounts is None:
+        return coins_index(party.id, erroneous_settings_form=form)
+
+    if not configure_coin_settings(party.id, form, category_coin_amounts):
+        return coins_index(party.id, erroneous_settings_form=form)
+
+    return redirect_to('.coins_index', party_id=party.id)
+
+
+@permission_required('tournament.manage')
+def coins_adjust(party_id):
+    party = get_party_or_404(party_id)
+    form = CoinAdjustmentForm(request.form)
+    if not form.validate():
+        flash_error(gettext('Coin adjustment could not be saved.'))
+        return coins_index(
+            party.id,
+            erroneous_adjustment_form=form,
+        )
+
+    user = user_service.find_user_by_screen_name(form.screen_name.data.strip())
+    if user is None:
+        flash_error(gettext('The specified user was not found.'))
+        return coins_index(
+            party.id,
+            erroneous_adjustment_form=form,
+        )
+
+    amount_delta = parse_amount_delta(form)
+    if amount_delta is None or not adjust_user_coins(
+        party.id, user, amount_delta, form
     ):
-        party = get_party_or_404(party_id)
-        return _build_coins_index_context(
-            party, erroneous_settings_form, erroneous_adjustment_form
+        return coins_index(
+            party.id,
+            erroneous_adjustment_form=form,
         )
 
-    @blueprint.post('/for_party/<party_id>/coins')
-    @permission_required('tournament.manage')
-    def coins_update(party_id):
-        party = get_party_or_404(party_id)
-        form = CoinSettingsForm(request.form)
-        if not form.validate():
-            flash_error(gettext('Coin settings could not be saved.'))
-            return coins_index(party.id, erroneous_settings_form=form)
+    return redirect_to(
+        '.coins_index',
+        party_id=party.id,
+        screen_name=user.screen_name,
+    )
 
-        category_coin_amounts = parse_category_coin_amounts(party.id)
-        if category_coin_amounts is None:
-            return coins_index(party.id, erroneous_settings_form=form)
 
-        if not configure_coin_settings(party.id, form, category_coin_amounts):
-            return coins_index(party.id, erroneous_settings_form=form)
+def register_coin_routes(blueprint) -> None:
+    blueprint.add_url_rule(
+        '/for_party/<party_id>/coins',
+        'coins_index',
+        coins_index,
+        methods=['GET'],
+    )
 
-        return redirect_to('.coins_index', party_id=party.id)
+    blueprint.add_url_rule(
+        '/for_party/<party_id>/coins',
+        'coins_update',
+        coins_update,
+        methods=['POST'],
+    )
 
-    @blueprint.post('/for_party/<party_id>/coins/adjust')
-    @permission_required('tournament.manage')
-    def coins_adjust(party_id):
-        party = get_party_or_404(party_id)
-        form = CoinAdjustmentForm(request.form)
-        if not form.validate():
-            flash_error(gettext('Coin adjustment could not be saved.'))
-            return coins_index(
-                party.id,
-                erroneous_adjustment_form=form,
-            )
-
-        user = user_service.find_user_by_screen_name(
-            form.screen_name.data.strip()
-        )
-        if user is None:
-            flash_error(gettext('The specified user was not found.'))
-            return coins_index(
-                party.id,
-                erroneous_adjustment_form=form,
-            )
-
-        amount_delta = parse_amount_delta(form)
-        if amount_delta is None or not adjust_user_coins(
-            party.id, user, amount_delta, form
-        ):
-            return coins_index(
-                party.id,
-                erroneous_adjustment_form=form,
-            )
-
-        return redirect_to(
-            '.coins_index',
-            party_id=party.id,
-            screen_name=user.screen_name,
-        )
+    blueprint.add_url_rule(
+        '/for_party/<party_id>/coins/adjust',
+        'coins_adjust',
+        coins_adjust,
+        methods=['POST'],
+    )

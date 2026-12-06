@@ -44,6 +44,7 @@ from .models import (
 from .participant_state import (
     find_db_active_participant_for_user,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
     db_participant_to_model,
@@ -80,7 +81,7 @@ def register_user(
         )
 
     entry_error = validate_user_can_enter_tournament(
-        party_id, tournament_id, tournament, user.id, check_capacity=True
+        tournament, user.id, check_capacity=True
     )
     if entry_error is not None:
         return Err(entry_error)
@@ -100,6 +101,18 @@ def register_user(
         tournament_id, tournament, user, now
     )
 
+    _record_participant_registered(tournament_id, user, db_participant, now)
+
+    db.session.commit()
+    return Ok(db_participant_to_model(db_participant))
+
+
+def _record_participant_registered(
+    tournament_id: TournamentID,
+    user: User,
+    db_participant: DbTournamentParticipant,
+    now: datetime,
+) -> None:
     participant_registered.send(
         None,
         tournament_id=tournament_id,
@@ -109,15 +122,13 @@ def register_user(
     )
     append_audit_log(
         actor_user_id=user.id,
-        object_type='participant',
-        object_id=db_participant.id,
+        subject=AuditObject(
+            object_type='participant', object_id=db_participant.id
+        ),
         action='participant_registered',
         payload={'tournament_id': str(tournament_id)},
         created_at=now,
     )
-
-    db.session.commit()
-    return Ok(db_participant_to_model(db_participant))
 
 
 def _add_participant_for_registering_user(
@@ -176,26 +187,28 @@ def deregister_user(
         return Err(gettext('You are not registered for this tournament.'))
 
     now = datetime.utcnow()
+    return _deregister_participant(tournament, db_participant, user, now)
 
+
+def _deregister_participant(
+    tournament: Tournament,
+    db_participant: DbTournamentParticipant,
+    user: User,
+    now: datetime,
+) -> Result[None, str]:
     # Solo participant: drop the entry and cancel registration.
     if db_participant.type == ParticipantType.user.value:
-        _deregister_solo_participant(
-            party_id, tournament_id, tournament, db_participant, user, now
-        )
+        _deregister_solo_participant(tournament, db_participant, user, now)
         return Ok(None)
 
     # Team participant.
     if db_participant.manager_user_id == user.id:
         # Captain leaving: drop whole team from this tournament.
-        _deregister_team_by_captain(
-            party_id, tournament_id, tournament, db_participant, user, now
-        )
+        _deregister_team_by_captain(tournament, db_participant, user, now)
         return Ok(None)
 
     # Non-captain team member: remove membership only.
-    return _leave_team_as_member(
-        party_id, tournament_id, tournament, db_participant, user, now
-    )
+    return _leave_team_as_member(tournament, db_participant, user, now)
 
 
 def _get_deregistration_status_error(tournament: Tournament) -> str | None:
@@ -221,8 +234,6 @@ def _get_deregistration_status_error(tournament: Tournament) -> str | None:
 
 
 def _deregister_solo_participant(
-    party_id: PartyID,
-    tournament_id: TournamentID,
     tournament: Tournament,
     db_participant: DbTournamentParticipant,
     user: User,
@@ -230,18 +241,19 @@ def _deregister_solo_participant(
 ) -> None:
     db_participant.status = ParticipantStatus.dropped.value
     set_registration_state_for_user(
-        tournament_id, user.id, RegistrationState.canceled
+        tournament.id, user.id, RegistrationState.canceled
     )
     refund_coins_for_tournament_registration_if_available(
-        party_id,
+        tournament.party_id,
         tournament,
         user.id,
         created_by_user_id=user.id,
     )
     append_audit_log(
         actor_user_id=user.id,
-        object_type='participant',
-        object_id=db_participant.id,
+        subject=AuditObject(
+            object_type='participant', object_id=db_participant.id
+        ),
         action='participant_deregistered',
         payload={'reason_code': 'self_deregister'},
         created_at=now,
@@ -250,8 +262,6 @@ def _deregister_solo_participant(
 
 
 def _deregister_team_by_captain(
-    party_id: PartyID,
-    tournament_id: TournamentID,
     tournament: Tournament,
     db_participant: DbTournamentParticipant,
     user: User,
@@ -263,15 +273,19 @@ def _deregister_team_by_captain(
     )
     for member_user_id in member_user_ids:
         set_registration_state_for_user(
-            tournament_id, member_user_id, RegistrationState.canceled
+            tournament.id, member_user_id, RegistrationState.canceled
         )
         refund_coins_for_tournament_registration_if_available(
-            party_id, tournament, member_user_id, created_by_user_id=user.id
+            tournament.party_id,
+            tournament,
+            member_user_id,
+            created_by_user_id=user.id,
         )
     append_audit_log(
         actor_user_id=user.id,
-        object_type='participant',
-        object_id=db_participant.id,
+        subject=AuditObject(
+            object_type='participant', object_id=db_participant.id
+        ),
         action='team_deregistered_by_captain',
         payload={'reason_code': 'captain_deregister'},
         created_at=now,
@@ -280,8 +294,6 @@ def _deregister_team_by_captain(
 
 
 def _leave_team_as_member(
-    party_id: PartyID,
-    tournament_id: TournamentID,
     tournament: Tournament,
     db_participant: DbTournamentParticipant,
     user: User,
@@ -298,18 +310,19 @@ def _leave_team_as_member(
 
     db.session.delete(db_member)
     set_registration_state_for_user(
-        tournament_id, user.id, RegistrationState.canceled
+        tournament.id, user.id, RegistrationState.canceled
     )
     refund_coins_for_tournament_registration_if_available(
-        party_id, tournament, user.id, created_by_user_id=user.id
+        tournament.party_id, tournament, user.id, created_by_user_id=user.id
     )
     reset_ready_if_incomplete(
         db_participant, tournament.team_size, tournament.substitute_count
     )
     append_audit_log(
         actor_user_id=user.id,
-        object_type='participant',
-        object_id=db_participant.id,
+        subject=AuditObject(
+            object_type='participant', object_id=db_participant.id
+        ),
         action='team_member_left',
         payload={'member_user_id': str(user.id)},
         created_at=now,

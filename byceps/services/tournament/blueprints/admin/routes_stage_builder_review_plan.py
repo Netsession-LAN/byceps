@@ -22,7 +22,11 @@ from byceps.services.party.models import Party
 from byceps.services.tournament.blueprints.admin.wizard_helpers import (
     clear_stage_builder_wizard_state,
 )
-from byceps.services.tournament.models import StageType
+from byceps.services.tournament.models import (
+    StageBuilderStructure,
+    StageType,
+)
+from byceps.services.tournament.stage_builder_timing import StageTiming
 from byceps.util.framework.flash import flash_error, flash_success
 from byceps.util.result import Err, Ok, Result
 from byceps.util.views import redirect_to
@@ -35,10 +39,10 @@ _PRELIMINARY_STEP = '.stage_builder_wizard_preliminary'
 type ReviewPlanError = tuple[str, str]
 
 
-def parse_review_plan_kwargs(
+def parse_review_plan(
     state: dict,
-) -> Result[dict[str, Any], ReviewPlanError]:
-    """Return the plan arguments taken from the wizard state."""
+) -> Result[tuple[StageBuilderStructure, StageTiming], ReviewPlanError]:
+    """Return the planned structure and timing taken from the wizard state."""
     try:
         generation_basis = str(state.get('generation_basis') or '').strip()
         main_stage_type = StageType(state['main_stage_type'])
@@ -55,23 +59,22 @@ def parse_review_plan_kwargs(
         return Err(preliminary_result.unwrap_err())
 
     preliminary_type, swiss_threshold = preliminary_result.unwrap()
-    return Ok(
-        {
-            'generation_basis': generation_basis,
-            'main_stage_type': main_stage_type,
-            'main_stage_size': main_stage_size,
-            'max_players_per_match': max_players_result.unwrap(),
-            'preliminary_type': preliminary_type,
-            'round_robin_builder_mode': state.get('round_robin_builder_mode'),
-            'round_robin_group_count': state.get('round_robin_group_count'),
-            'swiss_threshold': swiss_threshold,
-            'match_duration_minutes': state.get('match_duration_minutes'),
-            'max_matches_per_round': state.get('max_matches_per_round'),
-            'break_between_rounds_minutes': state.get(
-                'break_between_rounds_minutes'
-            ),
-        }
+    structure = StageBuilderStructure(
+        generation_basis=generation_basis,
+        main_stage_type=main_stage_type,
+        main_stage_size=main_stage_size,
+        max_players_per_match=max_players_result.unwrap(),
+        preliminary_type=preliminary_type,
+        round_robin_builder_mode=state.get('round_robin_builder_mode'),
+        round_robin_group_count=state.get('round_robin_group_count'),
+        swiss_threshold=swiss_threshold,
     )
+    timing = StageTiming(
+        match_duration_minutes=state.get('match_duration_minutes'),
+        max_matches_per_round=state.get('max_matches_per_round'),
+        break_between_rounds_minutes=state.get('break_between_rounds_minutes'),
+    )
+    return Ok((structure, timing))
 
 
 def _parse_max_players_per_match(

@@ -41,6 +41,10 @@ from .blueprint import blueprint
 from .common import _get_tournament_or_404
 
 
+_VIEW_TEAM = '.view_team'
+_CREATE_TEAM_FORM = '.create_team_form'
+
+
 @blueprint.post('/<slug>/teams/join')
 @login_required
 def join_team(slug):
@@ -48,7 +52,7 @@ def join_team(slug):
     form = TeamJoinForm(request.form)
     if not form.validate():
         flash_error(gettext('Invalid invite code.'))
-        return redirect_to('.create_team_form', slug=slug)
+        return redirect_to(_CREATE_TEAM_FORM, slug=slug)
 
     user = user_service.get_user(g.user.id)
     result = join_team_by_invite_code(
@@ -57,11 +61,11 @@ def join_team(slug):
     if result.is_ok():
         flash_success(gettext('You have joined the team.'))
         team = result.unwrap()
-        return redirect_to('.view_team', slug=slug, participant_id=team.id)
+        return redirect_to(_VIEW_TEAM, slug=slug, participant_id=team.id)
     else:
         flash_error(result.unwrap_err())
 
-    return redirect_to('.create_team_form', slug=slug)
+    return redirect_to(_CREATE_TEAM_FORM, slug=slug)
 
 
 @blueprint.post('/<slug>/teams/<uuid:participant_id>/invite-code/regenerate')
@@ -81,7 +85,7 @@ def regenerate_team_invite_code(slug, participant_id):
     else:
         flash_error(result.unwrap_err())
 
-    return redirect_to('.view_team', slug=slug, participant_id=participant_id)
+    return redirect_to(_VIEW_TEAM, slug=slug, participant_id=participant_id)
 
 
 @blueprint.post(
@@ -104,7 +108,7 @@ def remove_team_member(slug, participant_id, member_user_id):
     else:
         flash_error(result.unwrap_err())
 
-    return redirect_to('.view_team', slug=slug, participant_id=participant_id)
+    return redirect_to(_VIEW_TEAM, slug=slug, participant_id=participant_id)
 
 
 @blueprint.post(
@@ -127,7 +131,7 @@ def assign_team_captain(slug, participant_id, member_user_id):
     else:
         flash_error(result.unwrap_err())
 
-    return redirect_to('.view_team', slug=slug, participant_id=participant_id)
+    return redirect_to(_VIEW_TEAM, slug=slug, participant_id=participant_id)
 
 
 @blueprint.post('/<slug>/teams/<uuid:participant_id>/members/add')
@@ -137,17 +141,13 @@ def add_team_member(slug, participant_id):
     form = TeamMemberAddForm(request.form)
     if not form.validate():
         flash_error(gettext('Invalid team member data.'))
-        return redirect_to(
-            '.view_team', slug=slug, participant_id=participant_id
-        )
+        return redirect_to(_VIEW_TEAM, slug=slug, participant_id=participant_id)
 
     screen_name = form.screen_name.data.strip()
     member_user = user_service.find_user_by_screen_name(screen_name)
     if member_user is None:
         flash_error(gettext('Unknown user.'))
-        return redirect_to(
-            '.view_team', slug=slug, participant_id=participant_id
-        )
+        return redirect_to(_VIEW_TEAM, slug=slug, participant_id=participant_id)
 
     user = user_service.get_user(g.user.id)
     result = add_team_member_by_captain(
@@ -162,7 +162,7 @@ def add_team_member(slug, participant_id):
     else:
         flash_error(result.unwrap_err())
 
-    return redirect_to('.view_team', slug=slug, participant_id=participant_id)
+    return redirect_to(_VIEW_TEAM, slug=slug, participant_id=participant_id)
 
 
 @blueprint.post('/<slug>/teams/<uuid:participant_id>/ready')
@@ -184,4 +184,4 @@ def set_team_ready_state(slug, participant_id):
     else:
         flash_error(result.unwrap_err())
 
-    return redirect_to('.view_team', slug=slug, participant_id=participant_id)
+    return redirect_to(_VIEW_TEAM, slug=slug, participant_id=participant_id)

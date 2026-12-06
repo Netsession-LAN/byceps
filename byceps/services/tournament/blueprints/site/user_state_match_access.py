@@ -11,6 +11,9 @@ in a match.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from typing import Any
+
 from flask_babel import gettext
 
 from byceps.services.tournament.models import (
@@ -39,29 +42,37 @@ def _is_match_managed_by_user(slots, participants_by_id, user_id) -> bool:
     )
 
 
+@dataclass(frozen=True, kw_only=True)
+class MatchResultReporter:
+    """The user who wants to report a match result."""
+
+    user_id: Any
+    is_admin_or_referee: bool
+    admin_only: bool = False
+
+
 def can_user_report_match_result(
-    user_id,
+    reporter: MatchResultReporter,
     tournament,
     match,
     slots,
     participants_by_id,
-    *,
-    is_admin_or_referee: bool,
-    admin_only: bool = False,
 ) -> bool:
     if not _is_match_open_for_reports(tournament, match):
         return False
 
-    if is_admin_or_referee:
+    if reporter.is_admin_or_referee:
         return True
 
-    if admin_only:
+    if reporter.admin_only:
         return False
 
     if tournament.mode == TournamentMode.ffa:
         return False
 
-    return _is_match_managed_by_user(slots, participants_by_id, user_id)
+    return _is_match_managed_by_user(
+        slots, participants_by_id, reporter.user_id
+    )
 
 
 def format_open_match_participant_name(slot, *, participants_by_id) -> str:

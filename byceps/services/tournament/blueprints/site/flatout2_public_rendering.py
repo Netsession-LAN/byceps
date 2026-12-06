@@ -21,6 +21,10 @@ from .flatout2_round_helpers import (
     merge_flatout2_missing_bracket_rounds,
     merge_flatout2_missing_match_rounds,
 )
+from .match_render_data import FfaBracketRenderData, MatchRenderData
+from .presentation_helpers import _build_round_time_range_label
+from .round_based_public_rendering import _get_score_display
+from .stage_render_grouping import group_matches_by_round
 
 
 def _build_round_titles_by_round_no(stage) -> dict[int, str]:
@@ -39,47 +43,27 @@ def _has_winner(result) -> bool:
 
 
 def _build_flatout2_match_row(
-    stage,
-    round_no,
-    match,
-    slots_by_match_id,
-    results_by_match_id,
-    participants_by_id,
-    users_by_id,
-    match_labels_by_id,
-    skipped_match_ids,
-    *,
-    build_participant_data,
-    parse_slot_scores,
-    get_placement_by_slot_no,
-    get_score_display,
+    stage, round_no, match, data: MatchRenderData
 ) -> dict:
     current_host_participant_id = get_flatout2_host_participant_id(match)
     slots = sorted(
-        slots_by_match_id.get(match.id, []),
+        data.slots_by_match_id.get(match.id, []),
         key=lambda slot: slot.slot_no,
     )
-    result = results_by_match_id.get(match.id)
+    result = data.results_by_match_id.get(match.id)
     participants = _build_flatout2_match_participants(
-        slots,
-        result,
-        participants_by_id,
-        users_by_id,
-        current_host_participant_id,
-        build_participant_data=build_participant_data,
-        parse_slot_scores=parse_slot_scores,
-        get_placement_by_slot_no=get_placement_by_slot_no,
+        slots, result, data, current_host_participant_id
     )
     return {
         'match': match,
-        'match_label': match_labels_by_id.get(
+        'match_label': data.match_labels_by_id.get(
             match.id,
             _build_default_match_label(match),
         ),
         'participants': participants,
-        'score_display': get_score_display(result),
+        'score_display': _get_score_display(result),
         'has_result': _has_winner(result),
-        'is_struck': match.id in skipped_match_ids,
+        'is_struck': match.id in data.skipped_match_ids,
         'show_kills': False,
         'host_participant_id': current_host_participant_id,
         'host_name': _find_host_participant_name(participants),
@@ -99,24 +83,7 @@ def _build_stage_section(stage, rounds) -> dict:
     }
 
 
-def build_flatout2_match_section(
-    stage,
-    stage_matches,
-    slots_by_match_id,
-    results_by_match_id,
-    participants_by_id,
-    users_by_id,
-    match_labels_by_id,
-    skipped_match_ids,
-    stage_duration_minutes_by_id,
-    *,
-    group_matches_by_round,
-    build_participant_data,
-    parse_slot_scores,
-    get_placement_by_slot_no,
-    get_score_display,
-    build_round_time_range_label,
-):
+def build_flatout2_match_section(stage, stage_matches, data: MatchRenderData):
     grouped_rounds = group_matches_by_round(stage_matches)
     round_titles_by_round_no = _build_round_titles_by_round_no(stage)
 
@@ -128,19 +95,7 @@ def build_flatout2_match_section(
         )
         rows = [
             _build_flatout2_match_row(
-                stage,
-                round_data['round_no'],
-                match,
-                slots_by_match_id,
-                results_by_match_id,
-                participants_by_id,
-                users_by_id,
-                match_labels_by_id,
-                skipped_match_ids,
-                build_participant_data=build_participant_data,
-                parse_slot_scores=parse_slot_scores,
-                get_placement_by_slot_no=get_placement_by_slot_no,
-                get_score_display=get_score_display,
+                stage, round_data['round_no'], match, data
             )
             for match in matches_in_round
         ]
@@ -152,9 +107,9 @@ def build_flatout2_match_section(
                 'display_title': round_titles_by_round_no.get(
                     round_data['round_no']
                 ),
-                'time_range_label': build_round_time_range_label(
+                'time_range_label': _build_round_time_range_label(
                     matches_in_round,
-                    stage_duration_minutes_by_id,
+                    data.stage_duration_minutes_by_id,
                 ),
                 'rows': rows,
             }
@@ -186,28 +141,21 @@ def _find_host_slot_participant_name(
 
 
 def _build_flatout2_bracket_item(
-    index: int,
-    match,
-    slots_by_match_id,
-    results_by_match_id,
-    match_labels_by_id,
-    *,
-    source_match_id_by_slot_id,
-    get_score_display,
+    index: int, match, data: FfaBracketRenderData
 ) -> dict:
     slots = sorted(
-        slots_by_match_id.get(match.id, []),
+        data.slots_by_match_id.get(match.id, []),
         key=lambda slot: slot.slot_no,
     )
-    result = results_by_match_id.get(match.id)
+    result = data.results_by_match_id.get(match.id)
     current_host_participant_id = get_flatout2_host_participant_id(match)
     source_match_ids = collect_source_match_ids(
-        slots, source_match_id_by_slot_id
+        slots, data.source_match_id_by_slot_id
     )
 
     return {
         'match': match,
-        'match_label': match_labels_by_id.get(
+        'match_label': data.match_labels_by_id.get(
             match.id,
             _build_default_match_label(match),
         ),
@@ -217,7 +165,7 @@ def _build_flatout2_bracket_item(
         'slot_capacity': len(slots),
         'source_match_ids': source_match_ids,
         'has_result': _has_winner(result),
-        'score_display': get_score_display(result),
+        'score_display': _get_score_display(result),
         'round_match_index': index,
         'host_name': _find_host_slot_participant_name(
             slots, current_host_participant_id
@@ -226,15 +174,7 @@ def _build_flatout2_bracket_item(
 
 
 def build_flatout2_bracket_section(
-    stage,
-    stage_matches,
-    slots_by_match_id,
-    results_by_match_id,
-    match_labels_by_id,
-    *,
-    group_matches_by_round,
-    source_match_id_by_slot_id,
-    get_score_display,
+    stage, stage_matches, data: FfaBracketRenderData
 ):
     grouped_rounds = group_matches_by_round(stage_matches)
     round_titles_by_round_no = _build_round_titles_by_round_no(stage)
@@ -242,15 +182,7 @@ def build_flatout2_bracket_section(
     rounds = []
     for round_data in grouped_rounds:
         items = [
-            _build_flatout2_bracket_item(
-                index,
-                match,
-                slots_by_match_id,
-                results_by_match_id,
-                match_labels_by_id,
-                source_match_id_by_slot_id=source_match_id_by_slot_id,
-                get_score_display=get_score_display,
-            )
+            _build_flatout2_bracket_item(index, match, data)
             for index, match in enumerate(
                 sorted(round_data['matches'], key=lambda item: item.match_no)
             )

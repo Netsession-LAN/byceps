@@ -24,6 +24,9 @@ from byceps.services.tournament.blueprints.admin.stage_builder_flatout2_form imp
     get_flatout2_max_players_per_match,
     get_list_setting,
 )
+from byceps.services.tournament.blueprints.admin.stage_builder_flatout2_match_state import (
+    Flatout2StateInput,
+)
 from byceps.services.tournament.blueprints.admin.stage_builder_flatout2_round_state import (
     build_flatout2_round_state,
 )
@@ -148,18 +151,20 @@ def build_flatout2_generation_state(
     participant_choice_values = {
         choice['value'] for choice in participant_choices
     }
-    max_match_count_per_round = FLATOUT2_MAX_MATCH_COUNT_PER_ROUND
     round_defaults_by_no = build_flatout2_round_defaults_by_no(raw_rounds)
+    state_input = Flatout2StateInput(
+        posted_form=posted_form,
+        raw_match_blueprints=raw_match_blueprints,
+        max_players_per_match=max_players_per_match,
+        participant_choice_values=participant_choice_values,
+    )
 
     rounds = [
         build_flatout2_round_state(
             stage,
             round_no,
             default_round=round_defaults_by_no.get(round_no, {}),
-            raw_match_blueprints=raw_match_blueprints,
-            posted_form=posted_form,
-            max_players_per_match=max_players_per_match,
-            participant_choice_values=participant_choice_values,
+            state_input=state_input,
         )
         for round_no in (1,)
     ]
@@ -168,13 +173,21 @@ def build_flatout2_generation_state(
         'round_count': 1,
         'rounds': rounds,
         'participant_choices': participant_choices,
+        **_build_flatout2_fixed_choices(),
+        'max_players_per_match': max_players_per_match,
+    }
+
+
+def _build_flatout2_fixed_choices() -> dict:
+    return {
         'mode_choices': FLATOUT2_MODE_CHOICES,
         'track_choices_by_mode': FLATOUT2_TRACK_CHOICES_BY_MODE,
         'vehicle_choices_by_mode': FLATOUT2_VEHICLE_CHOICES_BY_MODE,
         'race_count_choices': list(range(1, FLATOUT2_MAX_RACES_PER_ROUND + 1)),
         'round_count_choices': [1],
-        'match_count_choices': list(range(1, max_match_count_per_round + 1)),
-        'max_players_per_match': max_players_per_match,
+        'match_count_choices': list(
+            range(1, FLATOUT2_MAX_MATCH_COUNT_PER_ROUND + 1)
+        ),
     }
 
 

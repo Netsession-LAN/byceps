@@ -96,17 +96,18 @@ def _join_generation_preview_round_titles(
 def _build_generation_preview_grand_final_titles(
     gf_round_nos: list[int],
 ) -> dict[int, str]:
-    gf_titles = {}
-    sorted_gf_round_nos = sorted(gf_round_nos)
-    for index, round_no in enumerate(sorted_gf_round_nos):
-        gf_titles[round_no] = (
-            'Grand Final'
-            if index == 0
-            else 'Double Grand Final'
-            if index == 1
-            else f'Grand Final {index + 1}'
-        )
-    return gf_titles
+    return {
+        round_no: _get_generation_preview_grand_final_title(index)
+        for index, round_no in enumerate(sorted(gf_round_nos))
+    }
+
+
+def _get_generation_preview_grand_final_title(index: int) -> str:
+    if index == 0:
+        return 'Grand Final'
+    if index == 1:
+        return 'Double Grand Final'
+    return f'Grand Final {index + 1}'
 
 
 def _get_generation_preview_winner_round_title(

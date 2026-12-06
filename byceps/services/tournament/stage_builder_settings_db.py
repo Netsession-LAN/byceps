@@ -22,6 +22,7 @@ from .models import (
     StageID,
     TournamentID,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
 )
@@ -97,8 +98,9 @@ def delete_builder_generated_child_stages(
         db.session.delete(db_child_stage)
         append_audit_log(
             actor_user_id=initiator.id,
-            object_type='stage',
-            object_id=db_child_stage.id,
+            subject=AuditObject(
+                object_type='stage', object_id=db_child_stage.id
+            ),
             action='stage_deleted',
             payload={
                 'name': db_child_stage.name,
@@ -123,8 +125,9 @@ def delete_builder_generated_group_stages(
         db.session.delete(db_group_stage)
         append_audit_log(
             actor_user_id=initiator.id,
-            object_type='stage',
-            object_id=db_group_stage.id,
+            subject=AuditObject(
+                object_type='stage', object_id=db_group_stage.id
+            ),
             action='stage_deleted',
             payload={
                 'name': db_group_stage.name,

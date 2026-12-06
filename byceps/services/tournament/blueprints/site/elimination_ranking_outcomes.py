@@ -41,14 +41,10 @@ def _is_bracket_finished(played, final_id, slots_by_match_id, results) -> bool:
 
 
 def _eliminated_groups(
-    played, targets, distance, placed_match_ids, slots_by_match_id, results
+    eliminating_matches, distance, slots_by_match_id, results
 ) -> list[list[ParticipantId]]:
     eliminated_by_distance: dict[int, list[ParticipantId]] = defaultdict(list)
-    for match in played:
-        if match.id in placed_match_ids:
-            continue
-        if _loser_drops_into_another_match(targets, match):
-            continue  # loser drops into another match, not eliminated here
+    for match in eliminating_matches:
         outcome = _outcome(match, slots_by_match_id, results)
         if outcome is not None and outcome[1] is not None:
             eliminated_by_distance[distance.get(match.id, 999)].append(
@@ -57,10 +53,6 @@ def _eliminated_groups(
     return [
         eliminated_by_distance[key] for key in sorted(eliminated_by_distance)
     ]
-
-
-def _loser_drops_into_another_match(targets, match) -> bool:
-    return any(outcome == 'loser' for _, outcome in targets[match.id])
 
 
 def _participants(slots_by_match_id, match_id) -> list[ParticipantId]:

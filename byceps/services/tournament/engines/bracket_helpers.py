@@ -75,52 +75,68 @@ def _build_single_elimination_follow_up_specs(
     round_no = 2
     match_no = first_match_no
     while len(previous_round_match_numbers) > 1:
-        current_round_match_numbers = []
         is_final_round = len(previous_round_match_numbers) == 2
-        for index in range(0, len(previous_round_match_numbers), 2):
-            specs.append(
-                MatchSpec(
-                    round_no=round_no,
-                    match_no=match_no,
-                    state='pending',
-                    slots=[
-                        SlotSpec(
-                            slot_no=1,
-                            participant_id=None,
-                            source_match_no=previous_round_match_numbers[index],
-                        ),
-                        SlotSpec(
-                            slot_no=2,
-                            participant_id=None,
-                            source_match_no=previous_round_match_numbers[
-                                index + 1
-                            ],
-                        ),
-                    ],
-                )
-            )
-            current_round_match_numbers.append(match_no)
-            match_no += 1
+        round_specs = _build_winner_follow_up_round(
+            previous_round_match_numbers, round_no, match_no
+        )
+        specs.extend(round_specs)
+        match_no += len(round_specs)
 
         if include_consolation_final and is_final_round:
-            semifinal_1, semifinal_2 = previous_round_match_numbers
             specs.append(
-                MatchSpec(
-                    round_no=round_no,
-                    match_no=match_no,
-                    state='pending',
-                    slots=[
-                        sourced_slot(1, semifinal_1, 'loser'),
-                        sourced_slot(2, semifinal_2, 'loser'),
-                    ],
+                _build_consolation_final_spec(
+                    previous_round_match_numbers, round_no, match_no
                 )
             )
             match_no += 1
 
-        previous_round_match_numbers = current_round_match_numbers
+        previous_round_match_numbers = [spec.match_no for spec in round_specs]
         round_no += 1
 
     return specs
+
+
+def _build_winner_follow_up_round(
+    previous_round_match_numbers: list[int], round_no: int, first_match_no: int
+) -> list[MatchSpec]:
+    """Pair the winners of consecutive matches of the previous round."""
+    return [
+        MatchSpec(
+            round_no=round_no,
+            match_no=first_match_no + offset,
+            state='pending',
+            slots=[
+                SlotSpec(
+                    slot_no=1,
+                    participant_id=None,
+                    source_match_no=previous_round_match_numbers[index],
+                ),
+                SlotSpec(
+                    slot_no=2,
+                    participant_id=None,
+                    source_match_no=previous_round_match_numbers[index + 1],
+                ),
+            ],
+        )
+        for offset, index in enumerate(
+            range(0, len(previous_round_match_numbers), 2)
+        )
+    ]
+
+
+def _build_consolation_final_spec(
+    semifinal_match_numbers: list[int], round_no: int, match_no: int
+) -> MatchSpec:
+    semifinal_1, semifinal_2 = semifinal_match_numbers
+    return MatchSpec(
+        round_no=round_no,
+        match_no=match_no,
+        state='pending',
+        slots=[
+            sourced_slot(1, semifinal_1, 'loser'),
+            sourced_slot(2, semifinal_2, 'loser'),
+        ],
+    )
 
 
 # -------------------------------------------------------------------- #

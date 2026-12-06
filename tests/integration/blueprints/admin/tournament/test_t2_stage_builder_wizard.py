@@ -341,9 +341,9 @@ def test_wizard_refuses_tournament_with_stages(
     stage_service.create_stage(
         tournament.party_id,
         tournament.id,
-        StageType.single_elimination,
-        'KO',
-        {},
+        stage_service.StageDetails(
+            type=StageType.single_elimination, name='KO', settings={}
+        ),
         manager,
     ).unwrap()
     message = (

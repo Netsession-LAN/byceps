@@ -8,6 +8,7 @@ Scheduling freshly generated matches round by round.
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from sqlalchemy import select
@@ -26,6 +27,13 @@ from .stage_service import (
 )
 
 
+@dataclass(frozen=True, kw_only=True)
+class _RoundTiming:
+    match_duration_minutes: int | None
+    max_matches_per_round: int | None
+    break_between_rounds_minutes: int | None
+
+
 def schedule_generated_matches(
     *,
     tournament_starts_at: datetime | None,
@@ -40,25 +48,16 @@ def schedule_generated_matches(
         round_starts_at_by_round_no
     )
 
-    match_duration_minutes = get_stage_setting_int(
-        stage.settings, 'match_duration_minutes', minimum=1
-    )
-    max_matches_per_round = get_stage_setting_int(
-        stage.settings, 'max_matches_per_round', minimum=1
-    )
-    break_between_rounds_minutes = get_stage_setting_int(
-        stage.settings,
-        'break_between_rounds_minutes',
-        minimum=0,
-        fallback=0,
-    )
+    timing = _get_round_timing(stage)
 
     db_matches_by_round_no = _get_db_matches_by_round_no(match_ids)
     if not db_matches_by_round_no:
         return
 
     if not _has_generated_match_schedule_basis(
-        tournament_starts_at, round_starts_at_overrides, match_duration_minutes
+        tournament_starts_at,
+        round_starts_at_overrides,
+        timing.match_duration_minutes,
     ):
         return
 
@@ -66,9 +65,24 @@ def schedule_generated_matches(
         db_matches_by_round_no,
         tournament_starts_at,
         round_starts_at_overrides,
-        match_duration_minutes=match_duration_minutes,
-        max_matches_per_round=max_matches_per_round,
-        break_between_rounds_minutes=break_between_rounds_minutes,
+        timing,
+    )
+
+
+def _get_round_timing(stage: Stage) -> _RoundTiming:
+    return _RoundTiming(
+        match_duration_minutes=get_stage_setting_int(
+            stage.settings, 'match_duration_minutes', minimum=1
+        ),
+        max_matches_per_round=get_stage_setting_int(
+            stage.settings, 'max_matches_per_round', minimum=1
+        ),
+        break_between_rounds_minutes=get_stage_setting_int(
+            stage.settings,
+            'break_between_rounds_minutes',
+            minimum=0,
+            fallback=0,
+        ),
     )
 
 
@@ -101,11 +115,9 @@ def _schedule_generated_rounds(
     db_matches_by_round_no: dict[int, list[DbTournamentMatch]],
     tournament_starts_at: datetime | None,
     round_starts_at_overrides: dict[int, datetime],
-    *,
-    match_duration_minutes: int | None,
-    max_matches_per_round: int | None,
-    break_between_rounds_minutes: int | None,
+    timing: _RoundTiming,
 ) -> None:
+    match_duration_minutes = timing.match_duration_minutes
     round_starts_at = tournament_starts_at
     for round_no in sorted(db_matches_by_round_no.keys()):
         db_round_matches = db_matches_by_round_no[round_no]
@@ -125,12 +137,12 @@ def _schedule_generated_rounds(
             db_round_matches,
             round_starts_at,
             match_duration_minutes=match_duration_minutes,
-            max_matches_per_round=max_matches_per_round,
+            max_matches_per_round=timing.max_matches_per_round,
         )
 
         round_starts_at += timedelta(
             minutes=(wave_count * match_duration_minutes)
-            + break_between_rounds_minutes
+            + timing.break_between_rounds_minutes
         )
 
 

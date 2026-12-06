@@ -7,6 +7,7 @@ Downstream slot updates when a match advances its participants.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 
 from sqlalchemy import select
@@ -54,13 +55,19 @@ def _split_downstream_slots(
     return downstream_winner_slots, downstream_loser_slots
 
 
+@dataclass(frozen=True, kw_only=True)
+class _SourceMatchOutcome:
+    """The finished match whose participants move on."""
+
+    match_id: MatchID
+    slots: list[DbTournamentMatchSlot]
+    winner_participant_id: ParticipantID | None
+
+
 def _build_winner_slot_updates(
     stage: Stage,
     engine: StageEngine,
-    *,
-    source_match_id: MatchID,
-    source_match_slots: list[DbTournamentMatchSlot],
-    winner_participant_id: ParticipantID | None,
+    outcome: _SourceMatchOutcome,
     downstream_winner_slots: list[tuple[MatchID, int]],
 ) -> list[tuple[MatchID, int, ParticipantID | None]]:
     if stage.type in {
@@ -68,10 +75,12 @@ def _build_winner_slot_updates(
         StageType.ffa_flatout2_single_elimination,
     }:
         return _build_ffa_qualifier_updates(
-            source_match_id, source_match_slots, downstream_winner_slots
+            outcome.match_id, outcome.slots, downstream_winner_slots
         )
 
-    return engine.advance(stage, winner_participant_id, downstream_winner_slots)
+    return engine.advance(
+        stage, outcome.winner_participant_id, downstream_winner_slots
+    )
 
 
 def _find_loser_participant_id(

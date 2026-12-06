@@ -39,6 +39,7 @@ from byceps.services.tournament.blueprints.admin.stage_builder_stage_meta import
     build_stage_builder_generation_summary,
 )
 from byceps.services.tournament.blueprints.admin.stage_generation_common import (
+    ErroneousGenerationInput,
     redirect_to_stage_view,
 )
 from byceps.services.tournament.models import ParticipantID
@@ -55,27 +56,32 @@ class GenerationFormInput:
     party: Party
     tournament: Any
     stage: Any
-    erroneous_auto_seed_participant_ids: list[str] | None
-    erroneous_manual_seed_values_by_participant_id: Any
-    erroneous_round_start_values_by_round_no: dict[int, str] | None
-    erroneous_flatout2_generation_form: Any
+    erroneous: ErroneousGenerationInput
+
+
+@dataclass(frozen=True, kw_only=True)
+class GenerationFormState:
+    """The state of the stage that the generation form depends on."""
+
+    existing_stage_match_count: int
+    is_locked_auto_seeding: bool = False
+    is_incremental_swiss_generation: bool = False
+    is_incremental_flatout2_generation: bool = False
 
 
 def build_flatout2_generation_form_context(
     form_input: GenerationFormInput,
     participants: list,
-    *,
-    existing_stage_match_count: int,
-    is_incremental_flatout2_generation: bool,
+    form_state: GenerationFormState,
 ) -> dict[str, Any]:
     flatout2_generation_state = build_flatout2_generation_state(
         form_input.stage,
         participants=participants,
-        posted_form=form_input.erroneous_flatout2_generation_form,
+        posted_form=form_input.erroneous.flatout2_generation_form,
     )
     round_start_values_by_round_no = {
         round_state['round_no']: (
-            form_input.erroneous_round_start_values_by_round_no or {}
+            form_input.erroneous.round_start_values_by_round_no or {}
         ).get(round_state['round_no'], '')
         for round_state in flatout2_generation_state['rounds']
         if round_state['is_active']
@@ -92,9 +98,11 @@ def build_flatout2_generation_form_context(
         'auto_seed_participant_ids': [],
         'is_locked_auto_seeding': False,
         'round_start_values_by_round_no': round_start_values_by_round_no,
-        'existing_stage_match_count': existing_stage_match_count,
+        'existing_stage_match_count': form_state.existing_stage_match_count,
         'is_incremental_swiss_generation': False,
-        'is_incremental_flatout2_generation': is_incremental_flatout2_generation,
+        'is_incremental_flatout2_generation': (
+            form_state.is_incremental_flatout2_generation
+        ),
         'flatout2_generation_state': flatout2_generation_state,
         'is_flatout2_manual_stage': True,
     }
@@ -103,11 +111,7 @@ def build_flatout2_generation_form_context(
 def build_generation_form_context(
     form_input: GenerationFormInput,
     participants: list,
-    *,
-    is_locked_auto_seeding: bool,
-    existing_stage_match_count: int,
-    is_incremental_swiss_generation: bool,
-    is_incremental_flatout2_generation: bool,
+    form_state: GenerationFormState,
 ) -> Any:
     party = form_input.party
     tournament = form_input.tournament
@@ -121,28 +125,32 @@ def build_generation_form_context(
         return redirect_to_stage_view(party, tournament, stage.id)
 
     preview = preview_result.unwrap()
-    participants_by_id = {
-        participant.id: participant for participant in participants
-    }
-    auto_seed_participant_ids = _get_auto_seed_participant_ids(
-        form_input, participants, participants_by_id, is_locked_auto_seeding
-    )
-    manual_seed_values_by_participant_id = _get_manual_seed_values(
-        form_input, participants, participants_by_id, is_locked_auto_seeding
-    )
-    seed_rows = build_stage_generation_seed_rows(
-        participants,
-        auto_seed_participant_ids,
-        manual_seed_values_by_participant_id,
-    )
-    round_start_values_by_round_no = _get_round_start_values(
-        form_input, preview
-    )
 
     return {
         'party': party,
         'tournament': tournament,
         'stage': stage,
+        **_build_preview_context(stage, preview),
+        **_build_seed_context(
+            form_input, participants, form_state.is_locked_auto_seeding
+        ),
+        'round_start_values_by_round_no': _get_round_start_values(
+            form_input, preview
+        ),
+        'existing_stage_match_count': form_state.existing_stage_match_count,
+        'is_incremental_swiss_generation': (
+            form_state.is_incremental_swiss_generation
+        ),
+        'is_incremental_flatout2_generation': (
+            form_state.is_incremental_flatout2_generation
+        ),
+        'flatout2_generation_state': None,
+        'is_flatout2_manual_stage': False,
+    }
+
+
+def _build_preview_context(stage: Any, preview: Any) -> dict[str, Any]:
+    return {
         'preview': preview,
         'is_builder_round_robin_summary_stage': (
             is_builder_round_robin_summary_stage(stage)
@@ -158,15 +166,31 @@ def build_generation_form_context(
             preview.participant_count,
             match_count=preview.match_count,
         ),
-        'seed_rows': seed_rows,
+    }
+
+
+def _build_seed_context(
+    form_input: GenerationFormInput,
+    participants: list,
+    is_locked_auto_seeding: bool,
+) -> dict[str, Any]:
+    participants_by_id = {
+        participant.id: participant for participant in participants
+    }
+    auto_seed_participant_ids = _get_auto_seed_participant_ids(
+        form_input, participants, participants_by_id, is_locked_auto_seeding
+    )
+    manual_seed_values_by_participant_id = _get_manual_seed_values(
+        form_input, participants, participants_by_id, is_locked_auto_seeding
+    )
+    return {
+        'seed_rows': build_stage_generation_seed_rows(
+            participants,
+            auto_seed_participant_ids,
+            manual_seed_values_by_participant_id,
+        ),
         'auto_seed_participant_ids': auto_seed_participant_ids,
         'is_locked_auto_seeding': is_locked_auto_seeding,
-        'round_start_values_by_round_no': round_start_values_by_round_no,
-        'existing_stage_match_count': existing_stage_match_count,
-        'is_incremental_swiss_generation': is_incremental_swiss_generation,
-        'is_incremental_flatout2_generation': is_incremental_flatout2_generation,
-        'flatout2_generation_state': None,
-        'is_flatout2_manual_stage': False,
     }
 
 
@@ -179,9 +203,9 @@ def _get_auto_seed_participant_ids(
     if is_locked_auto_seeding:
         return [participant.id for participant in participants]
 
-    if form_input.erroneous_auto_seed_participant_ids:
+    if form_input.erroneous.auto_seed_participant_ids:
         return _parse_erroneous_auto_seed_participant_ids(
-            form_input.erroneous_auto_seed_participant_ids,
+            form_input.erroneous.auto_seed_participant_ids,
             participants_by_id,
         )
 
@@ -221,7 +245,7 @@ def _get_manual_seed_values(
     if is_locked_auto_seeding:
         return {}
 
-    erroneous_values = form_input.erroneous_manual_seed_values_by_participant_id
+    erroneous_values = form_input.erroneous.manual_seed_values_by_participant_id
     if erroneous_values is None:
         return build_current_manual_seed_values_by_participant_id(participants)
 
@@ -244,7 +268,7 @@ def _get_round_start_values(
     round_start_values_by_round_no: dict[int, str] = {}
     for round_preview in preview.rounds:
         round_start_values_by_round_no[round_preview.round_no] = (
-            form_input.erroneous_round_start_values_by_round_no or {}
+            form_input.erroneous.round_start_values_by_round_no or {}
         ).get(
             round_preview.round_no,
             serialize_utc_as_local(round_preview.suggested_starts_at) or '',

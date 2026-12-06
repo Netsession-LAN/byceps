@@ -74,7 +74,6 @@ def _apply_round_scores(
 def _apply_duel_pairing(
     slots,
     slot_scores,
-    participant_ids,
     winner_id,
     is_walkover_result: bool,
     duel_state: DuelRankingState,
@@ -89,10 +88,9 @@ def _apply_duel_pairing(
         is_walkover_result,
     )
 
-    if winner_id in participant_ids and not is_walkover_result:
-        duel_state.head_to_head_winner_id_by_pair[
-            frozenset(participant_ids)
-        ] = winner_id
+    pair = frozenset(slot.participant_id for slot in ordered_slots)
+    if winner_id in pair and not is_walkover_result:
+        duel_state.head_to_head_winner_id_by_pair[pair] = winner_id
 
     if is_walkover_result:
         return

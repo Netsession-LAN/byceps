@@ -48,6 +48,34 @@ def preview_ffa_stage_builder_stage(
             )
         )
 
+    generated_specs_result = _generate_preview_match_specs(
+        tournament_id, stage_type, participant_count, max_players_per_match
+    )
+    if generated_specs_result.is_err():
+        return Err(generated_specs_result.unwrap_err())
+
+    specs = generated_specs_result.unwrap()
+    round_summaries = _summarize_ffa_builder_match_specs(specs)
+
+    return Ok(
+        {
+            'round_summaries': round_summaries,
+            'match_count': len(specs),
+            'expected_final_heat_size': _get_expected_final_heat_size(
+                round_summaries
+            ),
+        }
+    )
+
+
+def _generate_preview_match_specs(
+    tournament_id: TournamentID,
+    stage_type: StageType,
+    participant_count: int,
+    max_players_per_match: int,
+) -> Result[list[MatchSpec], str]:
+    """Let the stage engine generate the matches of a preview stage with
+    placeholder participants."""
     engine = find_stage_engine(stage_type)
     if engine is None:
         return Err(
@@ -66,24 +94,7 @@ def preview_ffa_stage_builder_stage(
     preview_participant_ids = [
         ParticipantID(generate_uuid7()) for _ in range(participant_count)
     ]
-    generated_specs_result = engine.generate(
-        preview_stage, preview_participant_ids
-    )
-    if generated_specs_result.is_err():
-        return Err(generated_specs_result.unwrap_err())
-
-    specs = generated_specs_result.unwrap()
-    round_summaries = _summarize_ffa_builder_match_specs(specs)
-
-    return Ok(
-        {
-            'round_summaries': round_summaries,
-            'match_count': len(specs),
-            'expected_final_heat_size': _get_expected_final_heat_size(
-                round_summaries
-            ),
-        }
-    )
+    return engine.generate(preview_stage, preview_participant_ids)
 
 
 def _preview_flatout2_builder_stage(

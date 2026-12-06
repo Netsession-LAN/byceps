@@ -32,6 +32,9 @@ from byceps.services.tournament.models import (
     RegistrationMode,
     TournamentMode,
 )
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 from tests.helpers import generate_token, log_in_user
 
@@ -109,11 +112,13 @@ def make_tournament(party, manager):
         return tournament_service.create_tournament(
             party.id,
             't2-' + generate_token().lower(),
-            'T2 Turnier',
-            mode,
-            registration_mode,
             manager,
-            **kwargs,
+            TournamentFieldValues(
+                title='T2 Turnier',
+                mode=mode,
+                registration_mode=registration_mode,
+                **kwargs,
+            ),
         ).unwrap()
 
     return _wrapper
@@ -216,6 +221,13 @@ def open_duel_matches(tournament) -> list:
         )
         >= 2
     ]
+
+
+def report_all_open_duel_matches(client, tournament, stages=None) -> None:
+    """Report results until no duel match (of the stages) is open."""
+    reported = True
+    while reported:
+        reported = report_open_duel_matches(client, tournament, stages)
 
 
 def report_open_duel_matches(client, tournament, stages=None) -> int:

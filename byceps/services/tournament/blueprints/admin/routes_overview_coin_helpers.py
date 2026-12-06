@@ -68,15 +68,13 @@ def build_adjustment_form(
     erroneous_adjustment_form: Any, searched_screen_name: str
 ) -> CoinAdjustmentForm:
     """Return the erroneous form or one with the searched screen name."""
-    return (
-        erroneous_adjustment_form
-        if erroneous_adjustment_form is not None
-        else CoinAdjustmentForm(
-            data={'screen_name': searched_screen_name}
-            if searched_screen_name
-            else None
-        )
+    if erroneous_adjustment_form is not None:
+        return erroneous_adjustment_form
+
+    data = (
+        {'screen_name': searched_screen_name} if searched_screen_name else None
     )
+    return CoinAdjustmentForm(data=data)
 
 
 def _get_amount_error(plus_amount: Any, minus_amount: Any) -> str | None:

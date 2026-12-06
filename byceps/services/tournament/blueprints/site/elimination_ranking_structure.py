@@ -71,7 +71,7 @@ def _is_third_place_match(match, slots_by_match_id) -> bool:
     return _incoming_outcomes(match, slots_by_match_id) == {'loser'}
 
 
-def _distances_to_final(matches, targets, final_id) -> dict[MatchId, int]:
+def _distances_to_final(targets, final_id) -> dict[MatchId, int]:
     """Number of wins still needed to reach the final (shortest path)."""
     sources: dict[MatchId, set] = defaultdict(set)
     for match_id, edges in targets.items():
@@ -87,3 +87,21 @@ def _distances_to_final(matches, targets, final_id) -> dict[MatchId, int]:
                 distance[source] = distance[current] + 1
                 queue.append(source)
     return distance
+
+
+def _eliminating_matches(played, targets, placed_match_ids) -> list:
+    """Return the matches whose loser is eliminated, except the already
+    placed ones.
+
+    A loser who drops into another match is not eliminated there.
+    """
+    return [
+        match
+        for match in played
+        if match.id not in placed_match_ids
+        and not _loser_drops_into_another_match(targets, match)
+    ]
+
+
+def _loser_drops_into_another_match(targets, match) -> bool:
+    return any(outcome == 'loser' for _, outcome in targets[match.id])

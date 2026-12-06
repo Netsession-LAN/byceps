@@ -34,18 +34,13 @@ from .common import (
     _get_tournament_or_404,
     get_main_nav_current_page_id,
 )
-from .match_helpers import (
-    build_match_labels,
-    build_skipped_double_grand_final_match_ids,
-    build_slot_scores_by_match_id,
-)
+from .match_render_data import MatchRenderData
 from .presentation_helpers import (
     select_builder_stage_section,
 )
 from .public_match_page_data import (
     index_stages_by_id,
-    load_match_participants_and_users,
-    load_match_slots_and_results,
+    load_match_render_data,
 )
 from .ranking_helpers import (
     build_ranking_rows,
@@ -72,57 +67,15 @@ def view_preliminaries(slug):
         return redirect(url_for('tournament.view_overview', slug=slug))
 
     matches = get_matches_for_tournament(g.party.id, tournament.id)
-    slots_by_match_id, results_by_match_id = load_match_slots_and_results(
-        matches
-    )
-    stages_by_id = index_stages_by_id(stages)
-    match_labels_by_id = build_match_labels(
-        matches,
-        slots_by_match_id,
-        stages_by_id,
-    )
-    skipped_double_grand_final_match_ids = (
-        build_skipped_double_grand_final_match_ids(
-            matches,
-            slots_by_match_id,
-            results_by_match_id,
-            stages_by_id,
-        )
-    )
-    participants_by_id, users_by_id = load_match_participants_and_users(
-        slots_by_match_id
-    )
-    slot_scores_by_match_id = build_slot_scores_by_match_id(
-        matches, slots_by_match_id, results_by_match_id
-    )
+    data = load_match_render_data(matches, index_stages_by_id(stages))
 
     preliminary_summary_stage = preliminary_container_stages[0]
     preliminary_sections = build_builder_preliminary_match_sections(
-        stages,
-        matches,
-        slots_by_match_id,
-        results_by_match_id,
-        participants_by_id,
-        users_by_id,
-        slot_scores_by_match_id,
-        match_labels_by_id,
-        skipped_double_grand_final_match_ids,
+        stages, matches, data
     )
     selected_preliminary_section = select_builder_stage_section(
         preliminary_sections,
         request.args.get('stage'),
-    )
-    (
-        selected_stage,
-        preliminary_ranking_subject_label,
-        selected_preliminary_ranking_rows,
-    ) = _build_selected_preliminary_ranking(
-        selected_preliminary_section,
-        stages_by_id,
-        matches,
-        slots_by_match_id,
-        results_by_match_id,
-        participants_by_id,
     )
     preliminary_tab_rows = build_stage_tab_rows(
         'tournament.view_preliminaries',
@@ -139,15 +92,12 @@ def view_preliminaries(slug):
     return {
         'tournament': tournament,
         'selected_preliminary_section': selected_preliminary_section,
-        'selected_preliminary_stage_type': _get_stage_type(selected_stage),
-        'selected_preliminary_is_ffa_stage': _is_ffa_single_elimination_stage(
-            selected_stage
+        **_build_selected_preliminary_context(
+            selected_preliminary_section, matches, data
         ),
-        'selected_preliminary_ranking_rows': selected_preliminary_ranking_rows,
-        'preliminary_ranking_subject_label': preliminary_ranking_subject_label,
         'preliminary_tab_rows': preliminary_tab_rows,
         'preliminary_summary_lines': preliminary_summary_lines,
-        'users_by_id': users_by_id,
+        'users_by_id': data.users_by_id,
         'hide_bracket_tab': uses_only_ffa_simple_stages(stages, matches),
         'show_preliminaries_tab': True,
         'current_page': current_page_id,
@@ -155,13 +105,28 @@ def view_preliminaries(slug):
     }
 
 
+def _build_selected_preliminary_context(
+    selected_preliminary_section, matches, data: MatchRenderData
+) -> dict:
+    (
+        selected_stage,
+        preliminary_ranking_subject_label,
+        selected_preliminary_ranking_rows,
+    ) = _build_selected_preliminary_ranking(
+        selected_preliminary_section, matches, data
+    )
+    return {
+        'selected_preliminary_stage_type': _get_stage_type(selected_stage),
+        'selected_preliminary_is_ffa_stage': _is_ffa_single_elimination_stage(
+            selected_stage
+        ),
+        'selected_preliminary_ranking_rows': selected_preliminary_ranking_rows,
+        'preliminary_ranking_subject_label': preliminary_ranking_subject_label,
+    }
+
+
 def _build_selected_preliminary_ranking(
-    selected_preliminary_section,
-    stages_by_id,
-    matches,
-    slots_by_match_id,
-    results_by_match_id,
-    participants_by_id,
+    selected_preliminary_section, matches, data: MatchRenderData
 ):
     """Return the selected stage, the ranking subject label, and the
     ranking rows of the selected preliminary section.
@@ -171,17 +136,19 @@ def _build_selected_preliminary_ranking(
         return None, preliminary_ranking_subject_label, []
 
     selected_stage_id = UUID(selected_preliminary_section['key'])
-    selected_stage = stages_by_id.get(selected_stage_id)
+    selected_stage = data.stages_by_id.get(selected_stage_id)
     selected_stage_matches = [
         match for match in matches if match.stage_id == selected_stage_id
     ]
     selected_stage_slots_by_match_id, selected_stage_results_by_match_id = (
         _select_stage_slots_and_results(
-            selected_stage_matches, slots_by_match_id, results_by_match_id
+            selected_stage_matches,
+            data.slots_by_match_id,
+            data.results_by_match_id,
         )
     )
     selected_stage_participants = _select_stage_participants(
-        participants_by_id, selected_stage_slots_by_match_id
+        data.participants_by_id, selected_stage_slots_by_match_id
     )
     preliminary_ranking_subject_label = _get_ranking_subject_label(
         selected_stage_participants, preliminary_ranking_subject_label

@@ -33,8 +33,9 @@ PLACEMENT_POINTS = [
 ]
 
 
+# (mode, stage type, stage settings, player count)
 @pytest.mark.parametrize(
-    ('mode', 'stage_type', 'settings', 'player_count'),
+    'case',
     [
         (TournamentMode.duel, StageType.double_elimination, {}, 6),
         (
@@ -74,23 +75,17 @@ PLACEMENT_POINTS = [
     ],
 )
 def test_generate_stage_format(
-    manager_client,
-    make_tournament,
-    add_players,
-    manager,
-    mode,
-    stage_type,
-    settings,
-    player_count,
+    manager_client, make_tournament, add_players, manager, case
 ):
+    mode, stage_type, settings, player_count = case
     tournament = make_tournament(mode)
     add_players(tournament, player_count)
     stage = stage_service.create_stage(
         tournament.party_id,
         tournament.id,
-        stage_type,
-        'Phase',
-        settings,
+        stage_service.StageDetails(
+            type=stage_type, name='Phase', settings=settings
+        ),
         manager,
     ).unwrap()
 
@@ -112,7 +107,10 @@ def test_stage_overview_lists_stages(manager_client, make_tournament, manager):
         (StageType.single_elimination, 'Finalrunde'),
     ]:
         stage_service.create_stage(
-            tournament.party_id, tournament.id, stage_type, name, {}, manager
+            tournament.party_id,
+            tournament.id,
+            stage_service.StageDetails(type=stage_type, name=name, settings={}),
+            manager,
         ).unwrap()
 
     response = manager_client.get(f'{tournament_path(tournament)}?tab=stages')

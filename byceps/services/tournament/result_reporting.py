@@ -42,6 +42,7 @@ from .result_reporting_store import (
     ResultReport,
     store_reported_result as store_reported_result,
 )
+from .models import AuditObject
 from .service_helpers import append_audit_log, db_match_result_to_model
 
 
@@ -104,12 +105,20 @@ def is_conflicting_duel_report(
     report: ResultReport,
     reports_agree: bool,
 ) -> bool:
+    if report.by_admin or reports_agree:
+        return False
+
+    return tournament.mode == TournamentMode.duel and _was_submitted_by_other(
+        db_result, report
+    )
+
+
+def _was_submitted_by_other(
+    db_result: DbTournamentMatchResult, report: ResultReport
+) -> bool:
     return (
-        not report.by_admin
-        and tournament.mode == TournamentMode.duel
-        and db_result.submitted_by_user_id is not None
+        db_result.submitted_by_user_id is not None
         and db_result.submitted_by_user_id != report.actor_user_id
-        and not reports_agree
     )
 
 
@@ -154,8 +163,7 @@ def store_receipt_and_audit(
     )
     append_audit_log(
         actor_user_id=report.actor_user_id,
-        object_type='match',
-        object_id=match_id,
+        subject=AuditObject(object_type='match', object_id=match_id),
         action='result_reported',
         payload={
             'winner_slot': report.winner_slot,

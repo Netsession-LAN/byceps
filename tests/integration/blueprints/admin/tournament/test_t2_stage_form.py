@@ -35,9 +35,9 @@ def _create_stage(tournament, manager, stage_type, name, settings=None):
     return stage_service.create_stage(
         tournament.party_id,
         tournament.id,
-        stage_type,
-        name,
-        settings or {},
+        stage_service.StageDetails(
+            type=stage_type, name=name, settings=settings or {}
+        ),
         manager,
     ).unwrap()
 

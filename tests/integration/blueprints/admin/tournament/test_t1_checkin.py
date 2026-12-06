@@ -19,6 +19,9 @@ from byceps.services.tournament.models import (
     RegistrationMode,
     TournamentMode,
 )
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 from tests.helpers import generate_token
 
@@ -40,12 +43,14 @@ def checkin_tournament(tourney_party, tourney_admin):
     return tournament_service.create_tournament(
         tourney_party.id,
         f't1-checkin-{generate_token().lower()}',
-        'T1 Checkin Cup',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         tourney_admin,
-        checkin_open_at=now - timedelta(hours=1),
-        checkin_close_at=now + timedelta(hours=1),
+        TournamentFieldValues(
+            title='T1 Checkin Cup',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+            checkin_open_at=now - timedelta(hours=1),
+            checkin_close_at=now + timedelta(hours=1),
+        ),
     ).unwrap()
 
 

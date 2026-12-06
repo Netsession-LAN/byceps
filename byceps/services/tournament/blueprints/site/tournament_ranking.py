@@ -76,30 +76,9 @@ def compute_tournament_ranking(
     is_ffa_scoring = uses_only_ffa_scoring_stages(stages, matches)
     is_flatout2 = uses_only_flatout2_stages(stages, matches)
     is_swiss = uses_only_swiss_stages(stages, matches)
-    if is_ffa_scoring:
-        rows = build_ffa_ranking_rows(
-            participants,
-            matches,
-            slots_by_match_id,
-            results_by_match_id,
-            {stage.id: stage for stage in stages},
-        )
-    elif is_flatout2:
-        rows = build_flatout2_ranking_rows(
-            participants,
-            matches,
-            slots_by_match_id,
-            results_by_match_id,
-            _get_ffa_placement_by_slot_no,
-        )
-    else:
-        rows = build_ranking_rows(
-            participants,
-            matches,
-            slots_by_match_id,
-            results_by_match_id,
-            stage_type=StageType.swiss if is_swiss else None,
-        )
+    rows = _build_ranking_rows(
+        participants, stages, matches, slots_by_match_id, results_by_match_id
+    )
     rows = rank_by_elimination(
         rows, stages, matches, slots_by_match_id, results_by_match_id
     )
@@ -122,4 +101,36 @@ def compute_tournament_ranking(
         is_ffa_scoring=is_ffa_scoring,
         is_flatout2=is_flatout2,
         is_swiss=is_swiss,
+    )
+
+
+def _build_ranking_rows(
+    participants, stages, matches, slots_by_match_id, results_by_match_id
+) -> list[dict]:
+    if uses_only_ffa_scoring_stages(stages, matches):
+        return build_ffa_ranking_rows(
+            participants,
+            matches,
+            slots_by_match_id,
+            results_by_match_id,
+            {stage.id: stage for stage in stages},
+        )
+
+    if uses_only_flatout2_stages(stages, matches):
+        return build_flatout2_ranking_rows(
+            participants,
+            matches,
+            slots_by_match_id,
+            results_by_match_id,
+            _get_ffa_placement_by_slot_no,
+        )
+
+    return build_ranking_rows(
+        participants,
+        matches,
+        slots_by_match_id,
+        results_by_match_id,
+        stage_type=(
+            StageType.swiss if uses_only_swiss_stages(stages, matches) else None
+        ),
     )

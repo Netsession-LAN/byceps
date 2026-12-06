@@ -32,6 +32,7 @@ from byceps.services.tournament.tournament_queries import (
 
 from .builder_helpers import get_materialized_builder_container_stages
 from .match_helpers import build_match_labels
+from .match_render_data import MatchLookups
 from .stage_filters import (
     uses_only_ffa_scoring_stages,
     uses_only_ffa_simple_stages,
@@ -115,22 +116,17 @@ def build_participant_history(tournament, participant) -> tuple:
     results_by_match_id = get_match_results({match.id for match in matches})
     stages = get_stages_for_tournament(g.party.id, tournament.id)
     stages_by_id = {stage.id: stage for stage in stages}
-    match_labels_by_id = build_match_labels(
-        matches,
-        slots_by_match_id,
-        stages_by_id,
-    )
     participant_ids = _collect_slot_participant_ids(slots_by_match_id)
-    participants_lookup = get_participants_by_ids(g.party.id, participant_ids)
-    history = build_team_history_rows(
-        participant,
-        matches,
-        slots_by_match_id,
-        results_by_match_id,
-        participants_lookup,
-        match_labels_by_id,
-        stages_by_id,
+    data = MatchLookups(
+        slots_by_match_id=slots_by_match_id,
+        results_by_match_id=results_by_match_id,
+        participants_by_id=get_participants_by_ids(g.party.id, participant_ids),
+        match_labels_by_id=build_match_labels(
+            matches, slots_by_match_id, stages_by_id
+        ),
+        stages_by_id=stages_by_id,
     )
+    history = build_team_history_rows(participant, matches, data)
     return matches, stages, history
 
 

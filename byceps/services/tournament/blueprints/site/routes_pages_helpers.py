@@ -32,6 +32,7 @@ from .builder_display_helpers import (
     get_materialized_builder_round_robin_group_stages,
 )
 from .match_helpers import build_match_labels
+from .match_render_data import MatchLookups
 from .user_state_helpers import format_team_member_role_label
 from .user_state_overview_rows import build_current_user_overview_match_rows
 
@@ -99,23 +100,21 @@ def build_current_user_overview_matches(
 
     matches = get_matches_for_tournament(g.party.id, tournament.id)
     slots_by_match_id = get_match_slots({match.id for match in matches})
-    results_by_match_id = get_match_results({match.id for match in matches})
-    match_labels_by_id = build_match_labels(
-        matches,
-        slots_by_match_id,
-        stages_by_id,
+    data = MatchLookups(
+        slots_by_match_id=slots_by_match_id,
+        results_by_match_id=get_match_results({match.id for match in matches}),
+        participants_by_id={
+            participant.id: participant for participant in participants
+        },
+        match_labels_by_id=build_match_labels(
+            matches, slots_by_match_id, stages_by_id
+        ),
+        stages_by_id=stages_by_id,
     )
-    participants_by_id = {
-        participant.id: participant for participant in participants
-    }
     return build_current_user_overview_match_rows(
         tournament,
         matches,
-        slots_by_match_id,
-        results_by_match_id,
-        participants_by_id,
-        stages_by_id,
-        match_labels_by_id,
+        data,
         current_user_tournament_membership['participant'].id,
     )
 

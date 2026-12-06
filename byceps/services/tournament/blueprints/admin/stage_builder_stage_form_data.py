@@ -117,16 +117,17 @@ def is_ffa_result_stage_type(stage_type: StageType | None) -> bool:
 
 def get_ffa_placement_points_row_count(
     tournament,
-    placement_points_text: str | None,
+    form,
     *,
     stage_type: StageType | None = None,
-    max_players_per_match: int | None = None,
     existing_settings: dict | None = None,
 ) -> int:
+    """Return the number of rows of the placement-to-points scheme of
+    the stage form."""
     if stage_type == StageType.ffa_single_elimination:
         parsed = get_first_positive_int(
             _get_max_players_per_match_candidates(
-                max_players_per_match, existing_settings
+                form.max_players_per_match.data, existing_settings
             )
         )
         if parsed is not None:
@@ -140,7 +141,7 @@ def get_ffa_placement_points_row_count(
     ):
         return participant_limit
 
-    return get_max_rule_place(placement_points_text)
+    return get_max_rule_place(form.placement_points.data)
 
 
 def _get_max_players_per_match_candidates(

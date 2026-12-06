@@ -39,6 +39,9 @@ from byceps.services.tournament.tournament_admin_service import (
 from byceps.services.tournament.tournament_service import (
     create_tournament,
 )
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 from byceps.util.framework.flash import flash_error, flash_success
 from byceps.util.result import Err, Ok, Result
 from byceps.util.views import redirect_to
@@ -82,29 +85,31 @@ def create_tournament_from_state(
     return create_tournament(
         party_id,
         state['slug'],
-        state['title'],
-        mode,
-        registration_mode,
         g.user.as_user(),
-        subtitle=state.get('subtitle'),
-        logo_url=state.get('logo_url'),
-        is_sponsored=bool(state.get('is_sponsored')),
-        sponsor_logo_url=state.get('sponsor_logo_url'),
-        game=state.get('game'),
-        starts_at=_utc_or_empty(starts_at),
-        visible_on_site=bool(state.get('visible_on_site', True)),
-        registration_open=bool(state.get('registration_open', True)),
-        rules_page_slug=state.get('rules_page_slug'),
-        registration_deadline=_utc_or_empty(registration_deadline),
-        roster_lock_at=_utc_or_empty(roster_lock_at),
-        checkin_open_at=_utc_or_empty(checkin_open_at),
-        checkin_close_at=_utc_or_empty(checkin_close_at),
-        team_size=_int_or_default(state, 'team_size', 1),
-        substitute_count=_int_or_default(state, 'substitute_count', 0),
-        participant_limit=state.get('participant_limit'),
-        coin_cost=_int_or_default(state, 'coin_cost', 0),
-        coin_refund_policy=_coin_refund_policy(state),
-        coin_charge_mode=_coin_charge_mode(state),
+        TournamentFieldValues(
+            title=state['title'],
+            mode=mode,
+            registration_mode=registration_mode,
+            subtitle=state.get('subtitle'),
+            logo_url=state.get('logo_url'),
+            is_sponsored=bool(state.get('is_sponsored')),
+            sponsor_logo_url=state.get('sponsor_logo_url'),
+            game=state.get('game'),
+            starts_at=_utc_or_empty(starts_at),
+            visible_on_site=bool(state.get('visible_on_site', True)),
+            registration_open=bool(state.get('registration_open', True)),
+            rules_page_slug=state.get('rules_page_slug'),
+            registration_deadline=_utc_or_empty(registration_deadline),
+            roster_lock_at=_utc_or_empty(roster_lock_at),
+            checkin_open_at=_utc_or_empty(checkin_open_at),
+            checkin_close_at=_utc_or_empty(checkin_close_at),
+            team_size=_int_or_default(state, 'team_size', 1),
+            substitute_count=_int_or_default(state, 'substitute_count', 0),
+            participant_limit=state.get('participant_limit'),
+            coin_cost=_int_or_default(state, 'coin_cost', 0),
+            coin_refund_policy=_coin_refund_policy(state),
+            coin_charge_mode=_coin_charge_mode(state),
+        ),
         category_id=category_id,
     )
 

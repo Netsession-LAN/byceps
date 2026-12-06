@@ -100,7 +100,6 @@ def advance_after_completion(
     """Move winner (and loser) on, let byes advance, handle the reset final."""
     engine = find_stage_engine(stage.type)
     advance_stage_from_match(
-        tournament_id=tournament_id,
         stage=stage,
         source_match_id=match_id,
         winner_participant_id=sides.participant_id_in_slot(winner_slot),

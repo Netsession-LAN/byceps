@@ -29,6 +29,8 @@ from .logo_asset_files import (
     _get_asset_choices,
     _unlink_file_if_exists,
     _upload_asset_image,
+    AssetImageKind,
+    AssetImageUpload,
 )
 from .logo_common import (
     _get_tournament_logo_directory_path,
@@ -42,6 +44,16 @@ from .models import (
 )
 
 
+TOURNAMENT_LOGO_KIND = AssetImageKind(
+    db_class=DbTournamentLogoAsset,
+    asset_id_factory=lambda: TournamentLogoAssetID(generate_uuid7()),
+    to_url_path=_to_tournament_logo_url_path,
+    get_directory_path=_get_tournament_logo_directory_path,
+    max_dimensions=MAXIMUM_DIMENSIONS,
+    force_square=True,
+)
+
+
 def upload_tournament_logo_image(
     party_id: PartyID,
     uploaded_by: User,
@@ -51,21 +63,18 @@ def upload_tournament_logo_image(
     original_filename: str | None = None,
 ) -> Result[str, str]:
     return _upload_asset_image(
-        party_id,
-        uploaded_by,
-        stream,
-        db_class=DbTournamentLogoAsset,
-        asset_id_factory=lambda: TournamentLogoAssetID(generate_uuid7()),
-        to_url_path=_to_tournament_logo_url_path,
-        get_directory_path=_get_tournament_logo_directory_path,
-        max_dimensions=MAXIMUM_DIMENSIONS,
-        force_square=True,
-        label=label,
-        original_filename=original_filename,
+        TOURNAMENT_LOGO_KIND,
+        AssetImageUpload(
+            party_id=party_id,
+            uploaded_by=uploaded_by,
+            stream=stream,
+            label=label,
+            original_filename=original_filename,
+        ),
     )
 
 
-def get_tournament_logo_choices(party_id: PartyID) -> list[tuple[str, str]]:
+def get_tournament_logo_choices() -> list[tuple[str, str]]:
     return _get_asset_choices(
         db_class=DbTournamentLogoAsset,
         to_url_path=_to_tournament_logo_url_path,
@@ -73,9 +82,7 @@ def get_tournament_logo_choices(party_id: PartyID) -> list[tuple[str, str]]:
     )
 
 
-def get_tournament_logo_assets(
-    party_id: PartyID,
-) -> list[TournamentLogoAsset]:
+def get_tournament_logo_assets() -> list[TournamentLogoAsset]:
     db_assets = db.session.scalars(
         select(DbTournamentLogoAsset).order_by(
             DbTournamentLogoAsset.label.asc()
@@ -183,7 +190,7 @@ def delete_tournament_logo_asset(
     return Ok(None)
 
 
-def is_known_tournament_logo_url(party_id: PartyID, logo_url_path: str) -> bool:
+def is_known_tournament_logo_url(logo_url_path: str) -> bool:
     return logo_url_path in {
-        url_path for url_path, _ in get_tournament_logo_choices(party_id)
+        url_path for url_path, _ in get_tournament_logo_choices()
     }

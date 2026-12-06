@@ -7,7 +7,7 @@ Generating the matches of a stage (and the group stages of a round robin prelimi
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
 
@@ -45,11 +45,12 @@ from .models import (
     TournamentStatus,
 )
 from .round_robin_group_stages import (
-    create_group_stage,
+    create_group_stages,
     mark_preliminary_split,
     point_main_stage_at_groups,
     shift_following_stages,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
     db_tournament_to_model,
@@ -72,18 +73,33 @@ from .tournament_queries import find_db_tournament_for_party
 log = structlog.get_logger()
 
 
+@dataclass(frozen=True, kw_only=True)
+class StageMatchGenerationOptions:
+    """Optional settings of a stage's match generation."""
+
+    correlation_id: str | None = None
+    round_starts_at_by_round_no: dict[int, datetime] | None = None
+    stage_settings_patch: dict[str, Any] | None = None
+    match_settings_by_round_and_match_no: (
+        dict[tuple[int, int], dict[str, Any]] | None
+    ) = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class _StageGenerationRun:
+    party_id: PartyID
+    tournament_id: TournamentID
+    stage_id: StageID
+    initiator: User
+    options: StageMatchGenerationOptions
+
+
 def generate_stage_matches(
     party_id: PartyID,
     tournament_id: TournamentID,
     stage_id: StageID,
     initiator: User,
-    *,
-    correlation_id: str | None = None,
-    round_starts_at_by_round_no: dict[int, datetime] | None = None,
-    stage_settings_patch: dict[str, Any] | None = None,
-    match_settings_by_round_and_match_no: (
-        dict[tuple[int, int], dict[str, Any]] | None
-    ) = None,
+    options: StageMatchGenerationOptions | None = None,
 ) -> Result[list[Match], str]:
     """Generate the matches of a stage, all or nothing. Refused once the
     stage has results (they would be deleted) or the tournament is over."""
@@ -96,14 +112,7 @@ def generate_stage_matches(
         checkin_service.mark_missed_checkins(tournament)
 
     result = _generate_stage_matches(
-        party_id,
-        tournament_id,
-        stage_id,
-        initiator,
-        correlation_id=correlation_id,
-        round_starts_at_by_round_no=round_starts_at_by_round_no,
-        stage_settings_patch=stage_settings_patch,
-        match_settings_by_round_and_match_no=match_settings_by_round_and_match_no,
+        party_id, tournament_id, stage_id, initiator, options
     )
     if result.is_err():
         db.session.rollback()
@@ -117,93 +126,96 @@ def _generate_stage_matches(
     tournament_id: TournamentID,
     stage_id: StageID,
     initiator: User,
-    *,
-    correlation_id: str | None = None,
-    round_starts_at_by_round_no: dict[int, datetime] | None = None,
-    stage_settings_patch: dict[str, Any] | None = None,
-    match_settings_by_round_and_match_no: (
-        dict[tuple[int, int], dict[str, Any]] | None
-    ) = None,
+    options: StageMatchGenerationOptions | None = None,
 ) -> Result[list[Match], str]:
     """Generate the matches of a stage within the caller's transaction."""
-    payload_result = build_stage_generation_payload(
-        party_id,
-        tournament_id,
-        stage_id,
-        stage_settings_override=stage_settings_patch,
+    run = _StageGenerationRun(
+        party_id=party_id,
+        tournament_id=tournament_id,
+        stage_id=stage_id,
+        initiator=initiator,
+        options=options or StageMatchGenerationOptions(),
     )
-    if payload_result.is_err():
-        return Err(payload_result.unwrap_err())
-    payload = payload_result.unwrap()
 
-    db_stage = db.session.scalar(
-        select(DbTournamentStage).filter_by(
-            id=stage_id, tournament_id=tournament_id
-        )
-    )
-    if db_stage is None:
-        return Err(gettext('Unknown stage.'))
+    load_result = _load_generation_payload_and_db_stage(run)
+    if load_result.is_err():
+        return Err(load_result.unwrap_err())
+    payload, db_stage = load_result.unwrap()
 
     if (
         is_stage_builder_v1_preliminary_stage(payload.stage)
         and payload.stage.type == StageType.round_robin_groups
     ):
         return _materialize_round_robin_builder_group_stages(
-            party_id=party_id,
-            tournament_id=tournament_id,
-            db_stage=db_stage,
-            payload=payload,
-            initiator=initiator,
-            correlation_id=correlation_id,
-            round_starts_at_by_round_no=round_starts_at_by_round_no,
+            run, db_stage, payload
         )
 
+    stage_settings_patch = run.options.stage_settings_patch
     if stage_settings_patch:
         payload = _apply_stage_settings_patch(
             db_stage, payload, stage_settings_patch
         )
 
-    matches = _persist_and_schedule_stage_matches(
-        tournament_id=tournament_id,
-        stage_id=stage_id,
-        payload=payload,
-        round_starts_at_by_round_no=round_starts_at_by_round_no,
-        match_settings_by_round_and_match_no=match_settings_by_round_and_match_no,
+    return Ok(_persist_stage_matches(run, db_stage, payload))
+
+
+def _load_generation_payload_and_db_stage(
+    run: _StageGenerationRun,
+) -> Result[tuple[StageGenerationPayload, DbTournamentStage], str]:
+    payload_result = build_stage_generation_payload(
+        run.party_id,
+        run.tournament_id,
+        run.stage_id,
+        stage_settings_override=run.options.stage_settings_patch,
     )
+    if payload_result.is_err():
+        return Err(payload_result.unwrap_err())
+
+    db_stage = db.session.scalar(
+        select(DbTournamentStage).filter_by(
+            id=run.stage_id, tournament_id=run.tournament_id
+        )
+    )
+    if db_stage is None:
+        return Err(gettext('Unknown stage.'))
+
+    return Ok((payload_result.unwrap(), db_stage))
+
+
+def _persist_stage_matches(
+    run: _StageGenerationRun,
+    db_stage: DbTournamentStage,
+    payload: StageGenerationPayload,
+) -> list[Match]:
+    matches = _persist_and_schedule_stage_matches(run, payload)
 
     stage_started_now = _start_stage_if_tournament_live(db_stage, payload)
 
     _append_matches_generated_audit_log(
-        initiator, stage_id, matches, correlation_id
+        run.initiator, run.stage_id, matches, run.options.correlation_id
     )
     db.session.flush()
 
     _announce_generated_stage_matches(
-        party_id, tournament_id, stage_id, payload, matches, stage_started_now
+        run.party_id, run.stage_id, payload, matches, stage_started_now
     )
 
-    auto_advance_byes(tournament_id, payload.stage, engine=payload.engine)
+    auto_advance_byes(run.tournament_id, payload.stage, engine=payload.engine)
 
-    _log_matches_generated(
-        tournament_id, stage_id, initiator, correlation_id, matches
-    )
+    _log_matches_generated(run, matches)
 
-    return Ok(matches)
+    return matches
 
 
 def _log_matches_generated(
-    tournament_id: TournamentID,
-    stage_id: StageID,
-    initiator: User,
-    correlation_id: str | None,
-    matches: list[Match],
+    run: _StageGenerationRun, matches: list[Match]
 ) -> None:
     log.info(
         'tournament.matches_generated',
-        tournament_id=str(tournament_id),
-        stage_id=str(stage_id),
-        actor_user_id=str(initiator.id),
-        correlation_id=correlation_id,
+        tournament_id=str(run.tournament_id),
+        stage_id=str(run.stage_id),
+        actor_user_id=str(run.initiator.id),
+        correlation_id=run.options.correlation_id,
         match_count=len(matches),
     )
 
@@ -223,28 +235,23 @@ def _apply_stage_settings_patch(
 
 
 def _persist_and_schedule_stage_matches(
-    *,
-    tournament_id: TournamentID,
-    stage_id: StageID,
-    payload: StageGenerationPayload,
-    round_starts_at_by_round_no: dict[int, datetime] | None,
-    match_settings_by_round_and_match_no: (
-        dict[tuple[int, int], dict[str, Any]] | None
-    ),
+    run: _StageGenerationRun, payload: StageGenerationPayload
 ) -> list[Match]:
     if payload.replace_existing_matches:
-        delete_stage_matches(stage_id)
+        delete_stage_matches(run.stage_id)
     matches = persist_generated_matches(
-        tournament_id=tournament_id,
-        stage_id=stage_id,
+        tournament_id=run.tournament_id,
+        stage_id=run.stage_id,
         specs=payload.match_specs,
-        match_settings_by_round_and_match_no=match_settings_by_round_and_match_no,
+        match_settings_by_round_and_match_no=(
+            run.options.match_settings_by_round_and_match_no
+        ),
     )
     schedule_generated_matches(
         tournament_starts_at=payload.tournament.starts_at,
         stage=payload.stage,
         match_ids=[match.id for match in matches],
-        round_starts_at_by_round_no=round_starts_at_by_round_no,
+        round_starts_at_by_round_no=run.options.round_starts_at_by_round_no,
     )
     return matches
 
@@ -271,8 +278,7 @@ def _append_matches_generated_audit_log(
 ) -> None:
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='stage',
-        object_id=stage_id,
+        subject=AuditObject(object_type='stage', object_id=stage_id),
         action='matches_generated',
         payload={
             'match_count': len(matches),
@@ -283,18 +289,13 @@ def _append_matches_generated_audit_log(
 
 
 def _materialize_round_robin_builder_group_stages(
-    *,
-    party_id: PartyID,
-    tournament_id: TournamentID,
+    run: _StageGenerationRun,
     db_stage: DbTournamentStage,
     payload: StageGenerationPayload,
-    initiator: User,
-    correlation_id: str | None,
-    round_starts_at_by_round_no: dict[int, datetime] | None,
 ) -> Result[list[Match], str]:
     settings = dict(db_stage.settings_json or {})
     split_plan_result = _plan_round_robin_builder_group_split(
-        tournament_id, db_stage, payload, settings
+        run.tournament_id, db_stage, payload, settings
     )
     if split_plan_result.is_err():
         return Err(split_plan_result.unwrap_err())
@@ -302,21 +303,12 @@ def _materialize_round_robin_builder_group_stages(
         split_plan_result.unwrap()
     )
 
-    shift_following_stages(tournament_id, db_stage, len(group_stage_specs))
+    shift_following_stages(run.tournament_id, db_stage, len(group_stage_specs))
 
     now = datetime.utcnow()
-    group_stage_ids = [
-        create_group_stage(
-            tournament_id,
-            db_stage,
-            index,
-            group_stage_spec,
-            preliminary_settings=settings,
-            initiator=initiator,
-            now=now,
-        ).id
-        for index, group_stage_spec in enumerate(group_stage_specs, start=1)
-    ]
+    group_stage_ids = create_group_stages(
+        db_stage, group_stage_specs, settings, run.initiator, now
+    )
     mark_preliminary_split(
         db_stage, settings, group_stage_ids, qualifiers_per_group, now
     )
@@ -326,33 +318,25 @@ def _materialize_round_robin_builder_group_stages(
     db.session.flush()
 
     return _generate_round_robin_builder_group_stage_matches(
-        party_id=party_id,
-        tournament_id=tournament_id,
-        group_stage_ids=group_stage_ids,
-        initiator=initiator,
-        correlation_id=correlation_id,
-        round_starts_at_by_round_no=round_starts_at_by_round_no,
+        run, group_stage_ids
     )
 
 
 def _generate_round_robin_builder_group_stage_matches(
-    *,
-    party_id: PartyID,
-    tournament_id: TournamentID,
-    group_stage_ids: list[StageID],
-    initiator: User,
-    correlation_id: str | None,
-    round_starts_at_by_round_no: dict[int, datetime] | None,
+    run: _StageGenerationRun, group_stage_ids: list[StageID]
 ) -> Result[list[Match], str]:
+    group_options = StageMatchGenerationOptions(
+        correlation_id=run.options.correlation_id,
+        round_starts_at_by_round_no=run.options.round_starts_at_by_round_no,
+    )
     created_matches: list[Match] = []
     for group_stage_id in group_stage_ids:
         generated_matches_result = _generate_stage_matches(
-            party_id,
-            tournament_id,
+            run.party_id,
+            run.tournament_id,
             group_stage_id,
-            initiator,
-            correlation_id=correlation_id,
-            round_starts_at_by_round_no=round_starts_at_by_round_no,
+            run.initiator,
+            group_options,
         )
         if generated_matches_result.is_err():
             return Err(generated_matches_result.unwrap_err())

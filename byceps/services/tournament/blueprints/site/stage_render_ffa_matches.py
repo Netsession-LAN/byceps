@@ -21,18 +21,15 @@ from .ffa_single_elimination_rendering import (
     get_ffa_single_elimination_round_title,
 )
 from .flatout2_public_rendering import build_flatout2_match_section
-from .match_helpers import _parse_slot_scores
-from .presentation_helpers import (
-    _build_round_time_range_label,
-    get_stage_duration_minutes,
-)
+from .match_render_data import MatchRenderData
+from .presentation_helpers import _build_round_time_range_label
 from .round_based_public_rendering import _get_score_display
 from .stage_filters import _is_flatout2_stage
 from .stage_render_ffa_match_details import (
     _build_ffa_match_participant_data,
-    _get_ffa_placement_by_slot_no,
     _get_kills_sort_key,
     build_ffa_match_detail_rows as build_ffa_match_detail_rows,
+    collect_ffa_slot_results,
 )
 from .stage_render_grouping import (
     group_matches_by_round,
@@ -41,43 +38,9 @@ from .stage_render_grouping import (
 )
 
 
-@dataclass(frozen=True, kw_only=True)
-class _FfaMatchRenderData:
-    slots_by_match_id: Any
-    results_by_match_id: Any
-    participants_by_id: Any
-    users_by_id: Any
-    match_labels_by_id: Any
-    skipped_match_ids: Any
-    stage_duration_minutes_by_id: dict
-
-
-def build_ffa_match_sections(
-    matches,
-    slots_by_match_id,
-    results_by_match_id,
-    participants_by_id,
-    users_by_id,
-    match_labels_by_id,
-    skipped_match_ids,
-    stages_by_id,
-):
+def build_ffa_match_sections(matches, data: MatchRenderData):
+    stages_by_id = data.stages_by_id
     matches_by_stage_id = group_matches_by_stage_id(matches)
-
-    stage_duration_minutes_by_id = {
-        stage_id: get_stage_duration_minutes(stage)
-        for stage_id, stage in stages_by_id.items()
-    }
-
-    data = _FfaMatchRenderData(
-        slots_by_match_id=slots_by_match_id,
-        results_by_match_id=results_by_match_id,
-        participants_by_id=participants_by_id,
-        users_by_id=users_by_id,
-        match_labels_by_id=match_labels_by_id,
-        skipped_match_ids=skipped_match_ids,
-        stage_duration_minutes_by_id=stage_duration_minutes_by_id,
-    )
 
     sections = []
     for stage_id, stage_matches in sort_stage_match_groups(
@@ -86,7 +49,7 @@ def build_ffa_match_sections(
         stage = stages_by_id.get(stage_id)
         if _is_flatout2_stage(stage):
             sections.append(
-                _build_flatout2_stage_match_section(stage, stage_matches, data)
+                build_flatout2_match_section(stage, stage_matches, data)
             )
             continue
 
@@ -97,30 +60,8 @@ def build_ffa_match_sections(
     return sections
 
 
-def _build_flatout2_stage_match_section(
-    stage, stage_matches, data: _FfaMatchRenderData
-):
-    return build_flatout2_match_section(
-        stage,
-        stage_matches,
-        data.slots_by_match_id,
-        data.results_by_match_id,
-        data.participants_by_id,
-        data.users_by_id,
-        data.match_labels_by_id,
-        data.skipped_match_ids,
-        data.stage_duration_minutes_by_id,
-        group_matches_by_round=group_matches_by_round,
-        build_participant_data=_build_ffa_match_participant_data,
-        parse_slot_scores=_parse_slot_scores,
-        get_placement_by_slot_no=_get_ffa_placement_by_slot_no,
-        get_score_display=_get_score_display,
-        build_round_time_range_label=_build_round_time_range_label,
-    )
-
-
 def _build_ffa_stage_match_section(
-    stage_id, stage, stage_matches, data: _FfaMatchRenderData
+    stage_id, stage, stage_matches, data: MatchRenderData
 ) -> dict:
     grouped_rounds = group_matches_by_round(stage_matches)
     is_ffa_single_elimination = stage is not None and stage.type in {
@@ -154,7 +95,7 @@ def _build_ffa_round(
     round_index,
     round_data,
     round_titles: StageRoundTitles | None,
-    data: _FfaMatchRenderData,
+    data: MatchRenderData,
 ) -> dict:
     matches_in_round = sorted(
         round_data['matches'],
@@ -217,22 +158,16 @@ def get_stage_builder_display_title(stage) -> str:
     ).strip()
 
 
-def _build_ffa_match_row(match, data: _FfaMatchRenderData) -> dict:
+def _build_ffa_match_row(match, data: MatchRenderData) -> dict:
     slots = sorted(
         data.slots_by_match_id.get(match.id, []),
         key=lambda slot: slot.slot_no,
     )
     result = data.results_by_match_id.get(match.id)
-    slot_scores = _parse_slot_scores(slots, result)
-    placement_by_slot_no = _get_ffa_placement_by_slot_no(result, slots)
+    slot_results = collect_ffa_slot_results(result, slots)
     participants = [
         _build_ffa_match_participant_data(
-            slot,
-            data.participants_by_id,
-            data.users_by_id,
-            result.winner_slot if result else None,
-            slot_scores.get(slot.slot_no),
-            placement_by_slot_no.get(slot.slot_no),
+            slot, data.participants_by_id, data.users_by_id, slot_results
         )
         for slot in slots
         if slot.participant_id is not None

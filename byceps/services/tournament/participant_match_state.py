@@ -75,13 +75,12 @@ def refresh_match_states_for_participant_readiness(
     )
     now = datetime.utcnow()
     for db_match in affected_matches:
-        _refresh_match_state_for_readiness(
-            db_match,
+        next_state = calculate_match_state_for_slots(
             tournament_status=db_tournament.status,
             db_match_slots=slots_by_match_id.get(db_match.id, []),
             participant_status_value_by_participant_id=participant_status_value_by_participant_id,
-            now=now,
         )
+        _refresh_match_state_for_readiness(db_match, next_state, now)
 
 
 def _group_slots_by_match_id(
@@ -96,19 +95,9 @@ def _group_slots_by_match_id(
 
 
 def _refresh_match_state_for_readiness(
-    db_match: DbTournamentMatch,
-    *,
-    tournament_status: str,
-    db_match_slots: list[DbTournamentMatchSlot],
-    participant_status_value_by_participant_id: dict[ParticipantID, str],
-    now: datetime,
+    db_match: DbTournamentMatch, next_state: MatchState, now: datetime
 ) -> None:
     previous_state = MatchState(db_match.state)
-    next_state = calculate_match_state_for_slots(
-        tournament_status=tournament_status,
-        db_match_slots=db_match_slots,
-        participant_status_value_by_participant_id=participant_status_value_by_participant_id,
-    )
     if next_state == previous_state:
         return
 

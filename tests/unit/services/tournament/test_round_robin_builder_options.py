@@ -11,9 +11,7 @@ from byceps.services.tournament.stage_builder_settings import (
 
 
 INVALID_STRATEGY = 'Invalid round robin strategy.'
-INVALID_GROUP_COUNT = (
-    'The expert option requires a valid number of groups.'
-)
+INVALID_GROUP_COUNT = 'The expert option requires a valid number of groups.'
 
 
 @pytest.mark.parametrize(

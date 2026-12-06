@@ -10,6 +10,7 @@ Agenda days and their time slots of the party timetable.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import date, datetime, time
 from typing import Any
 
@@ -63,71 +64,61 @@ def _build_agenda_day(
     }
 
 
+@dataclass(kw_only=True)
+class _AgendaSlotItems:
+    items: list[dict[str, Any]]
+    starts_at: datetime
+    ends_at: datetime
+
+
 def _build_agenda_slots(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    if not items:
-        return []
+    return [
+        _build_agenda_slot(slot_items)
+        for slot_items in _group_overlapping_items(items)
+    ]
 
-    slots: list[dict[str, Any]] = []
-    current_items: list[dict[str, Any]] = []
-    current_start: datetime | None = None
-    current_end: datetime | None = None
 
-    def flush_slot() -> None:
-        nonlocal current_items, current_start, current_end
-        if not current_items or current_start is None or current_end is None:
-            return
-
-        slots.append(
-            {
-                'starts_at': current_start,
-                'ends_at': current_end,
-                'start_label': format_datetime(current_start, 'HH:mm'),
-                'end_label': format_datetime(current_end, 'HH:mm'),
-                'time_label': (
-                    f'{format_datetime(current_start, "HH:mm")} - '
-                    f'{format_datetime(current_end, "HH:mm")}'
-                ),
-                'duration_minutes': int(
-                    (current_end - current_start).total_seconds() // 60
-                ),
-                'duration_label': gettext(
-                    '%(minutes)s min.',
-                    minutes=int(
-                        (current_end - current_start).total_seconds() // 60
-                    ),
-                ),
-                'items': current_items,
-                'item_count': len(current_items),
-                'tournament_count': len(
-                    {item['tournament'].id for item in current_items}
-                ),
-                'is_parallel': len(current_items) > 1,
-            }
-        )
-        current_items = []
-        current_start = None
-        current_end = None
-
+def _group_overlapping_items(
+    items: list[dict[str, Any]],
+) -> list[_AgendaSlotItems]:
+    """Group the items (sorted by start) into slots of items that
+    overlap in time.
+    """
+    groups: list[_AgendaSlotItems] = []
     for item in items:
-        item_start = item['starts_at']
-        item_end = item['ends_at']
-        if current_end is None or current_start is None:
-            current_items = [item]
-            current_start = item_start
-            current_end = item_end
-            continue
+        if groups and item['starts_at'] < groups[-1].ends_at:
+            group = groups[-1]
+            group.items.append(item)
+            group.ends_at = max(group.ends_at, item['ends_at'])
+        else:
+            groups.append(
+                _AgendaSlotItems(
+                    items=[item],
+                    starts_at=item['starts_at'],
+                    ends_at=item['ends_at'],
+                )
+            )
+    return groups
 
-        if item_start < current_end:
-            current_items.append(item)
-            if item_end > current_end:
-                current_end = item_end
-            continue
 
-        flush_slot()
-        current_items = [item]
-        current_start = item_start
-        current_end = item_end
-
-    flush_slot()
-
-    return slots
+def _build_agenda_slot(slot_items: _AgendaSlotItems) -> dict[str, Any]:
+    starts_at = slot_items.starts_at
+    ends_at = slot_items.ends_at
+    items = slot_items.items
+    duration_minutes = int((ends_at - starts_at).total_seconds() // 60)
+    return {
+        'starts_at': starts_at,
+        'ends_at': ends_at,
+        'start_label': format_datetime(starts_at, 'HH:mm'),
+        'end_label': format_datetime(ends_at, 'HH:mm'),
+        'time_label': (
+            f'{format_datetime(starts_at, "HH:mm")} - '
+            f'{format_datetime(ends_at, "HH:mm")}'
+        ),
+        'duration_minutes': duration_minutes,
+        'duration_label': gettext('%(minutes)s min.', minutes=duration_minutes),
+        'items': items,
+        'item_count': len(items),
+        'tournament_count': len({item['tournament'].id for item in items}),
+        'is_parallel': len(items) > 1,
+    }

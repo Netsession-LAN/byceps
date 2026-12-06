@@ -11,12 +11,15 @@ Building blocks for the FFA and FlatOut 2 ranking rows in
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from typing import Any
+
 from byceps.services.tournament.score_parsing import (
     get_ffa_points_per_kill,
 )
 
-from .match_helpers import _parse_slot_scores
 from .ranking_row_ffa_values import _parse_ffa_ranking_values
+from .slot_score_parsing import _parse_slot_scores
 
 
 UNKNOWN_PLACEMENT = 999999
@@ -98,26 +101,29 @@ def _add_ffa_kills(row, slot_scores, slot_no: int) -> None:
         pass
 
 
-def _apply_ffa_slot_result(
-    row,
-    slot,
-    result,
-    slot_scores,
-    placement_by_slot_no,
-    points_by_slot_no,
-    points_per_kill,
-) -> None:
+@dataclass(frozen=True, kw_only=True)
+class _FfaMatchValues:
+    winner_slot: int | None
+    slot_scores: dict[int, str]
+    placement_by_slot_no: dict[Any, Any]
+    points_by_slot_no: dict[Any, Any]
+    points_per_kill: int
+
+
+def _apply_ffa_slot_result(row, slot, values: _FfaMatchValues) -> None:
     row['played'] += 1
-    row['points'] += points_by_slot_no.get(slot.slot_no, 0)
-    if result.winner_slot == slot.slot_no:
+    row['points'] += values.points_by_slot_no.get(slot.slot_no, 0)
+    if values.winner_slot == slot.slot_no:
         row['wins'] += 1
 
-    _add_ffa_kills(row, slot_scores, slot.slot_no)
+    _add_ffa_kills(row, values.slot_scores, slot.slot_no)
 
-    row['total_points'] = row['points'] + (row['kills'] * points_per_kill)
+    row['total_points'] = row['points'] + (
+        row['kills'] * values.points_per_kill
+    )
 
     _keep_best_placement(
-        row, 'placement', placement_by_slot_no.get(slot.slot_no)
+        row, 'placement', values.placement_by_slot_no.get(slot.slot_no)
     )
 
 
@@ -141,17 +147,15 @@ def apply_ffa_match(
         result, slots
     )
 
-    slot_scores = _parse_slot_scores(slots, result)
+    values = _FfaMatchValues(
+        winner_slot=result.winner_slot,
+        slot_scores=_parse_slot_scores(slots, result),
+        placement_by_slot_no=placement_by_slot_no,
+        points_by_slot_no=points_by_slot_no,
+        points_per_kill=points_per_kill,
+    )
     for slot, row in _iter_participant_rows(slots, rows_by_participant_id):
-        _apply_ffa_slot_result(
-            row,
-            slot,
-            result,
-            slot_scores,
-            placement_by_slot_no,
-            points_by_slot_no,
-            points_per_kill,
-        )
+        _apply_ffa_slot_result(row, slot, values)
 
 
 def ffa_ranking_sort_key(row) -> tuple:

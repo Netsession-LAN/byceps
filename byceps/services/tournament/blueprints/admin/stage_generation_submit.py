@@ -23,6 +23,7 @@ from byceps.services.tournament.blueprints.admin.stage_builder_generation_seeds 
     parse_stage_generation_manual_seed_values_by_participant_id,
 )
 from byceps.services.tournament.blueprints.admin.stage_generation_common import (
+    ErroneousGenerationInput,
     find_redirect_stage_id,
     flash_generation_result,
     redirect_to_stage_view,
@@ -36,9 +37,11 @@ from byceps.services.tournament.generation_participants import (
 )
 from byceps.services.tournament.match_generation import (
     generate_stage_matches,
+    StageMatchGenerationOptions,
 )
 from byceps.services.tournament.seed_service import (
     set_stage_generation_seeds,
+    StageSeedChoices,
 )
 from byceps.util.framework.flash import flash_error
 from byceps.util.result import Err, Ok, Result
@@ -97,11 +100,13 @@ def _parse_seeds(
                 generation.party.id,
                 generation.tournament.id,
                 generation.stage.id,
-                erroneous_auto_seed_participant_ids=request.form.getlist(
-                    'auto_seed_participant_ids'
+                erroneous=ErroneousGenerationInput(
+                    auto_seed_participant_ids=request.form.getlist(
+                        'auto_seed_participant_ids'
+                    ),
+                    manual_seed_values_by_participant_id=request.form,
+                    flatout2_generation_form=generation.erroneous_flatout2_generation_form,
                 ),
-                erroneous_manual_seed_values_by_participant_id=request.form,
-                erroneous_flatout2_generation_form=generation.erroneous_flatout2_generation_form,
             )
         )
     auto_seed_participant_ids = auto_seed_participant_ids_result.unwrap()
@@ -146,8 +151,10 @@ def _assign_seeds_and_generate(
         party.id,
         tournament.id,
         generation.stage.id,
-        auto_seed_participant_ids,
-        manual_seed_values_by_participant_id,
+        StageSeedChoices(
+            auto_seed_participant_ids=auto_seed_participant_ids,
+            manual_seed_by_participant_id=manual_seed_values_by_participant_id,
+        ),
         g.user.as_user(),
     )
     if seed_assignment_result.is_err():
@@ -156,8 +163,18 @@ def _assign_seeds_and_generate(
             generation,
             generation.stage.id,
             auto_seed_participant_ids,
-            erroneous_round_start_values_by_round_no=round_start_values_by_round_no,
+            round_start_values_by_round_no=round_start_values_by_round_no,
         )
+
+    return _generate_and_redirect(generation, round_starts_at_by_round_no)
+
+
+def _generate_and_redirect(
+    generation: StageGenerationRequest,
+    round_starts_at_by_round_no: dict[int, datetime],
+) -> Any:
+    party = generation.party
+    tournament = generation.tournament
 
     correlation_id = request.headers.get('X-Correlation-ID')
     flash_generation_result(
@@ -166,8 +183,10 @@ def _assign_seeds_and_generate(
             tournament.id,
             generation.stage_id,
             g.user.as_user(),
-            correlation_id=correlation_id,
-            round_starts_at_by_round_no=round_starts_at_by_round_no or None,
+            StageMatchGenerationOptions(
+                correlation_id=correlation_id,
+                round_starts_at_by_round_no=round_starts_at_by_round_no or None,
+            ),
         )
     )
 
@@ -207,7 +226,7 @@ def _parse_round_starts(
                     generation,
                     generation.stage_id,
                     auto_seed_participant_ids,
-                    erroneous_round_start_values_by_round_no=round_start_values_by_round_no,
+                    round_start_values_by_round_no=round_start_values_by_round_no,
                 )
             )
 
@@ -232,16 +251,19 @@ def _render_seed_error(
     generation: StageGenerationRequest,
     stage_id: Any,
     auto_seed_participant_ids: list,
-    **extra_kwargs: Any,
+    round_start_values_by_round_no: dict[int, str] | None = None,
 ) -> Any:
     return generation.render_form(
         generation.party.id,
         generation.tournament.id,
         stage_id,
-        erroneous_auto_seed_participant_ids=[
-            str(participant_id) for participant_id in auto_seed_participant_ids
-        ],
-        erroneous_manual_seed_values_by_participant_id=request.form,
-        erroneous_flatout2_generation_form=generation.erroneous_flatout2_generation_form,
-        **extra_kwargs,
+        erroneous=ErroneousGenerationInput(
+            auto_seed_participant_ids=[
+                str(participant_id)
+                for participant_id in auto_seed_participant_ids
+            ],
+            manual_seed_values_by_participant_id=request.form,
+            round_start_values_by_round_no=round_start_values_by_round_no,
+            flatout2_generation_form=generation.erroneous_flatout2_generation_form,
+        ),
     )

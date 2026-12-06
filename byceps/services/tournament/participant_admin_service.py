@@ -7,7 +7,8 @@ Participants managed by admins: add, status, disqualify, remove.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
+from dataclasses import replace
 from datetime import datetime
 
 from flask_babel import gettext
@@ -16,7 +17,7 @@ import structlog
 
 from byceps.database import db
 from byceps.services.party.models import PartyID
-from byceps.services.user.models import User
+from byceps.services.user.models import User, UserID
 from byceps.util.result import Err, Ok, Result
 
 from . import domain_service
@@ -32,6 +33,7 @@ from .dbmodels import (
 from .models import (
     MatchState,
     Participant,
+    ParticipantDisqualification,
     ParticipantID,
     ParticipantStatus,
     RegistrationState,
@@ -44,6 +46,7 @@ from .registration_service import (
     get_team_member_user_ids_for_participant,
     set_registration_state_for_user,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
     db_participant_to_model,
@@ -78,42 +81,29 @@ def remove_participant_by_admin(
         tournament_id,
         participant_id,
         initiator,
-        reason_code='admin_removed',
-        comment=comment,
+        ParticipantDisqualification(
+            reason_code='admin_removed', comment=comment
+        ),
     )
     if dq_result.is_err():
         return Err(dq_result.unwrap_err())
 
-    db_participant = db.session.scalar(
-        select(DbTournamentParticipant).filter_by(
-            id=participant_id,
-            tournament_id=tournament_id,
-        )
-    )
+    db_participant = _find_db_participant(tournament_id, participant_id)
     if db_participant is None:
-        return Err(gettext('Unknown participant.'))
+        return Err(_unknown_participant_message())
 
-    affected_user_ids = set(
-        get_team_member_user_ids_for_participant(participant_id)
+    _cancel_registrations_and_refund_coins(
+        party_id,
+        tournament_id,
+        initiator,
+        _get_affected_user_ids(db_participant),
     )
-    if db_participant.user_id is not None:
-        affected_user_ids.add(db_participant.user_id)
-    if db_participant.manager_user_id is not None:
-        affected_user_ids.add(db_participant.manager_user_id)
-
-    tournament = find_tournament_for_party(party_id, tournament_id)
-    for user_id in affected_user_ids:
-        set_registration_state_for_user(
-            tournament_id, user_id, RegistrationState.canceled
-        )
-        refund_coins_for_tournament_registration_if_available(
-            party_id, tournament, user_id, created_by_user_id=initiator.id
-        )
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=participant_id,
+        subject=AuditObject(
+            object_type='participant', object_id=participant_id
+        ),
         action='participant_removed_by_admin',
         payload={'comment': comment},
         created_at=datetime.utcnow(),
@@ -121,6 +111,46 @@ def remove_participant_by_admin(
     db.session.commit()
 
     return Ok(dq_result.unwrap())
+
+
+def _find_db_participant(
+    tournament_id: TournamentID, participant_id: ParticipantID
+) -> DbTournamentParticipant | None:
+    return db.session.scalar(
+        select(DbTournamentParticipant).filter_by(
+            id=participant_id,
+            tournament_id=tournament_id,
+        )
+    )
+
+
+def _get_affected_user_ids(
+    db_participant: DbTournamentParticipant,
+) -> set[UserID]:
+    affected_user_ids = set(
+        get_team_member_user_ids_for_participant(db_participant.id)
+    )
+    if db_participant.user_id is not None:
+        affected_user_ids.add(db_participant.user_id)
+    if db_participant.manager_user_id is not None:
+        affected_user_ids.add(db_participant.manager_user_id)
+    return affected_user_ids
+
+
+def _cancel_registrations_and_refund_coins(
+    party_id: PartyID,
+    tournament_id: TournamentID,
+    initiator: User,
+    user_ids: Iterable[UserID],
+) -> None:
+    tournament = find_tournament_for_party(party_id, tournament_id)
+    for user_id in user_ids:
+        set_registration_state_for_user(
+            tournament_id, user_id, RegistrationState.canceled
+        )
+        refund_coins_for_tournament_registration_if_available(
+            party_id, tournament, user_id, created_by_user_id=initiator.id
+        )
 
 
 def get_active_participant_counts_for_tournaments(
@@ -176,14 +206,9 @@ def set_participant_status(
     if find_db_tournament_for_party(party_id, tournament_id) is None:
         return Err(gettext('Unknown tournament.'))
 
-    db_participant = db.session.scalar(
-        select(DbTournamentParticipant).filter_by(
-            id=participant_id,
-            tournament_id=tournament_id,
-        )
-    )
+    db_participant = _find_db_participant(tournament_id, participant_id)
     if db_participant is None:
-        return Err(gettext('Unknown participant.'))
+        return Err(_unknown_participant_message())
 
     if status not in domain_service.ADMIN_SETTABLE_PARTICIPANT_STATUSES:
         return Err(
@@ -198,8 +223,9 @@ def set_participant_status(
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=participant_id,
+        subject=AuditObject(
+            object_type='participant', object_id=participant_id
+        ),
         action='participant_status_set',
         payload={'status': status.value},
         created_at=datetime.utcnow(),
@@ -214,29 +240,19 @@ def disqualify_participant(
     tournament_id: TournamentID,
     participant_id: ParticipantID,
     initiator: User,
-    *,
-    reason_code: str,
-    comment: str,
-    correlation_id: str | None = None,
+    disqualification: ParticipantDisqualification,
 ) -> Result[Participant, str]:
     if find_db_tournament_for_party(party_id, tournament_id) is None:
         return Err(gettext('Unknown tournament.'))
 
-    reason_code = reason_code.strip()
-    comment = comment.strip()
-    if not reason_code:
-        return Err(gettext('Please specify a reason.'))
-    if not comment:
-        return Err(gettext('Please enter a comment.'))
+    normalize_result = _normalize_disqualification(disqualification)
+    if normalize_result.is_err():
+        return Err(normalize_result.unwrap_err())
+    disqualification = normalize_result.unwrap()
 
-    db_participant = db.session.scalar(
-        select(DbTournamentParticipant).filter_by(
-            id=participant_id,
-            tournament_id=tournament_id,
-        )
-    )
+    db_participant = _find_db_participant(tournament_id, participant_id)
     if db_participant is None:
-        return Err(gettext('Unknown participant.'))
+        return Err(_unknown_participant_message())
 
     db_participant.status = ParticipantStatus.dropped.value
 
@@ -246,33 +262,17 @@ def disqualify_participant(
 
     now = datetime.utcnow()
     _flag_matches_for_admin_review(
-        affected_matches,
-        initiator,
-        participant_id,
-        comment,
-        correlation_id,
-        now,
+        affected_matches, initiator, participant_id, disqualification, now
     )
-
-    append_audit_log(
-        actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=participant_id,
-        action='participant_disqualified',
-        payload={
-            'reason_code': reason_code,
-            'comment': comment,
-            'affected_match_count': len(affected_matches),
-            'correlation_id': correlation_id,
-        },
-        created_at=now,
+    _append_disqualification_audit_log(
+        initiator, participant_id, disqualification, len(affected_matches), now
     )
 
     participant_disqualified.send(
         None,
         tournament_id=tournament_id,
         db_participant=db_participant,
-        reason_code=reason_code,
+        reason_code=disqualification.reason_code,
         occurred_at=now,
     )
 
@@ -283,11 +283,49 @@ def disqualify_participant(
         tournament_id=str(tournament_id),
         participant_id=str(participant_id),
         actor_user_id=str(initiator.id),
-        reason_code=reason_code,
-        correlation_id=correlation_id,
+        reason_code=disqualification.reason_code,
+        correlation_id=disqualification.correlation_id,
     )
 
     return Ok(db_participant_to_model(db_participant))
+
+
+def _normalize_disqualification(
+    disqualification: ParticipantDisqualification,
+) -> Result[ParticipantDisqualification, str]:
+    reason_code = disqualification.reason_code.strip()
+    comment = disqualification.comment.strip()
+    if not reason_code:
+        return Err(gettext('Please specify a reason.'))
+    if not comment:
+        return Err(gettext('Please enter a comment.'))
+
+    return Ok(
+        replace(disqualification, reason_code=reason_code, comment=comment)
+    )
+
+
+def _append_disqualification_audit_log(
+    initiator: User,
+    participant_id: ParticipantID,
+    disqualification: ParticipantDisqualification,
+    affected_match_count: int,
+    now: datetime,
+) -> None:
+    append_audit_log(
+        actor_user_id=initiator.id,
+        subject=AuditObject(
+            object_type='participant', object_id=participant_id
+        ),
+        action='participant_disqualified',
+        payload={
+            'reason_code': disqualification.reason_code,
+            'comment': disqualification.comment,
+            'affected_match_count': affected_match_count,
+            'correlation_id': disqualification.correlation_id,
+        },
+        created_at=now,
+    )
 
 
 def _find_open_matches_for_participant(
@@ -319,26 +357,28 @@ def _flag_matches_for_admin_review(
     db_matches: Sequence[DbTournamentMatch],
     initiator: User,
     participant_id: ParticipantID,
-    comment: str,
-    correlation_id: str | None,
+    disqualification: ParticipantDisqualification,
     now: datetime,
 ) -> None:
     for db_match in db_matches:
         db_match.state = MatchState.needs_admin_review.value
         db_match.dispute_reason_code = 'participant_disqualified'
-        db_match.dispute_comment = comment
+        db_match.dispute_comment = disqualification.comment
         db_match.updated_at = now
 
         append_audit_log(
             actor_user_id=initiator.id,
-            object_type='match',
-            object_id=db_match.id,
+            subject=AuditObject(object_type='match', object_id=db_match.id),
             action='match_needs_admin_review',
             payload={
                 'reason_code': 'participant_disqualified',
                 'participant_id': str(participant_id),
-                'comment': comment,
-                'correlation_id': correlation_id,
+                'comment': disqualification.comment,
+                'correlation_id': disqualification.correlation_id,
             },
             created_at=now,
         )
+
+
+def _unknown_participant_message() -> str:
+    return gettext('Unknown participant.')

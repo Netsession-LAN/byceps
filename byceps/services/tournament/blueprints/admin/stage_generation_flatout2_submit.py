@@ -22,6 +22,7 @@ from byceps.services.tournament.blueprints.admin.stage_builder_flatout2_generati
     parse_flatout2_generation_configuration,
 )
 from byceps.services.tournament.blueprints.admin.stage_generation_common import (
+    ErroneousGenerationInput,
     flash_generation_result,
     redirect_to_stage_view,
     StageGenerationRequest,
@@ -34,6 +35,7 @@ from byceps.services.tournament.generation_participants import (
 )
 from byceps.services.tournament.match_generation import (
     generate_stage_matches,
+    StageMatchGenerationOptions,
 )
 from byceps.util.framework.flash import flash_error
 from byceps.util.result import Err, Ok, Result
@@ -75,10 +77,12 @@ def generate_flatout2_stage_matches(generation: StageGenerationRequest) -> Any:
             tournament.id,
             generation.stage_id,
             g.user.as_user(),
-            correlation_id=correlation_id,
-            round_starts_at_by_round_no=round_starts_at_by_round_no or None,
-            stage_settings_patch=stage_settings_patch,
-            match_settings_by_round_and_match_no=match_settings_by_round_and_match_no,
+            StageMatchGenerationOptions(
+                correlation_id=correlation_id,
+                round_starts_at_by_round_no=round_starts_at_by_round_no or None,
+                stage_settings_patch=stage_settings_patch,
+                match_settings_by_round_and_match_no=match_settings_by_round_and_match_no,
+            ),
         )
     )
 
@@ -86,15 +90,19 @@ def generate_flatout2_stage_matches(generation: StageGenerationRequest) -> Any:
 
 
 def _render_error(
-    generation: StageGenerationRequest, message: str, **extra_kwargs: Any
+    generation: StageGenerationRequest,
+    message: str,
+    round_start_values_by_round_no: dict[int, str] | None = None,
 ) -> Any:
     flash_error(message)
     return generation.render_form(
         generation.party.id,
         generation.tournament.id,
         generation.stage.id,
-        erroneous_flatout2_generation_form=request.form,
-        **extra_kwargs,
+        erroneous=ErroneousGenerationInput(
+            round_start_values_by_round_no=round_start_values_by_round_no,
+            flatout2_generation_form=request.form,
+        ),
     )
 
 
@@ -122,9 +130,7 @@ def _parse_round_starts(
                         'Invalid start time for round %(round_no)s.',
                         round_no=round_no,
                     ),
-                    erroneous_round_start_values_by_round_no={
-                        round_no: raw_value
-                    },
+                    round_start_values_by_round_no={round_no: raw_value},
                 )
             )
         round_starts_at_by_round_no[round_no] = to_utc(starts_at_local)

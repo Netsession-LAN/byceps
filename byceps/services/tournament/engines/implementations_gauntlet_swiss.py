@@ -48,55 +48,47 @@ class _GauntletEngine(
             return Err(validation_result.unwrap_err())
 
         ordered = list(participant_ids)
-        specs: list[MatchSpec] = []
-        match_no = 1
-
-        specs.append(
-            MatchSpec(
-                round_no=1,
-                match_no=match_no,
-                state='ready',
-                slots=[
-                    SlotSpec(
-                        slot_no=1,
-                        participant_id=ordered[0],
-                        source_match_no=None,
-                    ),
-                    SlotSpec(
-                        slot_no=2,
-                        participant_id=ordered[1],
-                        source_match_no=None,
-                    ),
-                ],
-            )
+        specs = [_build_gauntlet_opening_spec(ordered[0], ordered[1])]
+        specs.extend(
+            _build_gauntlet_challenge_spec(index, participant_id)
+            for index, participant_id in enumerate(ordered[2:], start=2)
         )
-        previous_match_no = match_no
-        match_no += 1
-
-        for index, participant_id in enumerate(ordered[2:], start=2):
-            specs.append(
-                MatchSpec(
-                    round_no=index,
-                    match_no=match_no,
-                    state='pending',
-                    slots=[
-                        SlotSpec(
-                            slot_no=1,
-                            participant_id=None,
-                            source_match_no=previous_match_no,
-                        ),
-                        SlotSpec(
-                            slot_no=2,
-                            participant_id=participant_id,
-                            source_match_no=None,
-                        ),
-                    ],
-                )
-            )
-            previous_match_no = match_no
-            match_no += 1
-
         return Ok(specs)
+
+
+def _build_gauntlet_opening_spec(
+    participant_id_1: ParticipantID, participant_id_2: ParticipantID
+) -> MatchSpec:
+    return MatchSpec(
+        round_no=1,
+        match_no=1,
+        state='ready',
+        slots=[
+            SlotSpec(
+                slot_no=1, participant_id=participant_id_1, source_match_no=None
+            ),
+            SlotSpec(
+                slot_no=2, participant_id=participant_id_2, source_match_no=None
+            ),
+        ],
+    )
+
+
+def _build_gauntlet_challenge_spec(
+    index: int, participant_id: ParticipantID
+) -> MatchSpec:
+    """The winner of the previous match meets the next challenger."""
+    return MatchSpec(
+        round_no=index,
+        match_no=index,
+        state='pending',
+        slots=[
+            SlotSpec(slot_no=1, participant_id=None, source_match_no=index - 1),
+            SlotSpec(
+                slot_no=2, participant_id=participant_id, source_match_no=None
+            ),
+        ],
+    )
 
 
 class _SwissEngine(

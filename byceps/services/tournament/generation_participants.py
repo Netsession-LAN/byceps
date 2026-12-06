@@ -128,13 +128,10 @@ def _is_next_contiguous_seed(
     seen_seeds: set[int],
     expected_seed: int,
 ) -> bool:
-    return not (
-        seed is None
-        or seed < 1
-        or seed > participant_count
-        or seed in seen_seeds
-        or seed != expected_seed
-    )
+    if seed is None or seed in seen_seeds:
+        return False
+
+    return 1 <= seed <= participant_count and seed == expected_seed
 
 
 def is_builder_preliminary_skipped(stage: Stage) -> bool:

@@ -258,6 +258,10 @@
   {%- endif %}
   {%- include 'admin/tournament/view/_extension_tabs.html' ignore missing %}
 
+  <script src="{{ url_for('tournament_admin.assets.static', filename='bracket_canvas_cards.js', v=tournament_asset_version) }}"></script>
+  <script src="{{ url_for('tournament_admin.assets.static', filename='bracket_canvas_connections.js', v=tournament_asset_version) }}"></script>
+  <script src="{{ url_for('tournament_admin.assets.static', filename='bracket_canvas_positions.js', v=tournament_asset_version) }}"></script>
+  <script src="{{ url_for('tournament_admin.assets.static', filename='bracket_canvas_layout.js', v=tournament_asset_version) }}"></script>
   <script src="{{ url_for('tournament_admin.assets.static', filename='bracket_canvas.js', v=tournament_asset_version) }}"></script>
   <script src="{{ url_for('tournament_admin.assets.static', filename='bracket.js', v=tournament_asset_version) }}"></script>
 

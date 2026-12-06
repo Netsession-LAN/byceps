@@ -41,6 +41,9 @@ from byceps.services.tournament.models import (
     StageType,
     TournamentMode,
 )
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 from tests.helpers import generate_token, log_in_user
 
@@ -179,18 +182,20 @@ def t3_make_tourney(t3_party, t3_manager, t3_make_players):
         tournament = tournament_service.create_tournament(
             party.id,
             't3-' + generate_token(6).lower(),
-            'T3 Cup ' + generate_token(),
-            mode,
-            registration_mode,
             t3_manager,
-            **tournament_kwargs,
+            TournamentFieldValues(
+                title='T3 Cup ' + generate_token(),
+                mode=mode,
+                registration_mode=registration_mode,
+                **tournament_kwargs,
+            ),
         ).unwrap()
         stage = stage_service.create_stage(
             party.id,
             tournament.id,
-            stage_type,
-            'T3 Stage',
-            settings or {},
+            stage_service.StageDetails(
+                type=stage_type, name='T3 Stage', settings=settings or {}
+            ),
             t3_manager,
         ).unwrap()
         players = t3_make_players(party, count)

@@ -36,6 +36,7 @@ from byceps.services.tournament.stage_generation import (
 )
 from byceps.services.tournament.stage_service import (
     create_stage,
+    StageDetails,
     update_stage,
 )
 from byceps.services.tournament.tournament_queries import (
@@ -140,9 +141,9 @@ def create_stage_from_form(
         create_stage(
             party.id,
             tournament.id,
-            stage_type,
-            form.name.data,
-            settings,
+            StageDetails(
+                type=stage_type, name=form.name.data, settings=settings
+            ),
             g.user.as_user(),
         ),
         gettext('Stage has been created.'),
@@ -180,9 +181,9 @@ def update_stage_from_form(
             party.id,
             tournament.id,
             stage_id,
-            stage_type,
-            form.name.data,
-            settings,
+            StageDetails(
+                type=stage_type, name=form.name.data, settings=settings
+            ),
             g.user.as_user(),
         ),
         gettext('Stage has been saved.'),

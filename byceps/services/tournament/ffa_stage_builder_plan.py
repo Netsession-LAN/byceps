@@ -33,6 +33,10 @@ from .ffa_stage_builder import (
 from .flatout2_builder import (
     create_flatout2_builder_round_stages,
 )
+from .gen_flatout2_builder_parts import (
+    Flatout2BuilderContainer,
+    Flatout2InitialRoundSource,
+)
 from .models import (
     Stage,
     StageID,
@@ -42,6 +46,7 @@ from .models import (
 from .service_helpers import (
     db_stage_to_model,
 )
+from .models import StageBuilderStructure
 from .stage_builder_parts import audit_created_stages, StageTiming
 from .tournament_queries import (
     get_participants_for_tournament,
@@ -51,74 +56,38 @@ from .tournament_queries import (
 def build_ffa_stage_builder_plan(
     party_id: PartyID,
     tournament_id: TournamentID,
-    *,
-    generation_basis: str,
-    main_stage_type: StageType,
-    main_stage_size: int,
-    max_players_per_match: int | None,
-    preliminary_type: StageType | None,
-    match_duration_minutes: int | None,
-    max_matches_per_round: int | None,
-    break_between_rounds_minutes: int | None,
+    options: StageBuilderStructure,
+    timing: StageTiming,
     initiator: User,
 ) -> Result[list[Stage], str]:
-    input_error = _validate_ffa_builder_input(
-        main_stage_type=main_stage_type,
-        main_stage_size=main_stage_size,
-        max_players_per_match=max_players_per_match,
-        preliminary_type=preliminary_type,
-        generation_basis=generation_basis,
-        timing=StageTiming(
-            match_duration_minutes=match_duration_minutes,
-            max_matches_per_round=max_matches_per_round,
-            break_between_rounds_minutes=break_between_rounds_minutes,
-        ),
-    )
-    if input_error is not None:
-        return Err(input_error)
+    validation_result = _validate_ffa_builder_input(options, timing)
+    if validation_result.is_err():
+        return Err(validation_result.unwrap_err())
+    max_players_per_match = validation_result.unwrap()
 
     participant_count = _count_ready_participants(party_id, tournament_id)
     uses_preliminary = _uses_ffa_preliminary(
-        preliminary_type, participant_count, main_stage_size
-    )
-
-    common_settings = partial(
-        build_ffa_stage_builder_common_settings,
-        generation_basis=generation_basis,
-        main_stage_size=main_stage_size,
-        max_players_per_match=max_players_per_match,
-        match_duration_minutes=match_duration_minutes,
-        max_matches_per_round=max_matches_per_round,
-        break_between_rounds_minutes=break_between_rounds_minutes,
+        options.preliminary_type, participant_count, options.main_stage_size
     )
 
     now = datetime.utcnow()
+    context = _build_ffa_plan_context(
+        tournament_id, options, max_players_per_match, timing, now
+    )
+
     preliminary_result = _create_ffa_preliminary_if_needed(
-        tournament_id,
-        preliminary_type,
-        uses_preliminary=uses_preliminary,
-        participant_count=participant_count,
-        main_stage_size=main_stage_size,
-        max_players_per_match=max_players_per_match,
-        common_settings=common_settings,
-        now=now,
+        context, uses_preliminary, participant_count
     )
     if preliminary_result.is_err():
         return Err(preliminary_result.unwrap_err())
     plan = preliminary_result.unwrap()
 
     main_stage_result = _create_ffa_main_stage(
-        tournament_id,
-        main_stage_type,
-        main_stage_size=main_stage_size,
-        participant_count=_get_ffa_main_stage_participant_count(
-            uses_preliminary, participant_count, main_stage_size
+        context,
+        plan,
+        _get_ffa_main_stage_participant_count(
+            uses_preliminary, participant_count, options.main_stage_size
         ),
-        max_players_per_match=max_players_per_match,
-        plan=plan,
-        preliminary_type=preliminary_type,
-        common_settings=common_settings,
-        now=now,
     )
     if main_stage_result.is_err():
         return Err(main_stage_result.unwrap_err())
@@ -128,6 +97,39 @@ def build_ffa_stage_builder_plan(
     db.session.commit()
 
     return Ok([db_stage_to_model(stage) for stage in created_stages])
+
+
+@dataclass(frozen=True, kw_only=True)
+class _FfaPlanContext:
+    """What every stage of the plan is created with."""
+
+    tournament_id: TournamentID
+    options: StageBuilderStructure
+    max_players_per_match: int
+    common_settings: Callable[[], dict[str, Any]]
+    now: datetime
+
+
+def _build_ffa_plan_context(
+    tournament_id: TournamentID,
+    options: StageBuilderStructure,
+    max_players_per_match: int,
+    timing: StageTiming,
+    now: datetime,
+) -> _FfaPlanContext:
+    return _FfaPlanContext(
+        tournament_id=tournament_id,
+        options=options,
+        max_players_per_match=max_players_per_match,
+        common_settings=partial(
+            build_ffa_stage_builder_common_settings,
+            generation_basis=options.generation_basis,
+            main_stage_size=options.main_stage_size,
+            max_players_per_match=max_players_per_match,
+            timing=timing,
+        ),
+        now=now,
+    )
 
 
 def _count_ready_participants(
@@ -152,29 +154,14 @@ def _get_ffa_main_stage_participant_count(
 
 
 def _create_ffa_preliminary_if_needed(
-    tournament_id: TournamentID,
-    preliminary_type: StageType | None,
-    *,
-    uses_preliminary: bool,
-    participant_count: int,
-    main_stage_size: int,
-    max_players_per_match: int,
-    common_settings: Callable[[], dict[str, Any]],
-    now: datetime,
+    context: _FfaPlanContext, uses_preliminary: bool, participant_count: int
 ) -> Result[_FfaPreliminary, str]:
     """Create the preliminary stages, if the plan uses a preliminary."""
+    preliminary_type = context.options.preliminary_type
     if not (uses_preliminary and preliminary_type is not None):
         return Ok(_FfaPreliminary())
 
-    return _create_ffa_preliminary(
-        tournament_id,
-        preliminary_type,
-        participant_count=participant_count,
-        main_stage_size=main_stage_size,
-        max_players_per_match=max_players_per_match,
-        settings=common_settings(),
-        now=now,
-    )
+    return _create_ffa_preliminary(context, preliminary_type, participant_count)
 
 
 @dataclass(kw_only=True)
@@ -188,22 +175,18 @@ class _FfaPreliminary:
 
 
 def _create_ffa_preliminary(
-    tournament_id: TournamentID,
+    context: _FfaPlanContext,
     preliminary_type: StageType,
-    *,
     participant_count: int,
-    main_stage_size: int,
-    max_players_per_match: int,
-    settings: dict[str, Any],
-    now: datetime,
 ) -> Result[_FfaPreliminary, str]:
+    settings = context.common_settings()
     preview_result = preview_ffa_stage_builder_stage(
-        tournament_id=tournament_id,
+        tournament_id=context.tournament_id,
         stage_type=preliminary_type,
         participant_count=participant_count,
-        max_players_per_match=max_players_per_match,
+        max_players_per_match=context.max_players_per_match,
         stop_when_participants_at_most=(
-            main_stage_size
+            context.options.main_stage_size
             if preliminary_type == StageType.ffa_flatout2_single_elimination
             else None
         ),
@@ -216,68 +199,82 @@ def _create_ffa_preliminary(
     )
 
     if preliminary_type == StageType.ffa_flatout2_single_elimination:
-        container, round_stages = create_flatout2_builder_round_stages(
-            tournament_id=tournament_id,
-            order_no_start=1,
-            container_name=gettext('Preliminary rounds'),
-            role='preliminary',
-            stage_type=preliminary_type,
-            round_summaries=preview_result.unwrap()['round_summaries'],
-            common_settings=settings,
-            initial_source_mode='tournament',
-            initial_source_stage_ids=None,
-            initial_qualifier_top_n=None,
-            initial_qualifier_top_n_per_match=None,
-            now=now,
-        )
         return Ok(
-            _FfaPreliminary(
-                stage=container,
-                created_stages=[container, *round_stages],
-                last_source_stage_id=round_stages[-1].id
-                if round_stages
-                else None,
-                next_order_no=2 + len(round_stages),
+            _create_ffa_flatout2_preliminary(
+                context, settings, preview_result.unwrap()['round_summaries']
             )
         )
 
+    return Ok(
+        _create_ffa_single_preliminary(context, preliminary_type, settings)
+    )
+
+
+def _create_ffa_flatout2_preliminary(
+    context: _FfaPlanContext,
+    settings: dict[str, Any],
+    round_summaries: list[dict[str, int]],
+) -> _FfaPreliminary:
+    container, round_stages = create_flatout2_builder_round_stages(
+        Flatout2BuilderContainer(
+            tournament_id=context.tournament_id,
+            order_no_start=1,
+            container_name=gettext('Preliminary rounds'),
+            role='preliminary',
+            stage_type=StageType.ffa_flatout2_single_elimination,
+            common_settings=settings,
+            now=context.now,
+        ),
+        round_summaries,
+        Flatout2InitialRoundSource(
+            source_mode='tournament',
+            source_stage_ids=None,
+            qualifier_top_n=None,
+            qualifier_top_n_per_match=None,
+        ),
+    )
+    return _FfaPreliminary(
+        stage=container,
+        created_stages=[container, *round_stages],
+        last_source_stage_id=round_stages[-1].id if round_stages else None,
+        next_order_no=2 + len(round_stages),
+    )
+
+
+def _create_ffa_single_preliminary(
+    context: _FfaPlanContext,
+    preliminary_type: StageType,
+    settings: dict[str, Any],
+) -> _FfaPreliminary:
     stage = DbTournamentStage(
         StageID(generate_uuid7()),
-        tournament_id,
+        context.tournament_id,
         1,
         preliminary_type,
         gettext('Preliminary round'),
-        now,
+        context.now,
         settings_json=settings,
     )
     db.session.add(stage)
-    return Ok(
-        _FfaPreliminary(
-            stage=stage,
-            created_stages=[stage],
-            last_source_stage_id=stage.id,
-            next_order_no=2,
-        )
+    return _FfaPreliminary(
+        stage=stage,
+        created_stages=[stage],
+        last_source_stage_id=stage.id,
+        next_order_no=2,
     )
 
 
 def _create_ffa_main_stage(
-    tournament_id: TournamentID,
-    main_stage_type: StageType,
-    *,
-    main_stage_size: int,
-    participant_count: int,
-    max_players_per_match: int,
+    context: _FfaPlanContext,
     plan: _FfaPreliminary,
-    preliminary_type: StageType | None,
-    common_settings: Callable[[], dict[str, Any]],
-    now: datetime,
+    participant_count: int,
 ) -> Result[DbTournamentStage, str]:
+    main_stage_type = context.options.main_stage_type
     main_preview_result = preview_ffa_stage_builder_stage(
-        tournament_id=tournament_id,
+        tournament_id=context.tournament_id,
         stage_type=main_stage_type,
         participant_count=participant_count,
-        max_players_per_match=max_players_per_match,
+        max_players_per_match=context.max_players_per_match,
         stop_when_participants_at_most=None,
     )
     if main_preview_result.is_err():
@@ -285,20 +282,18 @@ def _create_ffa_main_stage(
 
     main_stage = DbTournamentStage(
         StageID(generate_uuid7()),
-        tournament_id,
+        context.tournament_id,
         plan.next_order_no,
         main_stage_type,
         gettext('Final')
         if main_stage_type == StageType.ffa_flatout2_single_elimination
         else gettext('Main stage'),
-        now,
+        context.now,
         settings_json=_ffa_main_stage_settings(
-            common_settings(),
-            main_stage_type,
-            main_stage_size,
+            context.common_settings(),
+            context.options,
             main_preview_result.unwrap(),
             plan,
-            preliminary_type,
         ),
     )
     db.session.add(main_stage)
@@ -307,14 +302,12 @@ def _create_ffa_main_stage(
 
 def _ffa_main_stage_settings(
     settings: dict[str, Any],
-    main_stage_type: StageType,
-    main_stage_size: int,
+    options: StageBuilderStructure,
     main_preview: dict[str, Any],
     preliminary: _FfaPreliminary,
-    preliminary_type: StageType | None,
 ) -> dict[str, Any]:
     settings['builder_role'] = 'main'
-    if main_stage_type == StageType.ffa_flatout2_single_elimination:
+    if options.main_stage_type == StageType.ffa_flatout2_single_elimination:
         settings['builder_expected_round_summaries'] = main_preview[
             'round_summaries'
         ]
@@ -324,7 +317,7 @@ def _ffa_main_stage_settings(
         settings['participant_source_mode'] = 'tournament'
         return settings
 
-    if preliminary_type == StageType.ffa_flatout2_single_elimination:
+    if options.preliminary_type == StageType.ffa_flatout2_single_elimination:
         settings['participant_source_mode'] = 'stage_match_qualifiers'
         settings['qualifier_source_stage_ids'] = [
             str(preliminary.last_source_stage_id)
@@ -334,28 +327,31 @@ def _ffa_main_stage_settings(
         settings['participant_source_mode'] = 'stage_qualifiers'
         settings['qualifier_source_stage_ids'] = [str(preliminary.stage.id)]
         settings['qualifier_selection_mode'] = 'per_stage'
-        settings['qualifier_top_n'] = main_stage_size
+        settings['qualifier_top_n'] = options.main_stage_size
         settings['builder_auto_qualifier_count'] = False
     settings['builder_preliminary_stage_id'] = str(preliminary.stage.id)
     return settings
 
 
 def _validate_ffa_builder_input(
-    *, timing: StageTiming, **settings
-) -> str | None:
-    """Return an error message, or `None` if the input is fine."""
-    validation_result = validate_ffa_stage_builder_settings(**settings)
+    options: StageBuilderStructure, timing: StageTiming
+) -> Result[int, str]:
+    """Return the maximum number of players per match, or an error
+    message."""
+    validation_result = validate_ffa_stage_builder_settings(options)
     if validation_result.is_err():
-        return validation_result.unwrap_err()
+        return Err(validation_result.unwrap_err())
 
     timing_error = timing.validate()
     if timing_error is not None:
-        return timing_error
+        return Err(timing_error)
 
-    if settings['max_players_per_match'] is None:
-        return gettext(
-            'Please specify the maximum number of players per match for the '
-            'FFA stage builder.'
+    if options.max_players_per_match is None:
+        return Err(
+            gettext(
+                'Please specify the maximum number of players per match for '
+                'the FFA stage builder.'
+            )
         )
 
-    return None
+    return Ok(options.max_players_per_match)

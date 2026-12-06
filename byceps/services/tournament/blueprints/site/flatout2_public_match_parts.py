@@ -12,6 +12,12 @@ from __future__ import annotations
 
 from byceps.services.tournament.flatout2 import get_flatout2_mode_label
 
+from .match_render_data import MatchRenderData
+from .stage_render_ffa_match_details import (
+    _build_ffa_match_participant_data,
+    collect_ffa_slot_results,
+)
+
 
 def _is_flatout2_host_slot(slot, current_host_participant_id: str) -> bool:
     return (
@@ -34,24 +40,16 @@ def _flatout2_participant_sort_key(participant) -> tuple:
 def _build_flatout2_match_participants(
     slots,
     result,
-    participants_by_id,
-    users_by_id,
+    data: MatchRenderData,
     current_host_participant_id: str,
-    *,
-    build_participant_data,
-    parse_slot_scores,
-    get_placement_by_slot_no,
 ) -> list[dict]:
-    slot_scores = parse_slot_scores(slots, result)
-    placement_by_slot_no = get_placement_by_slot_no(result, slots)
+    slot_results = collect_ffa_slot_results(result, slots)
     participants = [
-        build_participant_data(
+        _build_ffa_match_participant_data(
             slot,
-            participants_by_id,
-            users_by_id,
-            result.winner_slot if result else None,
-            slot_scores.get(slot.slot_no),
-            placement_by_slot_no.get(slot.slot_no),
+            data.participants_by_id,
+            data.users_by_id,
+            slot_results,
             is_host=_is_flatout2_host_slot(slot, current_host_participant_id),
         )
         for slot in slots

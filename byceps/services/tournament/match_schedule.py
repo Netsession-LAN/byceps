@@ -7,6 +7,7 @@ Times of matches: schedule of generated rounds, rescheduling, storing generated 
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -43,6 +44,7 @@ from .models import (
     StageType,
     TournamentID,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
     db_match_to_model,
@@ -91,68 +93,65 @@ def build_pending_structure_match_specs_for_stage(
         return Err(generated_specs_result.unwrap_err())
 
     pending_specs = [
-        MatchSpec(
-            round_no=spec.round_no,
-            match_no=spec.match_no,
-            state='pending',
-            slots=[
-                SlotSpec(
-                    slot_no=slot.slot_no,
-                    participant_id=None,
-                    source_match_no=slot.source_match_no,
-                    source_outcome=slot.source_outcome,
-                )
-                for slot in spec.slots
-            ],
-        )
-        for spec in generated_specs_result.unwrap()
+        _to_pending_match_spec(spec) for spec in generated_specs_result.unwrap()
     ]
 
     return Ok(pending_specs)
+
+
+def _to_pending_match_spec(spec: MatchSpec) -> MatchSpec:
+    """Return the match spec without participants."""
+    return MatchSpec(
+        round_no=spec.round_no,
+        match_no=spec.match_no,
+        state='pending',
+        slots=[
+            SlotSpec(
+                slot_no=slot.slot_no,
+                participant_id=None,
+                source_match_no=slot.source_match_no,
+                source_outcome=slot.source_outcome,
+            )
+            for slot in spec.slots
+        ],
+    )
+
+
+@dataclass(frozen=True, kw_only=True)
+class MatchReschedule:
+    """The new time of a match, and why it was moved."""
+
+    scheduled_at: datetime
+    comment: str
+    correlation_id: str | None = None
 
 
 def reschedule_match(
     party_id: PartyID,
     tournament_id: TournamentID,
     match_id: MatchID,
-    scheduled_at: datetime,
     initiator: User,
-    *,
-    comment: str,
-    correlation_id: str | None = None,
+    reschedule: MatchReschedule,
 ) -> Result[Match, str]:
     db_tournament = find_db_tournament_for_party(party_id, tournament_id)
     if db_tournament is None:
         return Err(gettext('Unknown tournament.'))
 
-    comment = comment.strip()
+    comment = reschedule.comment.strip()
     if not comment:
         return Err(gettext('Please enter a comment.'))
 
-    db_match = db.session.scalar(
-        select(DbTournamentMatch).filter_by(
-            id=match_id, tournament_id=tournament_id
-        )
-    )
-    if db_match is None:
-        return Err(gettext('Unknown match.'))
-    if db_match.state == MatchState.completed.value:
-        return Err(gettext('Completed matches cannot be rescheduled.'))
+    db_match_result = _find_reschedulable_db_match(tournament_id, match_id)
+    if db_match_result.is_err():
+        return Err(db_match_result.unwrap_err())
+    db_match = db_match_result.unwrap()
 
+    scheduled_at = reschedule.scheduled_at
     db_match.scheduled_at = scheduled_at
     db_match.updated_at = datetime.utcnow()
 
-    append_audit_log(
-        actor_user_id=initiator.id,
-        object_type='match',
-        object_id=match_id,
-        action='match_rescheduled',
-        payload={
-            'scheduled_at': scheduled_at.isoformat(),
-            'comment': comment,
-            'correlation_id': correlation_id,
-        },
-        created_at=datetime.utcnow(),
+    _append_match_rescheduled_audit_log(
+        initiator, match_id, reschedule, comment
     )
 
     match_rescheduled.send(
@@ -169,10 +168,45 @@ def reschedule_match(
         tournament_id=str(tournament_id),
         match_id=str(match_id),
         actor_user_id=str(initiator.id),
-        correlation_id=correlation_id,
+        correlation_id=reschedule.correlation_id,
     )
 
     return Ok(db_match_to_model(db_match))
+
+
+def _append_match_rescheduled_audit_log(
+    initiator: User,
+    match_id: MatchID,
+    reschedule: MatchReschedule,
+    comment: str,
+) -> None:
+    append_audit_log(
+        actor_user_id=initiator.id,
+        subject=AuditObject(object_type='match', object_id=match_id),
+        action='match_rescheduled',
+        payload={
+            'scheduled_at': reschedule.scheduled_at.isoformat(),
+            'comment': comment,
+            'correlation_id': reschedule.correlation_id,
+        },
+        created_at=datetime.utcnow(),
+    )
+
+
+def _find_reschedulable_db_match(
+    tournament_id: TournamentID, match_id: MatchID
+) -> Result[DbTournamentMatch, str]:
+    db_match = db.session.scalar(
+        select(DbTournamentMatch).filter_by(
+            id=match_id, tournament_id=tournament_id
+        )
+    )
+    if db_match is None:
+        return Err(gettext('Unknown match.'))
+    if db_match.state == MatchState.completed.value:
+        return Err(gettext('Completed matches cannot be rescheduled.'))
+
+    return Ok(db_match)
 
 
 def persist_generated_matches(

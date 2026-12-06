@@ -1,5 +1,5 @@
 /* "Open matches" on phones: the four-column table (52rem wide) becomes
-   one card per match instead of scrolling sideways. */
+  one card per match instead of scrolling sideways. */
 
 @media (max-width: 640px) {
   .tournament-open-matches {

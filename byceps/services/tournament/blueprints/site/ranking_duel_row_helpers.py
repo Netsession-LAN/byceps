@@ -14,7 +14,6 @@ from __future__ import annotations
 from byceps.services.tournament.models import StageType
 
 from .match_grand_final_skips import is_skipped_double_grand_final_result
-from .match_helpers import _parse_slot_scores
 from .ranking_duel_pairing import (
     _apply_duel_pairing,
 )
@@ -26,6 +25,7 @@ from .ranking_duel_standings import (
 from .ranking_duel_state import (
     DuelRankingState,
 )
+from .slot_score_parsing import _parse_slot_scores
 
 
 def _is_walkover_result(result) -> bool:
@@ -99,7 +99,6 @@ def apply_duel_match(
     _apply_duel_pairing(
         slots,
         slot_scores,
-        participant_ids,
         winner_id,
         is_walkover_result,
         duel_state,

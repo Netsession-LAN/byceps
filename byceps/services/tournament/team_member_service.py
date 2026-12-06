@@ -46,6 +46,7 @@ from .registration_service import (
 from .registration_validation import (
     get_max_team_member_count,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
 )
@@ -92,8 +93,9 @@ def add_team_member_by_captain(
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=participant_id,
+        subject=AuditObject(
+            object_type='participant', object_id=participant_id
+        ),
         action='team_member_added_by_captain',
         payload={'member_user_id': str(member_user.id)},
         created_at=datetime.utcnow(),
@@ -171,12 +173,7 @@ def assign_team_captain_by_captain(
     if db_participant.manager_user_id == member_user_id:
         return Ok(None)
 
-    db_member = db.session.scalar(
-        select(DbTournamentTeamMember).filter_by(
-            participant_id=participant_id,
-            user_id=member_user_id,
-        )
-    )
+    db_member = _find_team_member(participant_id, member_user_id)
     if db_member is None:
         return Err(gettext('Unknown team member.'))
 
@@ -195,8 +192,9 @@ def assign_team_captain_by_captain(
 
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=participant_id,
+        subject=AuditObject(
+            object_type='participant', object_id=participant_id
+        ),
         action='team_captain_changed_by_captain',
         payload={
             'old_captain_user_id': str(initiator.id),
@@ -223,12 +221,7 @@ def remove_team_member_by_captain(
         return Err(team_result.unwrap_err())
     tournament, db_participant = team_result.unwrap()
 
-    db_member = db.session.scalar(
-        select(DbTournamentTeamMember).filter_by(
-            participant_id=participant_id,
-            user_id=member_user_id,
-        )
-    )
+    db_member = _find_team_member(participant_id, member_user_id)
     if db_member is None:
         return Err(gettext('Unknown team member.'))
     if db_member.role == TeamMemberRole.captain.value:
@@ -248,8 +241,9 @@ def remove_team_member_by_captain(
     )
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='participant',
-        object_id=participant_id,
+        subject=AuditObject(
+            object_type='participant', object_id=participant_id
+        ),
         action='team_member_removed_by_captain',
         payload={'member_user_id': str(member_user_id)},
         created_at=datetime.utcnow(),
@@ -257,3 +251,14 @@ def remove_team_member_by_captain(
     db.session.commit()
 
     return Ok(None)
+
+
+def _find_team_member(
+    participant_id: ParticipantID, user_id: UserID
+) -> DbTournamentTeamMember | None:
+    return db.session.scalar(
+        select(DbTournamentTeamMember).filter_by(
+            participant_id=participant_id,
+            user_id=user_id,
+        )
+    )

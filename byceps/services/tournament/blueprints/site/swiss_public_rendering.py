@@ -26,28 +26,13 @@ from .stage_render_grouping import (
     group_matches_by_stage_id,
     sort_stage_match_groups,
 )
-from .swiss_public_round_parts import build_logical_round, SwissRenderData
+from .match_render_data import MatchRenderData
+from .swiss_public_round_outcomes import SwissRoundContext
+from .swiss_public_round_parts import build_logical_round
 
 
-def build_swiss_bracket_sections(
-    matches,
-    slots_by_match_id,
-    results_by_match_id,
-    slot_scores_by_match_id,
-    participants_by_id,
-    users_by_id,
-    match_labels_by_id,
-    stages_by_id,
-):
-    data = SwissRenderData(
-        slots_by_match_id=slots_by_match_id,
-        results_by_match_id=results_by_match_id,
-        slot_scores_by_match_id=slot_scores_by_match_id,
-        participants_by_id=participants_by_id,
-        users_by_id=users_by_id,
-        match_labels_by_id=match_labels_by_id,
-    )
-
+def build_swiss_bracket_sections(matches, data: MatchRenderData):
+    stages_by_id = data.stages_by_id
     matches_by_stage_id = group_matches_by_stage_id(matches)
 
     sections = []
@@ -72,7 +57,7 @@ def build_swiss_bracket_sections(
 
 
 def _build_logical_rounds(
-    stage, stage_matches, data: SwissRenderData
+    stage, stage_matches, data: MatchRenderData
 ) -> list[dict]:
     participant_count = _count_stage_participants(
         stage_matches, data.slots_by_match_id
@@ -84,26 +69,28 @@ def _build_logical_rounds(
     threshold = get_swiss_threshold_for_stage(
         stage, participant_count=participant_count
     )
-    matches_by_round_no = defaultdict(list)
-    for match in stage_matches:
-        matches_by_round_no[match.round_no].append(match)
+    matches_by_round_no = _group_matches_by_round_no(stage_matches)
 
     previous_round_match_id_by_participant_id: dict[Any, Any] = {}
     cumulative_points_by_participant_id = defaultdict(int)
     logical_rounds = []
     for round_layout in layout:
-        round_matches = sorted(
-            matches_by_round_no.get(round_layout['round_no'], []),
-            key=lambda match: match.match_no,
-        )
+        round_matches = matches_by_round_no.get(round_layout['round_no'], [])
         logical_rounds.append(
             build_logical_round(
                 round_layout,
                 round_matches,
-                threshold,
-                previous_round_match_id_by_participant_id,
-                cumulative_points_by_participant_id,
-                data,
+                SwissRoundContext(
+                    round_no=round_layout['round_no'],
+                    threshold=threshold,
+                    previous_round_match_id_by_participant_id=(
+                        previous_round_match_id_by_participant_id
+                    ),
+                    cumulative_points_by_participant_id=(
+                        cumulative_points_by_participant_id
+                    ),
+                    data=data,
+                ),
             )
         )
 
@@ -114,6 +101,14 @@ def _build_logical_rounds(
         )
 
     return logical_rounds
+
+
+def _group_matches_by_round_no(stage_matches) -> dict[Any, list]:
+    """Group the matches by round number, ordered by match number."""
+    matches_by_round_no = defaultdict(list)
+    for match in sorted(stage_matches, key=lambda match: match.match_no):
+        matches_by_round_no[match.round_no].append(match)
+    return matches_by_round_no
 
 
 def _count_stage_participants(stage_matches, slots_by_match_id) -> int:

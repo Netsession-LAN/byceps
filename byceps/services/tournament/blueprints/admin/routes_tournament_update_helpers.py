@@ -49,6 +49,7 @@ from byceps.services.tournament.models import (
 from byceps.services.tournament.tourney_tournament_fields import (
     TournamentFieldValues,
 )
+from byceps.services.user.models import UserID
 from byceps.util.framework.flash import flash_error, flash_success
 from byceps.util.result import Err, Ok, Result
 
@@ -61,6 +62,30 @@ class UpdateSelection:
     category_id: UUID
 
 
+@dataclass(frozen=True, kw_only=True)
+class UpdateFollowUp:
+    """What to do once the tournament data has been stored."""
+
+    admin_user_ids: set[UserID]
+    mode_changed: bool
+    registration_mode_changed: bool
+
+
+def build_update_follow_up(
+    form: TournamentForm, tournament: Any, available_admin_user_ids: set[str]
+) -> UpdateFollowUp:
+    """Return the selected admins and which modes the form changes."""
+    return UpdateFollowUp(
+        admin_user_ids=parse_admin_user_ids(
+            form.admin_user_ids.data, available_admin_user_ids
+        ),
+        mode_changed=form.mode.data != tournament.mode.value,
+        registration_mode_changed=(
+            form.registration_mode.data != tournament.registration_mode.value
+        ),
+    )
+
+
 def set_update_form_choices(
     form: Any, party_id: PartyID, tournament: Any, available_admin_users: Any
 ) -> None:
@@ -70,7 +95,6 @@ def set_update_form_choices(
     )
     set_logo_choices_for_form(
         form,
-        party_id,
         selected_tournament_logo_url=tournament.logo_url,
         selected_sponsor_logo_url=tournament.sponsor_logo_url,
     )
@@ -93,20 +117,16 @@ def build_submitted_update_form(
     return form, available_admin_user_ids
 
 
-def parse_update_selection(
-    party_id: PartyID, form: TournamentForm
-) -> UpdateSelection | None:
+def parse_update_selection(form: TournamentForm) -> UpdateSelection | None:
     """Check logos and category; flash the error and return `None`."""
     tournament_logo_url = stripped_or_none(form.tournament_logo_url.data)
-    if is_invalid_tournament_logo_url(party_id, tournament_logo_url):
+    if is_invalid_tournament_logo_url(tournament_logo_url):
         flash_error(gettext('Invalid tournament logo selected.'))
         return None
 
     is_sponsored = bool(form.is_sponsored.data)
     sponsor_logo_url = stripped_or_none(form.sponsor_logo_url.data)
-    sponsor_logo_error = get_sponsor_logo_error(
-        party_id, is_sponsored, sponsor_logo_url
-    )
+    sponsor_logo_error = get_sponsor_logo_error(is_sponsored, sponsor_logo_url)
     if sponsor_logo_error is not None:
         flash_error(sponsor_logo_error)
         return None
@@ -189,30 +209,22 @@ def update_tournament_from_form(
 
 
 def _finish_tournament_update(
-    party_id: PartyID,
-    tournament_id: Any,
-    form: TournamentForm,
-    available_admin_user_ids: set[str],
-    mode_changed: bool,
-    registration_mode_changed: bool,
+    party_id: PartyID, tournament_id: Any, follow_up: UpdateFollowUp
 ) -> None:
     """Store the admins and flash the success messages."""
-    selected_admin_user_ids = parse_admin_user_ids(
-        form.admin_user_ids.data, available_admin_user_ids
-    )
     set_admin_result = tournament_admin_service.set_tournament_admin_user_ids(
         party_id,
         tournament_id,
-        selected_admin_user_ids,
+        follow_up.admin_user_ids,
         g.user.as_user(),
     )
     if set_admin_result.is_err():
         flash_error(set_admin_result.unwrap_err())
 
     flash_success(gettext('Tournament has been saved.'))
-    if mode_changed:
+    if follow_up.mode_changed:
         flash_success(gettext('Mode changed, old stages have been deleted.'))
-    if registration_mode_changed:
+    if follow_up.registration_mode_changed:
         flash_success(gettext('Registration mode has been changed.'))
 
 
@@ -220,22 +232,12 @@ def handle_update_result(
     result: Result,
     party_id: PartyID,
     tournament_id: Any,
-    form: TournamentForm,
-    available_admin_user_ids: set[str],
-    mode_changed: bool,
-    registration_mode_changed: bool,
+    follow_up: UpdateFollowUp,
 ) -> bool:
     """Finish a successful update; flash the error and return false."""
     match result:
         case Ok(_):
-            _finish_tournament_update(
-                party_id,
-                tournament_id,
-                form,
-                available_admin_user_ids,
-                mode_changed,
-                registration_mode_changed,
-            )
+            _finish_tournament_update(party_id, tournament_id, follow_up)
         case Err(message):
             flash_error(message)
             return False

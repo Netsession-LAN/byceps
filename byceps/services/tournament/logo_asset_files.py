@@ -10,9 +10,12 @@ Storing, listing and deleting the files of logo and image assets.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import BinaryIO
+from typing import Any, BinaryIO
+from uuid import UUID
 
 from flask_babel import gettext
 from sqlalchemy import select
@@ -38,63 +41,91 @@ from .logo_image_preparation import prepare_logo_image
 from .sponsor_link import normalize_target_url
 
 
-def _upload_asset_image(
-    party_id: PartyID,
-    uploaded_by: User,
-    stream: BinaryIO,
-    *,
-    db_class,
-    asset_id_factory,
-    to_url_path,
-    get_directory_path,
-    max_dimensions: Dimensions,
-    force_square: bool,
-    label: str | None,
-    target_url: str | None = None,
-    original_filename: str | None,
-) -> Result[str, str]:
-    match prepare_logo_image(
-        stream, ALLOWED_IMAGE_TYPES, max_dimensions, force_square=force_square
-    ):
-        case Ok((image_type, stream)):
-            pass
-        case Err(error):
-            return Err(error)
+@dataclass(frozen=True, kw_only=True)
+class AssetImageKind:
+    """How images of one asset kind are stored."""
 
-    logo_asset_id = asset_id_factory()
+    db_class: type
+    asset_id_factory: Callable[[], UUID]
+    to_url_path: Callable[[PartyID, str], str]
+    get_directory_path: Callable[[PartyID], Path]
+    max_dimensions: Dimensions
+    force_square: bool
+
+
+@dataclass(frozen=True, kw_only=True)
+class AssetImageUpload:
+    """An uploaded image and its metadata."""
+
+    party_id: PartyID
+    uploaded_by: User
+    stream: BinaryIO
+    label: str | None = None
+    target_url: str | None = None
+    original_filename: str | None = None
+
+
+def _upload_asset_image(
+    kind: AssetImageKind, asset_upload: AssetImageUpload
+) -> Result[str, str]:
+    prepare_result = prepare_logo_image(
+        asset_upload.stream,
+        ALLOWED_IMAGE_TYPES,
+        kind.max_dimensions,
+        force_square=kind.force_square,
+    )
+    if prepare_result.is_err():
+        return Err(prepare_result.unwrap_err())
+
+    image_type, stream = prepare_result.unwrap()
+
+    party_id = asset_upload.party_id
+    logo_asset_id = kind.asset_id_factory()
     filename = f'{logo_asset_id}.{image_type.name}'
-    path = get_directory_path(party_id) / filename
+    path = kind.get_directory_path(party_id) / filename
 
     try:
         upload.store(stream, path, create_parent_path_if_nonexistent=True)
     except FileExistsError:
         return Err(gettext('This logo file already exists.'))
 
-    asset_label = _determine_logo_label(label, original_filename, filename)
-    asset_target_url = normalize_target_url(target_url)
-    if db_class is DbTournamentSponsorLogoAsset:
-        db_asset = db_class(
-            logo_asset_id,
-            party_id,
-            filename,
-            asset_label,
-            asset_target_url,
-            uploaded_by.id,
-            datetime.utcnow(),
-        )
-    else:
-        db_asset = db_class(
-            logo_asset_id,
-            party_id,
-            filename,
-            asset_label,
-            uploaded_by.id,
-            datetime.utcnow(),
-        )
+    db_asset = _build_db_asset(
+        kind.db_class, logo_asset_id, filename, asset_upload
+    )
     db.session.add(db_asset)
     db.session.commit()
 
-    return Ok(to_url_path(party_id, filename))
+    return Ok(kind.to_url_path(party_id, filename))
+
+
+def _build_db_asset(
+    db_class: type,
+    logo_asset_id: Any,
+    filename: str,
+    asset_upload: AssetImageUpload,
+):
+    asset_label = _determine_logo_label(
+        asset_upload.label, asset_upload.original_filename, filename
+    )
+    if db_class is DbTournamentSponsorLogoAsset:
+        return db_class(
+            logo_asset_id,
+            asset_upload.party_id,
+            filename,
+            asset_label,
+            normalize_target_url(asset_upload.target_url),
+            asset_upload.uploaded_by.id,
+            datetime.utcnow(),
+        )
+
+    return db_class(
+        logo_asset_id,
+        asset_upload.party_id,
+        filename,
+        asset_label,
+        asset_upload.uploaded_by.id,
+        datetime.utcnow(),
+    )
 
 
 def _get_asset_choices(

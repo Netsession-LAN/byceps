@@ -7,6 +7,7 @@ Admins put participants into match slots by hand.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 
 from flask_babel import gettext
@@ -41,6 +42,7 @@ from .models import (
 from .participant_state import (
     calculate_match_state_for_slots,
 )
+from .models import AuditObject
 from .service_helpers import (
     append_audit_log,
     db_stage_to_model,
@@ -52,15 +54,21 @@ from .tournament_queries import (
 )
 
 
+@dataclass(frozen=True, kw_only=True)
+class MatchSlotAssignment:
+    """Which participant (or nobody) goes into which slot of a match."""
+
+    match_id: MatchID
+    slot_no: int
+    participant_id: ParticipantID | None
+    comment: str | None = None
+
+
 def set_match_slot_participant_by_admin(
     party_id: PartyID,
     tournament_id: TournamentID,
-    match_id: MatchID,
-    slot_no: int,
-    participant_id: ParticipantID | None,
+    assignment: MatchSlotAssignment,
     initiator: User,
-    *,
-    comment: str | None = None,
 ) -> Result[None, str]:
     db_tournament = find_db_tournament_for_party(party_id, tournament_id)
     if db_tournament is None:
@@ -70,20 +78,21 @@ def set_match_slot_participant_by_admin(
     if tournament.status != TournamentStatus.draft:
         return Err(gettext('Matches can only be assigned in draft.'))
 
+    match_id = assignment.match_id
     match_and_slot_result = _lock_manually_assignable_slot(
-        tournament_id, match_id, slot_no
+        tournament_id, match_id, assignment.slot_no
     )
     if match_and_slot_result.is_err():
         return Err(match_and_slot_result.unwrap_err())
     db_match, db_slot = match_and_slot_result.unwrap()
 
     participant_error = _check_optional_participant_assignable(
-        tournament_id, db_match, match_id, slot_no, participant_id
+        tournament_id, db_match, assignment
     )
     if participant_error is not None:
         return Err(participant_error)
 
-    db_slot.participant_id = participant_id
+    db_slot.participant_id = assignment.participant_id
 
     previous_state = MatchState(db_match.state)
     next_state = _recalculate_match_state(
@@ -94,9 +103,7 @@ def set_match_slot_participant_by_admin(
 
     _announce_if_match_became_ready(db_match, previous_state, next_state)
 
-    _append_slot_assignment_audit_log(
-        initiator, match_id, slot_no, participant_id, comment
-    )
+    _append_slot_assignment_audit_log(initiator, assignment)
 
     db.session.commit()
     return Ok(None)
@@ -141,15 +148,18 @@ def _lock_manually_assignable_slot(
 def _check_optional_participant_assignable(
     tournament_id: TournamentID,
     db_match: DbTournamentMatch,
-    match_id: MatchID,
-    slot_no: int,
-    participant_id: ParticipantID | None,
+    assignment: MatchSlotAssignment,
 ) -> str | None:
+    participant_id = assignment.participant_id
     if participant_id is None:
         return None
 
     return _check_participant_assignable(
-        tournament_id, db_match, match_id, slot_no, participant_id
+        tournament_id,
+        db_match,
+        assignment.match_id,
+        assignment.slot_no,
+        participant_id,
     )
 
 
@@ -163,19 +173,16 @@ def _announce_if_match_became_ready(
 
 
 def _append_slot_assignment_audit_log(
-    initiator: User,
-    match_id: MatchID,
-    slot_no: int,
-    participant_id: ParticipantID | None,
-    comment: str | None,
+    initiator: User, assignment: MatchSlotAssignment
 ) -> None:
+    participant_id = assignment.participant_id
+    comment = assignment.comment
     append_audit_log(
         actor_user_id=initiator.id,
-        object_type='match',
-        object_id=match_id,
+        subject=AuditObject(object_type='match', object_id=assignment.match_id),
         action='match_slot_assignment_updated_by_admin',
         payload={
-            'slot_no': slot_no,
+            'slot_no': assignment.slot_no,
             'participant_id': (
                 str(participant_id) if participant_id is not None else None
             ),

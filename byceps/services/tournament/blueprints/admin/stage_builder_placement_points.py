@@ -18,9 +18,15 @@ from flask_babel import gettext
 from byceps.util.result import Err, Ok, Result
 
 
+# A line is "[Platz [#]]<place>[-<place>] [=|:|->] <points> [Punkte|pts]".
+PLACEMENT_POINTS_LINE_PREFIX_PATTERN = re.compile(
+    r'^platz\s*#?\s*', re.IGNORECASE
+)
+PLACEMENT_POINTS_LINE_SUFFIX_PATTERN = re.compile(
+    r'\s*(?:punkte?|pts?)$', re.IGNORECASE
+)
 PLACEMENT_POINTS_LINE_PATTERN = re.compile(
-    r'^(?:platz\s*#?\s*)?(\d+)(?:\s*-\s*(\d+))?\s*(?:=|:|->)?\s*(\d+)\s*(?:punkte?|pts?)?$',
-    re.IGNORECASE,
+    r'(\d+)(?:\s*-\s*(\d+))?\s*(?:=|:|->)?\s*(\d+)'
 )
 
 
@@ -73,8 +79,14 @@ def _parse_lines(normalized_text: str) -> Result[list[dict], str]:
     return Ok(rules)
 
 
+def _match_line(line: str) -> re.Match[str] | None:
+    line = PLACEMENT_POINTS_LINE_PREFIX_PATTERN.sub('', line, count=1)
+    line = PLACEMENT_POINTS_LINE_SUFFIX_PATTERN.sub('', line, count=1)
+    return PLACEMENT_POINTS_LINE_PATTERN.fullmatch(line)
+
+
 def _parse_line(line: str, line_no: int) -> Result[dict, str]:
-    match = PLACEMENT_POINTS_LINE_PATTERN.fullmatch(line)
+    match = _match_line(line)
     if match is None:
         return Err(
             gettext(

@@ -8,6 +8,7 @@ Stages and matches when a tournament goes live or back to draft, and their delet
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Sequence
 from datetime import datetime
 
 from sqlalchemy import delete, select
@@ -157,11 +158,7 @@ def activate_prepared_matches_for_live_tournament(
             DbTournamentMatchSlot.slot_no.asc(),
         )
     ).all()
-    slots_by_match_id: dict[MatchID, list[DbTournamentMatchSlot]] = defaultdict(
-        list
-    )
-    for db_slot in db_slots:
-        slots_by_match_id[db_slot.match_id].append(db_slot)
+    slots_by_match_id = _group_slots_by_match_id(db_slots)
 
     participant_status_value_by_participant_id = (
         get_participant_status_value_by_participant_id_for_slots(db_slots)
@@ -203,11 +200,7 @@ def demote_prepared_matches_for_draft_tournament(
             DbTournamentMatchSlot.slot_no.asc(),
         )
     ).all()
-    slots_by_match_id: dict[MatchID, list[DbTournamentMatchSlot]] = defaultdict(
-        list
-    )
-    for db_slot in db_slots:
-        slots_by_match_id[db_slot.match_id].append(db_slot)
+    slots_by_match_id = _group_slots_by_match_id(db_slots)
 
     participant_status_value_by_participant_id = (
         get_participant_status_value_by_participant_id_for_slots(db_slots)
@@ -223,3 +216,14 @@ def demote_prepared_matches_for_draft_tournament(
             participant_status_value_by_participant_id=participant_status_value_by_participant_id,
         ).value
         db_match.updated_at = datetime.utcnow()
+
+
+def _group_slots_by_match_id(
+    db_slots: Sequence[DbTournamentMatchSlot],
+) -> dict[MatchID, list[DbTournamentMatchSlot]]:
+    slots_by_match_id: dict[MatchID, list[DbTournamentMatchSlot]] = defaultdict(
+        list
+    )
+    for db_slot in db_slots:
+        slots_by_match_id[db_slot.match_id].append(db_slot)
+    return slots_by_match_id

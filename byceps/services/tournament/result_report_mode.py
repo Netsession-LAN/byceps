@@ -127,6 +127,16 @@ def determine_post_report_state(
     }:
         return MatchState.completed
 
+    return _determine_post_duel_report_state(
+        reports_agree, conflicting_duel_reports
+    )
+
+
+def _determine_post_duel_report_state(
+    reports_agree: bool, conflicting_duel_reports: bool
+) -> MatchState:
+    """Return the state of a duel match after a report of one side that
+    has to be confirmed by the other side."""
     if conflicting_duel_reports:
         return MatchState.needs_admin_review
 

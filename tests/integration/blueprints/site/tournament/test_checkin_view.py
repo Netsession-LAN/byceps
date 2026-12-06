@@ -24,6 +24,9 @@ from byceps.services.tournament.models import (
     StageType,
     TournamentMode,
 )
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 from tests.helpers import generate_token, http_client, log_in_user
 
@@ -34,17 +37,19 @@ def test_player_checks_in_on_the_tournament_page(
     tournament = tournament_service.create_tournament(
         party.id,
         'tournament-checkin-view-' + generate_token().lower(),
-        'NS Checkin View',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         admin_user,
+        TournamentFieldValues(
+            title='NS Checkin View',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
     ).unwrap()
     stage_service.create_stage(
         party.id,
         tournament.id,
-        StageType.single_elimination,
-        'SE',
-        {},
+        stage_service.StageDetails(
+            type=StageType.single_elimination, name='SE', settings={}
+        ),
         admin_user,
     ).unwrap()
     players = []

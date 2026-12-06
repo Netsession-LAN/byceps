@@ -10,9 +10,6 @@ Public bracket of FFA single elimination and FlatOut 2 stages.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Any
-
 from flask_babel import gettext
 
 from .bracket_helpers import (
@@ -20,6 +17,7 @@ from .bracket_helpers import (
     map_source_match_ids_by_slot_id,
 )
 from .flatout2_public_rendering import build_flatout2_bracket_section
+from .match_render_data import FfaBracketRenderData
 from .round_based_public_rendering import _get_score_display
 from .stage_filters import _is_flatout2_stage
 from .stage_render_ffa_matches import (
@@ -34,14 +32,6 @@ from .stage_render_grouping import (
 )
 
 
-@dataclass(frozen=True, kw_only=True)
-class _FfaBracketRenderData:
-    slots_by_match_id: Any
-    results_by_match_id: Any
-    match_labels_by_id: Any
-    source_match_id_by_slot_id: dict
-
-
 def build_ffa_single_elimination_bracket_sections(
     matches,
     slots_by_match_id,
@@ -49,7 +39,7 @@ def build_ffa_single_elimination_bracket_sections(
     match_labels_by_id,
     stages_by_id,
 ):
-    data = _FfaBracketRenderData(
+    data = FfaBracketRenderData(
         slots_by_match_id=slots_by_match_id,
         results_by_match_id=results_by_match_id,
         match_labels_by_id=match_labels_by_id,
@@ -70,9 +60,7 @@ def build_ffa_single_elimination_bracket_sections(
         only_flatout2_stages = only_flatout2_stages and is_flatout2_stage
         if is_flatout2_stage:
             sections.append(
-                _build_flatout2_stage_bracket_section(
-                    stage, stage_matches, data
-                )
+                build_flatout2_bracket_section(stage, stage_matches, data)
             )
             continue
 
@@ -88,23 +76,8 @@ def build_ffa_single_elimination_bracket_sections(
     return sections
 
 
-def _build_flatout2_stage_bracket_section(
-    stage, stage_matches, data: _FfaBracketRenderData
-):
-    return build_flatout2_bracket_section(
-        stage,
-        stage_matches,
-        data.slots_by_match_id,
-        data.results_by_match_id,
-        data.match_labels_by_id,
-        group_matches_by_round=group_matches_by_round,
-        source_match_id_by_slot_id=data.source_match_id_by_slot_id,
-        get_score_display=_get_score_display,
-    )
-
-
 def _build_ffa_stage_bracket_section(
-    stage_id, stage, stage_matches, data: _FfaBracketRenderData
+    stage_id, stage, stage_matches, data: FfaBracketRenderData
 ) -> dict:
     grouped_rounds = group_matches_by_round(stage_matches)
     round_count = len(grouped_rounds)
@@ -133,7 +106,7 @@ def _build_ffa_bracket_round(
     round_index,
     round_data,
     round_titles: StageRoundTitles,
-    data: _FfaBracketRenderData,
+    data: FfaBracketRenderData,
 ) -> dict:
     items = [
         _build_ffa_bracket_item(index, match, data)
@@ -154,7 +127,7 @@ def _build_ffa_bracket_round(
     }
 
 
-def _build_ffa_bracket_item(index, match, data: _FfaBracketRenderData) -> dict:
+def _build_ffa_bracket_item(index, match, data: FfaBracketRenderData) -> dict:
     slots = sorted(
         data.slots_by_match_id.get(match.id, []),
         key=lambda slot: slot.slot_no,
