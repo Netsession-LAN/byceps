@@ -66,7 +66,7 @@ def update_tournament_category(
 ) -> Result[TournamentCategory, str]:
     db_category = _find_db_tournament_category(category_id)
     if db_category is None:
-        return Err(gettext('Unknown category.'))
+        return Err(_unknown_category_message())
 
     normalized_title = title.strip()
     if not normalized_title:
@@ -111,7 +111,7 @@ def _move_tournament_category(
 ) -> Result[None, str]:
     db_category = _find_db_tournament_category(category_id)
     if db_category is None:
-        return Err(gettext('Unknown category.'))
+        return Err(_unknown_category_message())
 
     db_category_list = db_category.party.tournament_categories
     new_index = db_category.position - 1 + offset
@@ -159,7 +159,7 @@ def resolve_tournament_category_id_for_party(
             )
         )
         if db_category is None:
-            return Err(gettext('Unknown category.'))
+            return Err(_unknown_category_message())
 
         return Ok(db_category.id)
 
@@ -199,3 +199,7 @@ def _find_db_tournament_category(
     category_id: TournamentCategoryID,
 ) -> DbTournamentCategory | None:
     return db.session.get(DbTournamentCategory, category_id)
+
+
+def _unknown_category_message() -> str:
+    return gettext('Unknown category.')

@@ -18,6 +18,7 @@ from tests.helpers import generate_token
 
 
 ADMIN_BASE_URL = 'http://admin.acmecon.test/tournaments'
+MULTIPART = 'multipart/form-data'
 
 
 @dataclass(frozen=True)
@@ -48,7 +49,7 @@ def _upload(client, party_id, library: Library, label: str, **extra_data):
     return client.post(
         f'{ADMIN_BASE_URL}/for_party/{party_id}/logos/{library.segment}/upload',
         data={'file': (_png(), 'logo.png'), 'label': label, **extra_data},
-        content_type='multipart/form-data',
+        content_type=MULTIPART,
     )
 
 
@@ -114,7 +115,7 @@ class LogoLibraryTests:
         response = tourney_admin_client.post(
             f'{ADMIN_BASE_URL}/for_party/{tourney_party.id}/logos/{library.segment}/upload',
             data={'label': 'T1 No File'},
-            content_type='multipart/form-data',
+            content_type=MULTIPART,
         )
 
         assert response.status_code == 200
@@ -127,7 +128,7 @@ class LogoLibraryTests:
         response = tourney_admin_client.post(
             f'{ADMIN_BASE_URL}/for_party/{tourney_party.id}/logos/{library.segment}/upload',
             data={'file': (BytesIO(b'hello'), 'notes.txt'), 'label': 'T1 Text'},
-            content_type='multipart/form-data',
+            content_type=MULTIPART,
         )
 
         assert response.status_code == 200

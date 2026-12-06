@@ -21,8 +21,10 @@ from tests.helpers import log_in_user
 
 ADMIN_BASE_URL = 'http://admin.acmecon.test/tournaments'
 
+ADMIN_ACCESS = 'admin.access'
+
 ALL_TOURNEY_PERMISSIONS = {
-    'admin.access',
+    ADMIN_ACCESS,
     'tournament.view',
     'tournament.participate',
     'tournament.report_result',
@@ -71,13 +73,13 @@ def tourney_admin_client(tourney_admin_app, tourney_admin, make_client):
 @pytest.fixture(scope='package')
 def tourney_viewer_client(make_tourney_client):
     """May view, but not manage tournaments."""
-    return make_tourney_client({'admin.access', 'tournament.view'})
+    return make_tourney_client({ADMIN_ACCESS, 'tournament.view'})
 
 
 @pytest.fixture(scope='package')
 def plain_admin_client(make_tourney_client):
     """May open the admin app, but has no tournament permissions."""
-    return make_tourney_client({'admin.access'})
+    return make_tourney_client({ADMIN_ACCESS})
 
 
 @pytest.fixture(scope='module')
