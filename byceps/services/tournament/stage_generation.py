@@ -154,7 +154,11 @@ def build_stage_generation_payload(
     )
     if resolved_stage_result.is_err():
         return Err(resolved_stage_result.unwrap_err())
-    setup = replace(setup, stage=resolved_stage_result.unwrap())
+    setup = StageGenerationSetup(
+        tournament=setup.tournament,
+        stage=resolved_stage_result.unwrap(),
+        engine=setup.engine,
+    )
 
     if _is_manual_flatout2_stage(setup.stage):
         return build_manual_flatout2_stage_generation_payload(
