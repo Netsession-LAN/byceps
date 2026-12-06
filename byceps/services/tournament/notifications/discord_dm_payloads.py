@@ -23,8 +23,7 @@ from .dbmodels import DbTournamentNotification
 from .discord_parts_dm_embed import (
     build_discord_dm_embed_fields,
     build_discord_dm_thumbnail_url,
-    DISCORD_DM_DEFAULT_EVENT_META,
-    DISCORD_DM_EVENT_META_BY_KIND,
+    get_discord_dm_event_meta,
 )
 from .notification_sender import apply_sender_to_embed, get_notification_sender
 from .notification_urls import (
@@ -49,14 +48,11 @@ def _build_discord_dm_message_payload(
     )
     thumbnail_url = build_discord_dm_thumbnail_url(db_tournament)
 
-    event_meta = DISCORD_DM_EVENT_META_BY_KIND.get(
-        kind, DISCORD_DM_DEFAULT_EVENT_META
-    )
+    event_meta = get_discord_dm_event_meta(kind)
 
     description_lines = [f'**{db_tournament.title}**', body]
     fields = build_discord_dm_embed_fields(
         db_tournament,
-        event_meta=event_meta,
         kind=kind,
         payload=payload,
         match_label=match_label,
@@ -68,10 +64,7 @@ def _build_discord_dm_message_payload(
         'description': '\n'.join(description_lines)[:4096],
         'color': 0xFF2B00,
         'fields': fields,
-        'timestamp': db_notification.created_at.replace(
-            microsecond=0
-        ).isoformat()
-        + 'Z',
+        'timestamp': _format_discord_dm_timestamp(db_notification.created_at),
     }
 
     apply_sender_to_embed(
@@ -79,6 +72,16 @@ def _build_discord_dm_message_payload(
     )
     _apply_discord_dm_embed_links(embed, url, thumbnail_url)
 
+    return _build_discord_dm_payload_for_embed(embed)
+
+
+def _format_discord_dm_timestamp(moment: datetime) -> str:
+    return moment.replace(microsecond=0).isoformat() + 'Z'
+
+
+def _build_discord_dm_payload_for_embed(
+    embed: dict[str, Any],
+) -> dict[str, Any]:
     return {
         'allowed_mentions': {'parse': []},
         'embeds': [embed],
@@ -121,29 +124,8 @@ def _build_test_discord_dm_message_payload(
         'title': '🧪 ' + gettext('Discord test message'),
         'description': '\n'.join(description_lines)[:4096],
         'color': 0xFF2B00,
-        'fields': [
-            {
-                'name': gettext('Event'),
-                'value': gettext('Match ready'),
-                'inline': True,
-            },
-            {
-                'name': gettext('Tournament'),
-                'value': 'Counter-Strike 2 (5on5)',
-                'inline': True,
-            },
-            {
-                'name': gettext('Match'),
-                'value': 'WB #2',
-                'inline': True,
-            },
-            {
-                'name': gettext('Status'),
-                'value': gettext('Discord DM delivery active'),
-                'inline': True,
-            },
-        ],
-        'timestamp': datetime.utcnow().replace(microsecond=0).isoformat() + 'Z',
+        'fields': _build_test_discord_dm_fields(),
+        'timestamp': _format_discord_dm_timestamp(datetime.utcnow()),
     }
     apply_sender_to_embed(embed, get_notification_sender(party_id))
 
@@ -158,7 +140,29 @@ def _build_test_discord_dm_message_payload(
             }
         )
 
-    return {
-        'allowed_mentions': {'parse': []},
-        'embeds': [embed],
-    }
+    return _build_discord_dm_payload_for_embed(embed)
+
+
+def _build_test_discord_dm_fields() -> list[dict[str, Any]]:
+    return [
+        {
+            'name': gettext('Event'),
+            'value': gettext('Match ready'),
+            'inline': True,
+        },
+        {
+            'name': gettext('Tournament'),
+            'value': 'Counter-Strike 2 (5on5)',
+            'inline': True,
+        },
+        {
+            'name': gettext('Match'),
+            'value': 'WB #2',
+            'inline': True,
+        },
+        {
+            'name': gettext('Status'),
+            'value': gettext('Discord DM delivery active'),
+            'inline': True,
+        },
+    ]

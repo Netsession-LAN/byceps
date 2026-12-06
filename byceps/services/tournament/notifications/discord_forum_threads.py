@@ -17,6 +17,7 @@ from byceps.database import db
 from byceps.services.tournament.dbmodels import (
     DbTournament,
 )
+from byceps.services.tournament.models import AuditObject
 from byceps.services.tournament.service_helpers import (
     append_audit_log,
 )
@@ -210,8 +211,9 @@ def _create_discord_thread_for_tournament(
 
     append_audit_log(
         actor_user_id=None,
-        object_type='tournament',
-        object_id=db_tournament.id,
+        subject=AuditObject(
+            object_type='tournament', object_id=db_tournament.id
+        ),
         action='discord_thread_created',
         payload={'thread_id': thread_id},
         created_at=datetime.utcnow(),

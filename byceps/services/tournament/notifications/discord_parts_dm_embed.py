@@ -73,15 +73,20 @@ def build_discord_dm_thumbnail_url(db_tournament: DbTournament) -> str | None:
     )
 
 
+def get_discord_dm_event_meta(kind: str) -> dict[str, Any]:
+    return DISCORD_DM_EVENT_META_BY_KIND.get(
+        kind, DISCORD_DM_DEFAULT_EVENT_META
+    )
+
+
 def build_discord_dm_embed_fields(
     db_tournament: DbTournament,
-    *,
-    event_meta: dict[str, str],
     kind: str,
     payload: dict[str, Any],
     match_label: str | None,
     url: str | None,
 ) -> list[dict[str, Any]]:
+    event_meta = get_discord_dm_event_meta(kind)
     fields = [
         {
             'name': gettext('Event'),

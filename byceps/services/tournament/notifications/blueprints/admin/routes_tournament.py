@@ -29,6 +29,9 @@ from byceps.services.tournament.notifications import notification_service
 from byceps.services.tournament.notifications.discord_service import (
     configure_discord,
 )
+from byceps.services.tournament.notifications.models import (
+    DiscordConfiguration,
+)
 from byceps.services.tournament.notifications.forms import (
     DiscordConfigForm,
     TournamentNotificationSendForm,
@@ -56,9 +59,11 @@ def _send_notification(
         party_id,
         tournament_id,
         g.user.as_user(),
-        title=form.title.data or '',
-        body=form.body.data or '',
-        target_url=form.target_url.data or None,
+        notification_service.ManualNotification(
+            title=form.title.data or '',
+            body=form.body.data or '',
+            target_url=form.target_url.data or None,
+        ),
     ):
         case Err(message):
             flash_error(gettext(message))
@@ -93,13 +98,15 @@ def _apply_discord_update(
         party_id,
         tournament_id,
         g.user.as_user(),
-        enabled=bool(form.discord_enabled.data),
-        forum_channel_id=form.forum_channel_id.data,
-        discord_forum_image_url=values['discord_forum_image_url'],
-        applied_tag_ids=values['tag_ids'],
-        event_mask=values['event_mask'],
-        discord_dm_enabled=bool(form.discord_dm_enabled.data),
-        discord_dm_event_mask=values['discord_dm_event_mask'],
+        DiscordConfiguration(
+            enabled=bool(form.discord_enabled.data),
+            forum_channel_id=form.forum_channel_id.data,
+            discord_forum_image_url=values['discord_forum_image_url'],
+            applied_tag_ids=values['tag_ids'],
+            event_mask=values['event_mask'],
+            discord_dm_enabled=bool(form.discord_dm_enabled.data),
+            discord_dm_event_mask=values['discord_dm_event_mask'],
+        ),
     ):
         case Ok(_):
             flash_success(gettext('Discord configuration has been updated.'))
@@ -131,14 +138,14 @@ def register_tournament_routes(blueprint) -> None:
         party = get_party_or_404(party_id)
         tournament = _get_tournament_or_404(party.id, tournament_id)
 
-        form = build_discord_config_form(party.id, request.form)
+        form = build_discord_config_form(request.form)
         if not form.validate():
             flash_error(gettext('Discord configuration is invalid.'))
             return _redirect_to_tab(party.id, tournament.id, 'discord')
 
         values = _parse_discord_update_values(form)
         if is_invalid_discord_forum_image_url(
-            party.id, values['discord_forum_image_url']
+            values['discord_forum_image_url']
         ):
             flash_error(gettext('The selected Discord forum image is invalid.'))
             return _redirect_to_tab(party.id, tournament.id, 'discord')

@@ -16,13 +16,8 @@ from flask_babel import gettext, lazy_gettext
 from byceps.services.tournament.dbmodels import (
     DbTournament,
     DbTournamentMatch,
-    DbTournamentMatchSlot,
-    DbTournamentParticipant,
 )
-from byceps.services.tournament.models import (
-    ParticipantID,
-    Stage,
-)
+from byceps.services.tournament.models import Stage
 from byceps.services.tournament.site_paths import (
     build_site_match_path,
     build_site_tournament_overview_path,
@@ -40,6 +35,7 @@ from .discord_result_summaries import (
     build_discord_tournament_finished_fields,
     build_discord_tournament_result_summary,
 )
+from .discord_result_summaries_match import DiscordMatchResult
 from .notification_sender import apply_sender_to_embed, get_notification_sender
 from .notification_urls import (
     build_absolute_notification_url,
@@ -60,11 +56,7 @@ def build_discord_match_completed_payload(
     db_tournament: DbTournament,
     db_match: DbTournamentMatch,
     stage: Stage,
-    db_slots: list[DbTournamentMatchSlot],
-    db_participants_by_id: dict[ParticipantID, DbTournamentParticipant],
-    winner_slot: int | None,
-    score_data: dict[str, Any],
-    ranking_data: dict[str, Any],
+    result: DiscordMatchResult,
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {
         'stage_name': stage.name,
@@ -72,14 +64,7 @@ def build_discord_match_completed_payload(
         'url': build_site_match_path(db_tournament.slug, db_match.id),
     }
 
-    result_summary = build_discord_match_result_summary(
-        stage=stage,
-        db_slots=db_slots,
-        db_participants_by_id=db_participants_by_id,
-        winner_slot=winner_slot,
-        score_data=score_data,
-        ranking_data=ranking_data,
-    )
+    result_summary = build_discord_match_result_summary(stage, result)
     if result_summary:
         payload['result_summary'] = result_summary
 
@@ -167,11 +152,11 @@ def _build_discord_manual_announcement_presentation(
     )
     title = str(payload_data.get('title') or '').strip()
     return _DiscordEventPresentation(
-        embed_title=title or gettext('Tournament update'),
+        embed_title=title or _get_default_update_label(),
         description=description,
         url=_get_discord_custom_url(db_tournament, payload_data, url),
         color=_DISCORD_DEFAULT_COLOR,
-        event_label=gettext('Tournament update'),
+        event_label=_get_default_update_label(),
     )
 
 
@@ -280,7 +265,7 @@ def _build_discord_generic_update_presentation(
     url: str | None,
 ) -> _DiscordEventPresentation:
     return _DiscordEventPresentation(
-        embed_title=gettext('Tournament update'),
+        embed_title=_get_default_update_label(),
         description=(
             f'**{db_tournament.title}**\n{_DISCORD_DEFAULT_DESCRIPTION}'
         ),
@@ -334,3 +319,7 @@ def _build_discord_message_fields(
     elif event_name == 'match_completed':
         fields.extend(build_discord_match_completed_fields(payload_data))
     return fields
+
+
+def _get_default_update_label() -> str:
+    return gettext('Tournament update')

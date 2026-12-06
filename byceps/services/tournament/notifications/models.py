@@ -38,6 +38,19 @@ class TournamentDiscordSettings:
     discord_dm_event_mask: list[str]
 
 
+@dataclass(frozen=True, kw_only=True)
+class DiscordConfiguration:
+    """Discord settings of a tournament as entered by an admin."""
+
+    enabled: bool
+    forum_channel_id: str | None
+    discord_forum_image_url: str | None
+    applied_tag_ids: list[str]
+    event_mask: list[str]
+    discord_dm_enabled: bool
+    discord_dm_event_mask: list[str]
+
+
 class DiscordOutboxStatus(Enum):
     pending = 'pending'
     sent = 'sent'
@@ -80,6 +93,16 @@ class BrowserPushConfig:
 
 
 @dataclass(frozen=True, kw_only=True)
+class BrowserPushSubscriptionData:
+    """What a browser sends when it subscribes to push messages."""
+
+    endpoint: str
+    endpoint_p256dh: str
+    endpoint_auth: str
+    user_agent: str | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
 class DiscordDmConfig:
     party_id: PartyID
     enabled: bool
@@ -87,3 +110,13 @@ class DiscordDmConfig:
     default_event_mask: list[str]
     created_at: datetime
     updated_at: datetime
+
+
+@dataclass(frozen=True, kw_only=True)
+class DiscordDmConfigUpdate:
+    """Discord DM settings of a party as entered by an admin."""
+
+    enabled: bool
+    application_id: str | None
+    bot_token: str | None
+    default_event_mask: list[str]

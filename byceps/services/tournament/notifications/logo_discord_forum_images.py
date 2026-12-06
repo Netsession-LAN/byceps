@@ -23,6 +23,8 @@ from byceps.services.tournament.logo_asset_files import (
     _get_asset_choices,
     _unlink_file_if_exists,
     _upload_asset_image,
+    AssetImageKind,
+    AssetImageUpload,
 )
 from byceps.services.tournament.logo_common import _normalize_label
 from byceps.services.user.models import User
@@ -46,23 +48,18 @@ def upload_discord_forum_image(
     original_filename: str | None = None,
 ) -> Result[str, str]:
     return _upload_asset_image(
-        party_id,
-        uploaded_by,
-        stream,
-        db_class=DbTournamentDiscordForumImageAsset,
-        asset_id_factory=lambda: DiscordForumImageAssetID(generate_uuid7()),
-        to_url_path=_to_discord_forum_image_url_path,
-        get_directory_path=_get_discord_forum_image_directory_path,
-        max_dimensions=Dimensions(1600, 900),
-        force_square=False,
-        label=label,
-        original_filename=original_filename,
+        DISCORD_FORUM_IMAGE_KIND,
+        AssetImageUpload(
+            party_id=party_id,
+            uploaded_by=uploaded_by,
+            stream=stream,
+            label=label,
+            original_filename=original_filename,
+        ),
     )
 
 
-def get_discord_forum_image_choices(
-    party_id: PartyID,
-) -> list[tuple[str, str]]:
+def get_discord_forum_image_choices() -> list[tuple[str, str]]:
     return _get_asset_choices(
         db_class=DbTournamentDiscordForumImageAsset,
         to_url_path=_to_discord_forum_image_url_path,
@@ -70,9 +67,7 @@ def get_discord_forum_image_choices(
     )
 
 
-def get_discord_forum_image_assets(
-    party_id: PartyID,
-) -> list[DiscordForumImageAsset]:
+def get_discord_forum_image_assets() -> list[DiscordForumImageAsset]:
     db_assets = db.session.scalars(
         select(DbTournamentDiscordForumImageAsset).order_by(
             DbTournamentDiscordForumImageAsset.label.asc()
@@ -188,11 +183,9 @@ def delete_discord_forum_image_asset(
     return Ok(None)
 
 
-def is_known_discord_forum_image_url(
-    party_id: PartyID, image_url_path: str
-) -> bool:
+def is_known_discord_forum_image_url(image_url_path: str) -> bool:
     return image_url_path in {
-        url_path for url_path, _ in get_discord_forum_image_choices(party_id)
+        url_path for url_path, _ in get_discord_forum_image_choices()
     }
 
 
@@ -210,3 +203,13 @@ def _to_discord_forum_image_url_path(party_id: PartyID, filename: str) -> str:
     return (
         f'/data/parties/{party_id}/tournament/discord_forum_images/{filename}'
     )
+
+
+DISCORD_FORUM_IMAGE_KIND = AssetImageKind(
+    db_class=DbTournamentDiscordForumImageAsset,
+    asset_id_factory=lambda: DiscordForumImageAssetID(generate_uuid7()),
+    to_url_path=_to_discord_forum_image_url_path,
+    get_directory_path=_get_discord_forum_image_directory_path,
+    max_dimensions=Dimensions(1600, 900),
+    force_square=False,
+)

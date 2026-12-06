@@ -7,6 +7,7 @@ Discord result summary of a single match (duel or FFA).
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
 from byceps.services.tournament.dbmodels import (
@@ -23,15 +24,22 @@ from byceps.services.tournament.score_parsing import (
 )
 
 
+@dataclass(frozen=True, kw_only=True)
+class DiscordMatchResult:
+    """The slots of a completed match and what has been reported."""
+
+    db_slots: list[DbTournamentMatchSlot]
+    db_participants_by_id: dict[ParticipantID, DbTournamentParticipant]
+    winner_slot: int | None
+    score_data: dict[str, Any]
+    ranking_data: dict[str, Any]
+
+
 def build_discord_match_result_summary(
-    *,
-    stage: Stage,
-    db_slots: list[DbTournamentMatchSlot],
-    db_participants_by_id: dict[ParticipantID, DbTournamentParticipant],
-    winner_slot: int | None,
-    score_data: dict[str, Any],
-    ranking_data: dict[str, Any],
+    stage: Stage, result: DiscordMatchResult
 ) -> dict[str, Any] | None:
+    db_slots = result.db_slots
+    db_participants_by_id = result.db_participants_by_id
     occupied_slots = [
         db_slot
         for db_slot in sorted(db_slots, key=lambda item: item.slot_no)
@@ -49,11 +57,15 @@ def build_discord_match_result_summary(
 
     if is_ffa_stage:
         return _build_discord_ffa_match_result_summary(
-            occupied_slots, db_participants_by_id, ranking_data
+            occupied_slots, db_participants_by_id, result.ranking_data
         )
 
     return _build_discord_duel_match_result_summary(
-        occupied_slots, db_slots, db_participants_by_id, winner_slot, score_data
+        occupied_slots,
+        db_slots,
+        db_participants_by_id,
+        result.winner_slot,
+        result.score_data,
     )
 
 

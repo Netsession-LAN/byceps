@@ -5,11 +5,12 @@ byceps.services.tournament.notifications.notification_sender
 The name and icon notifications are sent with, configurable per brand
 (of the tournament's party) with these brand settings:
 
-- `tournament_notification_sender_name`: the name (default: the
-  translated "Tournaments"),
-- `tournament_notification_icon`: the path (on the party's site) or
-  absolute URL of an icon image (default: none, so browsers and Discord
-  show their own).
+`tournament_notification_sender_name`
+    The name (default: the translated "Tournaments").
+
+`tournament_notification_icon`
+    The path (on the party's site) or absolute URL of an icon image
+    (default: none, so browsers and Discord show their own).
 
 :Copyright: 2025-2026 Kevin Lehmann
 :License: Revised BSD (see `LICENSE` file for details)

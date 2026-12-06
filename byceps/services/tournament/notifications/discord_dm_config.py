@@ -23,7 +23,7 @@ from .discord_dm_token import (
 )
 from .discord_ids import is_discord_id
 from .model_conversion import db_discord_dm_config_to_model
-from .models import DiscordDmConfig
+from .models import DiscordDmConfig, DiscordDmConfigUpdate
 
 
 DISCORD_DM_SUPPORTED_NOTIFICATION_KINDS = {
@@ -52,12 +52,7 @@ def get_discord_dm_config(party_id: PartyID) -> DiscordDmConfig:
 
 
 def configure_discord_dm(
-    party_id: PartyID,
-    *,
-    enabled: bool,
-    application_id: str | None,
-    bot_token: str | None,
-    default_event_mask: list[str],
+    party_id: PartyID, update: DiscordDmConfigUpdate
 ) -> Result[DiscordDmConfig, str]:
     db_party = db.session.get(DbParty, party_id)
     if db_party is None:
@@ -71,28 +66,22 @@ def configure_discord_dm(
             return Err(gettext('The Discord DM tables are not installed yet.'))
         raise
 
-    return _store_discord_dm_config(
-        party_id,
-        db_config,
-        enabled=enabled,
-        application_id=application_id,
-        bot_token=bot_token,
-        default_event_mask=default_event_mask,
-    )
+    return _store_discord_dm_config(party_id, db_config, update)
 
 
 def _store_discord_dm_config(
     party_id: PartyID,
     db_config: DbTournamentDiscordDmConfig | None,
-    *,
-    enabled: bool,
-    application_id: str | None,
-    bot_token: str | None,
-    default_event_mask: list[str],
+    update: DiscordDmConfigUpdate,
 ) -> Result[DiscordDmConfig, str]:
-    normalized_application_id = _normalize_discord_dm_text(application_id)
-    normalized_bot_token = _normalize_discord_dm_text(bot_token)
-    normalized_event_mask = _normalize_discord_dm_event_mask(default_event_mask)
+    enabled = update.enabled
+    normalized_application_id = _normalize_discord_dm_text(
+        update.application_id
+    )
+    normalized_bot_token = _normalize_discord_dm_text(update.bot_token)
+    normalized_event_mask = _normalize_discord_dm_event_mask(
+        update.default_event_mask
+    )
 
     error = _validate_discord_dm_application_id(
         enabled, normalized_application_id

@@ -7,10 +7,8 @@ Browser push: configuration (VAPID keys), subscriptions and recipients.
 
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Any
 
-from flask_babel import gettext
 from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError
 
@@ -18,8 +16,6 @@ from byceps.database import db
 from byceps.services.party.models import PartyID
 from byceps.services.tournament.models import TournamentID
 from byceps.services.user.models import UserID
-from byceps.util.result import Err, Ok, Result
-from byceps.util.uuid import generate_uuid7
 
 from .browser_push_config import (
     configure_browser_push as configure_browser_push,
@@ -28,7 +24,6 @@ from .browser_push_config import (
     is_browser_push_enabled_for_party as is_browser_push_enabled_for_party,
     is_missing_browser_push_table_error as is_missing_browser_push_table_error,
 )
-from .browser_push_endpoint import validate_push_subscription
 from .browser_push_keys import (
     decrypt_browser_push_private_key as decrypt_browser_push_private_key,
 )
@@ -37,7 +32,6 @@ from .dbmodels import (
     DbTournamentBrowserPushSubscription,
     DbTournamentNotification,
 )
-from .models import BrowserPushSubscriptionID
 from .notification_recipients import (
     get_active_user_ids_for_tournament,
 )
@@ -59,100 +53,6 @@ BROWSER_PUSH_SUPPORTED_NOTIFICATION_KINDS = {
 
 
 BROWSER_PUSH_MAX_ATTEMPTS = 5
-
-
-def upsert_browser_push_subscription(
-    party_id: PartyID,
-    user_id: UserID,
-    *,
-    endpoint: str,
-    endpoint_p256dh: str,
-    endpoint_auth: str,
-    user_agent: str | None = None,
-) -> Result[None, str]:
-    if not is_browser_push_enabled_for_party(party_id):
-        return Err(gettext('Browser notifications are disabled.'))
-
-    endpoint = endpoint.strip()
-    endpoint_p256dh = endpoint_p256dh.strip()
-    endpoint_auth = endpoint_auth.strip()
-    error = validate_push_subscription(endpoint, endpoint_p256dh, endpoint_auth)
-    if error is not None:
-        return Err(error)
-
-    now = datetime.utcnow()
-    try:
-        db_subscription = db.session.scalar(
-            select(DbTournamentBrowserPushSubscription).filter_by(
-                party_id=party_id,
-                endpoint=endpoint,
-            )
-        )
-    except DBAPIError as exc:
-        if is_missing_browser_push_table_error(exc):
-            db.session.rollback()
-            return Err(
-                gettext(
-                    'The tables for browser notifications are still missing.'
-                )
-            )
-        raise
-    if db_subscription is None:
-        db_subscription = DbTournamentBrowserPushSubscription(
-            BrowserPushSubscriptionID(generate_uuid7()),
-            party_id,
-            user_id,
-            endpoint,
-            endpoint_p256dh,
-            endpoint_auth,
-            now,
-            user_agent=_normalize_browser_push_user_agent(user_agent),
-        )
-        db.session.add(db_subscription)
-    else:
-        db_subscription.user_id = user_id
-        db_subscription.endpoint_p256dh = endpoint_p256dh
-        db_subscription.endpoint_auth = endpoint_auth
-        db_subscription.user_agent = _normalize_browser_push_user_agent(
-            user_agent
-        )
-        db_subscription.enabled = True
-        db_subscription.last_seen_at = now
-        db_subscription.updated_at = now
-
-    db.session.commit()
-    return Ok(None)
-
-
-def _normalize_browser_push_user_agent(user_agent: str | None) -> str | None:
-    return (user_agent or '').strip()[:500] or None
-
-
-def disable_browser_push_subscription(
-    party_id: PartyID,
-    user_id: UserID,
-    *,
-    endpoint: str,
-) -> None:
-    try:
-        db_subscription = db.session.scalar(
-            select(DbTournamentBrowserPushSubscription).filter_by(
-                party_id=party_id,
-                user_id=user_id,
-                endpoint=endpoint.strip(),
-            )
-        )
-    except DBAPIError as exc:
-        if is_missing_browser_push_table_error(exc):
-            db.session.rollback()
-            return
-        raise
-    if db_subscription is None:
-        return
-
-    db_subscription.enabled = False
-    db_subscription.updated_at = datetime.utcnow()
-    db.session.commit()
 
 
 def has_active_browser_push_subscription_for_user(

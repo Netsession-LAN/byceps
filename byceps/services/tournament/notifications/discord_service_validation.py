@@ -13,6 +13,7 @@ from .discord_dm_service import (
     DISCORD_DM_SUPPORTED_NOTIFICATION_KINDS,
 )
 from .discord_ids import is_discord_id
+from .models import DiscordConfiguration
 
 
 DISCORD_SUPPORTED_EVENTS = {
@@ -26,19 +27,22 @@ DISCORD_SUPPORTED_EVENTS = {
 
 
 def validate_discord_configuration(
-    *,
-    enabled: bool,
-    normalized_forum_channel_id: str | None,
-    normalized_event_mask: list[str],
-    discord_dm_enabled: bool,
-    discord_dm_event_mask: list[str],
+    configuration: DiscordConfiguration,
 ) -> str | None:
-    """Return the first validation error message, or `None` if valid."""
+    """Return the first validation error message, or `None` if valid.
+
+    Expects a normalized forum channel ID and event masks.
+    """
     return (
-        _validate_discord_forum_channel_id(enabled, normalized_forum_channel_id)
-        or _validate_discord_forum_event_mask(enabled, normalized_event_mask)
+        _validate_discord_forum_channel_id(
+            configuration.enabled, configuration.forum_channel_id
+        )
+        or _validate_discord_forum_event_mask(
+            configuration.enabled, configuration.event_mask
+        )
         or _validate_discord_dm_event_mask(
-            discord_dm_enabled, discord_dm_event_mask
+            configuration.discord_dm_enabled,
+            configuration.discord_dm_event_mask,
         )
     )
 

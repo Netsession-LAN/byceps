@@ -53,13 +53,11 @@ def _collect_push_status(
     }
 
 
-def _collect_discord_data(
-    party_id: PartyID, tournament_id: Any
-) -> dict[str, Any]:
+def _collect_discord_data(tournament_id: Any) -> dict[str, Any]:
     settings = get_discord_settings(tournament_id)
     return {
         'discord_settings': settings,
-        'discord_form': build_discord_form_for_settings(party_id, settings),
+        'discord_form': build_discord_form_for_settings(settings),
         'discord_forum_thread_id': settings.discord_thread_id,
     }
 
@@ -129,7 +127,7 @@ def collect_view_context(
     """Return push and Discord status, push recipients, the Discord form
     and the form to send a notification."""
     data = _collect_push_status(party_id, tournament.id)
-    data.update(_collect_discord_data(party_id, tournament.id))
+    data.update(_collect_discord_data(tournament.id))
     data['notification_send_form'] = TournamentNotificationSendForm(
         data={
             'title': tournament.title,

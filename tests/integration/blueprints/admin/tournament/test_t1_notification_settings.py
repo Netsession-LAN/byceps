@@ -13,6 +13,9 @@ from byceps.services.tournament.notifications import (
     browser_push_service,
     discord_dm_service,
 )
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 
 ADMIN_BASE_URL = 'http://admin.acmecon.test/tournaments'
@@ -33,10 +36,12 @@ def test_notifications_index_renders(
     tournament_service.create_tournament(
         tourney_party.id,
         't1-notify-cup',
-        'T1 Notify Cup',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         tourney_admin,
+        TournamentFieldValues(
+            title='T1 Notify Cup',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
     ).unwrap()
 
     response = tourney_viewer_client.get(f'{party_url}/notifications')

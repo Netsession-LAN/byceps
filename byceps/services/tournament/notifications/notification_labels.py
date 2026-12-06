@@ -52,6 +52,17 @@ def build_double_elimination_notification_match_label(
         )
     ).all()
 
+    labels_by_match_id = _build_double_elimination_notification_match_labels(
+        db_stage_matches,
+        _collect_incoming_by_match_id(db_stage_slots),
+    )
+    return labels_by_match_id.get(db_match.id, f'M #{db_match.match_no}')
+
+
+def _collect_incoming_by_match_id(
+    db_stage_slots: list[DbTournamentMatchSlot],
+) -> dict[MatchID, list[tuple[MatchID, Any]]]:
+    """Return the source matches (and outcomes) that feed each match."""
     source_match_id_by_slot_id = {
         db_slot.id: db_slot.match_id for db_slot in db_stage_slots
     }
@@ -69,12 +80,7 @@ def build_double_elimination_notification_match_label(
         incoming_by_match_id[db_slot.match_id].append(
             (source_match_id, db_slot.source_outcome)
         )
-
-    labels_by_match_id = _build_double_elimination_notification_match_labels(
-        db_stage_matches,
-        incoming_by_match_id,
-    )
-    return labels_by_match_id.get(db_match.id, f'M #{db_match.match_no}')
+    return incoming_by_match_id
 
 
 def _build_double_elimination_notification_match_labels(
@@ -102,29 +108,17 @@ def _build_double_elimination_notification_match_labels(
     )
     _label_notification_grand_final_matches(gf_matches, labels_by_match_id)
 
-    wb_matches = _select_notification_bracket_matches(
-        sorted_matches, bracket_by_match_id, 'WB'
-    )
-    lb_matches = _select_notification_bracket_matches(
-        sorted_matches, bracket_by_match_id, 'LB'
-    )
-
-    labels_by_match_id.update(
-        _label_notification_bracket_matches(
-            wb_matches,
-            prefix='WB',
-            semi_prefix='WB Semi',
-            final_label='WB Final',
+    for bracket in 'WB', 'LB':
+        labels_by_match_id.update(
+            _label_notification_bracket_matches(
+                _select_notification_bracket_matches(
+                    sorted_matches, bracket_by_match_id, bracket
+                ),
+                prefix=bracket,
+                semi_prefix=f'{bracket} Semi',
+                final_label=f'{bracket} Final',
+            )
         )
-    )
-    labels_by_match_id.update(
-        _label_notification_bracket_matches(
-            lb_matches,
-            prefix='LB',
-            semi_prefix='LB Semi',
-            final_label='LB Final',
-        )
-    )
 
     return labels_by_match_id
 

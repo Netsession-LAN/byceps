@@ -187,14 +187,5 @@ _RECEIVERS: list[tuple[Signal, Callable[..., Any]]] = [
     (signals.stage_started, on_stage_started),
     (signals.participant_registered, on_participant_registered),
     (signals.participant_disqualified, on_participant_disqualified),
-    (signals.match_ready, matches.on_match_ready),
-    (
-        signals.flatout2_match_host_assigned,
-        matches.on_flatout2_match_host_assigned,
-    ),
-    (signals.match_result_reported, matches.on_match_result_reported),
-    (signals.match_completed, matches.on_match_completed),
-    (signals.match_chat_message_posted, matches.on_match_chat_message_posted),
-    (signals.match_rescheduled, matches.on_match_rescheduled),
-    (signals.match_disputed, matches.on_match_disputed),
+    *matches.RECEIVERS,
 ]

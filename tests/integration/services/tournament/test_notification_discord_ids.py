@@ -16,6 +16,13 @@ from byceps.services.tournament.notifications import (
 from byceps.services.tournament.notifications.dbmodels import (
     DbTournamentDiscordDmConfig,
 )
+from byceps.services.tournament.notifications.models import (
+    DiscordConfiguration,
+    DiscordDmConfigUpdate,
+)
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 from tests.helpers import generate_token
 
@@ -30,23 +37,27 @@ def test_forum_channel_id_must_be_a_discord_id(
     tournament = tournament_service.create_tournament(
         party.id,
         'tournament-discord-' + generate_token().lower(),
-        'NS Discord',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         admin_user,
+        TournamentFieldValues(
+            title='NS Discord',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
     ).unwrap()
 
     result = discord_service.configure_discord(
         party.id,
         tournament.id,
         admin_user,
-        enabled=False,
-        forum_channel_id=channel_id,
-        discord_forum_image_url=None,
-        applied_tag_ids=[],
-        event_mask=[],
-        discord_dm_enabled=False,
-        discord_dm_event_mask=[],
+        DiscordConfiguration(
+            enabled=False,
+            forum_channel_id=channel_id,
+            discord_forum_image_url=None,
+            applied_tag_ids=[],
+            event_mask=[],
+            discord_dm_enabled=False,
+            discord_dm_event_mask=[],
+        ),
     )
 
     assert result.is_ok() == accepted
@@ -61,10 +72,12 @@ def test_dm_application_id_must_be_a_discord_id(
 ):
     result = discord_dm_service.configure_discord_dm(
         party.id,
-        enabled=False,
-        application_id=application_id,
-        bot_token=None,
-        default_event_mask=[],
+        DiscordDmConfigUpdate(
+            enabled=False,
+            application_id=application_id,
+            bot_token=None,
+            default_event_mask=[],
+        ),
     )
 
     assert result.is_ok() == accepted
@@ -78,10 +91,12 @@ def test_rejected_dm_config_without_bot_token_is_not_stored(
     party = make_party(brand)
     result = discord_dm_service.configure_discord_dm(
         party.id,
-        enabled=True,
-        application_id='123456789012345678',
-        bot_token=None,
-        default_event_mask=[],
+        DiscordDmConfigUpdate(
+            enabled=True,
+            application_id='123456789012345678',
+            bot_token=None,
+            default_event_mask=[],
+        ),
     )
     assert result.is_err()
 
