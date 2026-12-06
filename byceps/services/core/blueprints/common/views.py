@@ -9,11 +9,16 @@ byceps.services.core.blueprints.common.views
 from datetime import date, datetime
 from typing import Any
 
-from flask import g, render_template
+from flask import g, redirect, render_template
 
 from byceps.byceps_app import get_current_byceps_app
 from byceps.util.framework.blueprint import create_blueprint
+from byceps.util.framework.flash import flash_error
 from byceps.util.navigation import Navigation
+from byceps.util.upload_size import (
+    get_same_host_referrer_path,
+    get_upload_too_large_message,
+)
 
 
 blueprint = create_blueprint('core_common', __name__)
@@ -27,6 +32,21 @@ def forbidden(error) -> tuple[str, int]:
 @blueprint.app_errorhandler(404)
 def not_found(error) -> tuple[str, int]:
     return render_template('error/not_found.html'), 404
+
+
+@blueprint.app_errorhandler(413)
+def request_entity_too_large(error):
+    """Send the user back to the form, with a message."""
+    message = get_upload_too_large_message()
+
+    referrer_path = get_same_host_referrer_path()
+    if referrer_path is None:
+        return render_template(
+            'error/request_entity_too_large.html', message=message
+        ), 413
+
+    flash_error(message)
+    return redirect(referrer_path)
 
 
 @blueprint.app_context_processor

@@ -1,0 +1,12 @@
+{% extends 'layout/base_auto.html' %}
+{% set page_title = _('Upload Too Large') %}
+
+{% block body %}
+
+  <h1 class="title">{{ page_title }}</h1>
+
+  <div class="main-body-box">
+    <p>{{ message }}</p>
+  </div>
+
+{%- endblock %}
