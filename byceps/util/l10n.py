@@ -19,8 +19,9 @@ from byceps.byceps_app import get_current_byceps_app
 
 def get_current_user_locale() -> str | None:
     """Return the locale for the current user, if available."""
-    # Look for a locale on the current user object.
-    user = g.user
+    # Look for a locale on the current user object (if any; there is
+    # none outside of requests, e.g. in jobs and CLI commands).
+    user = g.get('user')
     if (user is not None) and (user.locale is not None):
         return user.locale.language
 

@@ -1,0 +1,208 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Create tournament'), _('Review')] %}
+
+{% block before_body %}
+  {{ render_backlink(url_for('.index', party_id=party.id), _('Tournaments')) }}
+  {{ super() }}
+{% endblock %}
+
+{% block body %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': _('Create tournament'), 'url': none},
+      {'label': _('Review'), 'url': none},
+    ],
+    party.title,
+    _('Create tournament'),
+    _('Step 4 of 4: Review all details before creating the tournament.'),
+    '4/4',
+    'status-draft',
+    [
+    ]
+  ) }}
+  {% include 'admin/tournament/wizard/_steps.html' %}
+
+  <div class="tournament-admin-form-shell">
+    <section class="box tournament-admin-form-section">
+      <div class="tournament-admin-form-section-head">
+        <div>
+          <h2 class="tournament-admin-form-section-title">{{ _('Format') }}</h2>
+          <p class="tournament-admin-form-section-text">{{ _('Mode, team structure and responsible admins.') }}</p>
+        </div>
+      </div>
+
+      <dl class="tournament-admin-review-grid">
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Category') }}</dt>
+          <dd class="tournament-admin-review-value">{{ selected_category.title if selected_category else '-' }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Mode') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.mode|tournament_raw_label('TournamentMode') }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Registration mode') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.registration_mode|tournament_raw_label('RegistrationMode') }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Team size') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.team_size }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Substitute') }}</dt>
+          <dd class="tournament-admin-review-value">{{ '-' if state.registration_mode == 'solo' else state.substitute_count }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Max. teams/participants') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.participant_limit|fallback('-') }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Coin cost') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.coin_cost|default(0) }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Refund') }}</dt>
+          <dd class="tournament-admin-review-value">
+            {%- if state.coin_refund_policy == 'until_end_of_round_1' -%}
+              {{ _('up to and including round 1') }}
+            {%- else -%}
+              {{ _('until the end of the tournament') }}
+            {%- endif -%}
+          </dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Who pays?') }}</dt>
+          <dd class="tournament-admin-review-value">
+            {%- if state.registration_mode == 'solo' -%}
+              {{ _('Each player individually') }}
+            {%- elif state.coin_charge_mode == 'all_members' -%}
+              {{ _('All team members pay') }}
+            {%- else -%}
+              {{ _('Only captain pays') }}
+            {%- endif -%}
+          </dd>
+        </div>
+        <div class="tournament-admin-review-item tournament-admin-review-item--wide">
+          <dt class="tournament-admin-review-label">{{ _('Admins') }}</dt>
+          <dd class="tournament-admin-review-value">
+            {%- if selected_admin_users %}
+              {{ selected_admin_users|map(attribute='screen_name')|join(', ') }}
+            {%- else -%}
+              -
+            {%- endif %}
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="box tournament-admin-form-section">
+      <div class="tournament-admin-form-section-head">
+        <div>
+          <h2 class="tournament-admin-form-section-title">{{ _('Basic data') }}</h2>
+          <p class="tournament-admin-form-section-text">{{ _('Title, URLs, branding and visible additional data.') }}</p>
+        </div>
+      </div>
+
+      <dl class="tournament-admin-review-grid">
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Title') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.title }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Slug') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.slug }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Subtitle') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.subtitle|fallback('-') }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Game') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.game|fallback('-') }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Rule template') }}</dt>
+          <dd class="tournament-admin-review-value">{{ selected_rules_template.title if selected_rules_template else state.rules_page_slug|fallback('-') }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Sponsored') }}</dt>
+          <dd class="tournament-admin-review-value">{{ _('yes') if state.is_sponsored else _('no') }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Logo') }}</dt>
+          <dd class="tournament-admin-review-value">
+            {%- if state.logo_url -%}
+              <a class="tournament-admin-review-link" href="{{ state.logo_url }}" target="_blank" rel="noopener">{{ state.logo_url }}</a>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - path of an uploaded asset, checked on save #}
+            {%- else -%}
+              -
+            {%- endif %}
+          </dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Sponsor logo') }}</dt>
+          <dd class="tournament-admin-review-value">
+            {%- if state.is_sponsored and state.sponsor_logo_url -%}
+              <a class="tournament-admin-review-link" href="{{ state.sponsor_logo_url }}" target="_blank" rel="noopener">{{ state.sponsor_logo_url }}</a>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - path of an uploaded asset, checked on save #}
+            {%- else -%}
+              -
+            {%- endif %}
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="box tournament-admin-form-section">
+      <div class="tournament-admin-form-section-head">
+        <div>
+          <h2 class="tournament-admin-form-section-title">{{ _('Times') }}</h2>
+          <p class="tournament-admin-form-section-text">{{ _('Overview of start, registration and check-in.') }}</p>
+        </div>
+      </div>
+
+      <dl class="tournament-admin-review-grid">
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Start') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.starts_at|tournament_datetime }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Visible on the website') }}</dt>
+          <dd class="tournament-admin-review-value">{{ _('yes') if state.visible_on_site else _('no') }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Registration open') }}</dt>
+          <dd class="tournament-admin-review-value">{{ _('yes') if state.registration_open else _('no') }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Registration deadline') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.registration_deadline|tournament_datetime }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Roster lock') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.roster_lock_at|tournament_datetime }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Check-in opens') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.checkin_open_at|tournament_datetime }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Check-in closes') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.checkin_close_at|tournament_datetime }}</dd>
+        </div>
+      </dl>
+    </section>
+    {%- include 'admin/tournament/wizard/_review_extension.html' ignore missing %}
+  </div>
+
+  <form action="{{ url_for('.create_wizard_review_submit', party_id=party.id) }}" method="post">
+    <div class="tournament-admin-form-actions">
+      <a href="{{ url_for('.create_wizard_schedule', party_id=party.id) }}" class="button is-outlined">{{ _('Back') }}</a>
+      <button type="submit" class="button color-primary">{{ _('Create tournament') }}</button>
+    </div>
+  </form>
+{% endblock %}

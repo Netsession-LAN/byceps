@@ -1,0 +1,49 @@
+    <section class="box tournament-admin-form-section">
+      <div class="tournament-admin-form-section-head">
+        <div>
+          <h2 class="tournament-admin-form-section-title">{{ _('Discord forum') }}</h2>
+          <p class="tournament-admin-form-section-text">{{ _('Optional Discord forum configuration for starting the tournament thread right away.') }}</p>
+        </div>
+      </div>
+
+      <dl class="tournament-admin-review-grid">
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Discord forum enabled') }}</dt>
+          <dd class="tournament-admin-review-value">{{ _('yes') if state.get('discord_enabled') else _('no') }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Forum channel ID') }}</dt>
+          <dd class="tournament-admin-review-value">{{ state.get('discord_forum_channel_id')|fallback('-') }}</dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Discord forum image') }}</dt>
+          <dd class="tournament-admin-review-value">
+            {%- if state.get('discord_forum_image_url') -%}
+              <a class="tournament-admin-review-link" href="{{ state.get('discord_forum_image_url') }}" target="_blank" rel="noopener">{{ state.get('discord_forum_image_url') }}</a>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - path of an uploaded asset, checked on save #}
+            {%- else -%}
+              -
+            {%- endif %}
+          </dd>
+        </div>
+        <div class="tournament-admin-review-item">
+          <dt class="tournament-admin-review-label">{{ _('Forum tag IDs') }}</dt>
+          <dd class="tournament-admin-review-value">
+            {%- if state.get('discord_applied_tag_ids') -%}
+              {{ state.get('discord_applied_tag_ids')|join(', ') }}
+            {%- else -%}
+              -
+            {%- endif %}
+          </dd>
+        </div>
+        <div class="tournament-admin-review-item tournament-admin-review-item--wide">
+          <dt class="tournament-admin-review-label">{{ _('Discord forum events') }}</dt>
+          <dd class="tournament-admin-review-value">
+            {%- if state.get('discord_event_mask') -%}
+              {{ state.get('discord_event_mask')|join(', ') }}
+            {%- else -%}
+              -
+            {%- endif %}
+          </dd>
+        </div>
+      </dl>
+    </section>

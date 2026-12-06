@@ -1,0 +1,70 @@
+{% from 'site/tournament/_subnav.html' import render_tournament_subnav %}
+
+
+{% macro render_tournament_header(
+  tournament,
+  current_tournament_page,
+  crumb_label=None,
+  show_tournament_subnav=True,
+  show_bracket_tab=True,
+  show_rules_tab=None,
+  show_preliminaries_tab=False
+) -%}
+<header class="tournament-header block">
+  <nav class="breadcrumbs is-compact tournament-breadcrumbs">
+    <ol>
+      <li><a href="{{ url_for('tournament.index') }}">{{ _('Tournaments') }}</a></li>
+      <li><a href="{{ url_for('tournament.view_overview', slug=tournament.slug) }}">{{ tournament.title }}</a></li>
+      {%- if crumb_label %}
+      <li>{{ crumb_label }}</li>
+      {%- endif %}
+    </ol>
+  </nav>
+
+  <div class="tournament-header-main-row">
+    <div class="tournament-header-logo-wrap">
+      {%- if tournament.logo_url %}
+      <img
+        src="{{ tournament.logo_url }}"
+        alt="{{ _('Logo') }} {{ tournament.title }}"
+        class="tournament-header-logo"
+        loading="lazy"
+      >
+      {%- else %}
+      <div class="tournament-header-logo tournament-header-logo--placeholder" aria-hidden="true"></div>
+      {%- endif %}
+    </div>
+    <div class="tournament-header-main">
+      <h1 class="title tournament-header-title">{{ tournament.title }}</h1>
+      {%- if tournament.subtitle %}
+      <p class="tournament-meta">{{ tournament.subtitle }}</p>
+      {%- endif %}
+      {%- if tournament.is_sponsored %}
+      <p class="tournament-sponsor-meta tournament-sponsor-meta--detail">
+        <span class="tournament-sponsor-label">{{ _('Sponsored by') }}</span>
+        {%- if tournament.sponsor_logo_url %}
+        {%- if tournament.sponsor_logo_target_url %}
+        <a href="{{ tournament.sponsor_logo_target_url }}" target="_blank" rel="noopener">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - http(s) only, see sponsor_link #}
+        {%- endif %}
+        <img
+          src="{{ tournament.sponsor_logo_url }}"
+          alt="{{ _('Sponsor') }}"
+          class="tournament-sponsor-logo"
+          loading="lazy"
+        >
+        {%- if tournament.sponsor_logo_target_url %}
+        </a>
+        {%- endif %}
+        {%- endif %}
+      </p>
+      {%- endif %}
+    </div>
+  </div>
+
+  {%- if show_tournament_subnav %}
+  <div class="tournament-header-tabs">
+    {{ render_tournament_subnav(tournament, current_tournament_page, show_bracket_tab=show_bracket_tab, show_rules_tab=show_rules_tab, show_preliminaries_tab=show_preliminaries_tab) }}
+  </div>
+  {%- endif %}
+</header>
+{%- endmacro %}

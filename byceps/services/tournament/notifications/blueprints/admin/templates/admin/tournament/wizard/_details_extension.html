@@ -1,0 +1,33 @@
+      <section class="box tournament-admin-form-section">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <h2 class="tournament-admin-form-section-title">{{ _('Discord forum') }}</h2>
+            <p class="tournament-admin-form-section-text">{{ _('Optional: Create the Discord forum thread right when creating the tournament. The thread is set up immediately afterwards.') }}</p>
+          </div>
+        </div>
+
+        <div class="tournament-admin-form-grid">
+          {{ render_check_field(form.discord_enabled, _('Automatically creates a Discord forum thread for this tournament right after its creation.')) }}
+          <div id="tournament-discord-forum-fields">
+            <div class="tournament-admin-form-grid">
+              {{ render_field(form.forum_channel_id, _('Discord forum channel ID in which the bot creates the tournament thread.')) }}
+              {{ render_field(form.discord_forum_image_url, _('Large Discord image for the opening post of the tournament thread.')) }}
+              {{ render_field(form.applied_tag_ids, _('Comma-separated list of tag IDs that are applied when the Discord forum thread is created.')) }}
+              {{ render_admin_multiselect(form.event_mask, _('Select the tournament events that should additionally be posted to the Discord forum thread.')) }}
+            </div>
+          </div>
+        </div>
+      </section>
+      <script>
+        (() => {
+          const discordEnabledField = document.querySelector('input[name="discord_enabled"]');
+          const discordForumFields = document.getElementById('tournament-discord-forum-fields');
+          if (discordEnabledField && discordForumFields) {
+            const updateDiscordVisibility = () => {
+              discordForumFields.style.display = discordEnabledField.checked ? '' : 'none';
+            };
+            discordEnabledField.addEventListener('change', updateDiscordVisibility);
+            updateDiscordVisibility();
+          }
+        })();
+      </script>

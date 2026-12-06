@@ -1,0 +1,115 @@
+{% extends 'layout/base.html' %}
+{% from 'site/tournament/_tournament_header.html' import render_tournament_header %}
+{% from 'macros/misc.html' import render_tag %}
+{% set page_title = [tournament.title, _('Participants')] %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('tournament.static', filename='style/tournament.css') }}">
+{% endblock %}
+
+{% block subnav %}
+{% endblock %}
+
+{% block body %}
+  {{ render_tournament_header(tournament, 'overview', crumb_label=_('Participants'), show_bracket_tab=not hide_bracket_tab, show_preliminaries_tab=show_preliminaries_tab|default(false)) }}
+
+  <div class="row row--space-between block">
+    <h2 class="title">{{ _('Participants') }}</h2>
+    <div>
+      {%- if tournament.registration_mode.value == 'solo' and registration_state.can_register %}
+      <form action="{{ url_for('tournament.register', slug=tournament.slug) }}" method="post">
+        <button type="submit" class="button color-primary">{{ _('Sign up') }}</button>
+      </form>
+      {%- elif tournament.registration_mode.value == 'mixed' and registration_state.can_register %}
+      <form action="{{ url_for('tournament.register', slug=tournament.slug) }}" method="post">
+        <button type="submit" class="button color-primary">{{ _('Sign up solo') }}</button>
+      </form>
+      {%- elif registration_state.can_unregister %}
+      <form action="{{ url_for('tournament.unregister', slug=tournament.slug) }}" method="post">
+        <button type="submit" class="button is-outlined">{{ _('Unregister') }}</button>
+      </form>
+      {%- elif registration_state.is_full %}
+      <span class="dimmed">{{ _('Registration not possible, the tournament is full.') }}</span>
+      {%- elif tournament.registration_mode.value != 'solo' %}
+      <span class="dimmed">{{ _('Team registration below') }}</span>
+      {%- endif %}
+    </div>
+  </div>
+
+  <p class="dimmed mb">
+    {{ registration_state.active_participant_count }}
+    {%- if tournament.participant_limit is not none %}
+      / {{ tournament.participant_limit }}
+    {%- endif %}
+    {{ _('Participants') }}
+  </p>
+
+  {%- if captain_team %}
+  <section class="tournament-panel mb">
+    <h2>{{ _('My team') }}</h2>
+    <a href="{{ url_for('tournament.view_team', slug=tournament.slug, participant_id=captain_team.id) }}" class="button color-primary">
+      {{ _('Open team page') }}
+    </a>
+  </section>
+  {%- endif %}
+
+  {%- if registration_state.can_register and tournament.registration_mode.value != 'solo' %}
+  <section class="tournament-panel mb">
+    <h2>{{ _('Register team') }}</h2>
+    <a href="{{ url_for('tournament.create_team_form', slug=tournament.slug) }}" class="button color-primary">
+      {{ _('Register team / invite code') }}
+    </a>
+  </section>
+  {%- endif %}
+
+  <div class="tournament-panel">
+    {%- if participants %}
+    <table class="itemlist is-vcentered is-wide">
+      <thead>
+        <tr>
+          <th>{{ _('Name') }}</th>
+          <th>{{ _('Seed') }}</th>
+          <th>{{ _('Status') }}</th>
+          <th>{{ _('Check-in') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {%- for participant in participants %}
+        <tr>
+          <td>
+            <strong>
+              {%- if participant.type.value == 'team' %}
+                <a href="{{ url_for('tournament.view_team', slug=tournament.slug, participant_id=participant.id) }}">{{ participant.name }}</a>
+              {%- elif participant.user_id %}
+                <a href="{{ url_for('tournament.view_player', slug=tournament.slug, participant_id=participant.id) }}">{{ participant.name }}</a>
+              {%- else %}
+                {{ participant.name }}
+              {%- endif %}
+            </strong>
+            {%- set members = members_by_participant_id.get(participant.id, []) %}
+            {%- if members %}
+            <br>
+            <small class="dimmed">{{ _('Members') }}: {{ members|length }}</small>
+            <ul class="compact mt">
+            {%- for member in members %}
+              {%- set user = users_by_id.get(member.user_id) %}
+              <li>
+                {{ (user.screen_name if user and user.screen_name else member.user_id)|string }}
+                ({{ member.role|tournament_label }})
+              </li>
+            {%- endfor %}
+            </ul>
+            {%- endif %}
+          </td>
+          <td>{{ participant.seed|fallback('') }}</td>
+          <td>{{ render_tag(participant.status|tournament_label) }}</td>
+          <td>{{ participant.checkin_state|tournament_label }}</td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+    {%- else %}
+    <p class="dimmed">{{ _('No participants available.') }}</p>
+    {%- endif %}
+  </div>
+{% endblock %}

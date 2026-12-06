@@ -1,0 +1,11 @@
+{#- How many checked in, shown before generating (only with a check-in window). #}
+  {%- set checkin_counts = tournament_checkin_counts(tournament) %}
+  {%- if checkin_counts %}
+  <div class="box block tournament-admin-form-callout">
+    <strong>{{ _('Check-in') }}:</strong>
+    {{ _('%(checked_in)s of %(total)s participants checked in.', checked_in=checkin_counts[0], total=checkin_counts[1]) }}
+    {%- if checkin_counts[0] < checkin_counts[1] %}
+    {{ _('Only checked-in participants get into the matches; the rest are marked as "Missed".') }}
+    {%- endif %}
+  </div>
+  {%- endif %}
