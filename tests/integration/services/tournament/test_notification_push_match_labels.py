@@ -25,6 +25,9 @@ from byceps.services.tournament.models import (
 from byceps.services.tournament.notifications.browser_push_outbox_match_label import (
     build_browser_push_match_label,
 )
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 from tests.helpers import generate_token
 
@@ -78,13 +81,18 @@ def _create_live_tournament(
     tournament = tournament_service.create_tournament(
         party.id,
         'tournament-de-labels-' + generate_token().lower(),
-        'NS DE Labels',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         admin_user,
+        TournamentFieldValues(
+            title='NS DE Labels',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
     ).unwrap()
     stage = stage_service.create_stage(
-        party.id, tournament.id, stage_type, 'Main', {}, admin_user
+        party.id,
+        tournament.id,
+        stage_service.StageDetails(type=stage_type, name='Main', settings={}),
+        admin_user,
     ).unwrap()
     for _ in range(player_count):
         player = make_user('NS_DeLabels_' + generate_token())

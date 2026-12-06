@@ -221,8 +221,14 @@ def _post_discord_outbox_row(
     try:
         post(thread_id)
     except httpx.HTTPStatusError as exc:
+        recovered_thread_id = recover_deleted_discord_forum_thread(
+            db_tournament=db_tournament, failed_thread_id=thread_id, exc=exc
+        )
+        if not recovered_thread_id:
+            _retry_after_discord_error(db_row, exc, now)
+            return False
         return _repost_to_recovered_discord_thread(
-            db_row, db_tournament, thread_id, exc, post, now
+            db_row, recovered_thread_id, post, now
         )
     except httpx.HTTPError as exc:
         _retry_after_discord_error(db_row, exc, now)
@@ -233,18 +239,10 @@ def _post_discord_outbox_row(
 
 def _repost_to_recovered_discord_thread(
     db_row,
-    db_tournament,
-    thread_id,
-    exc: httpx.HTTPStatusError,
+    recovered_thread_id: str,
     post: Callable[[Any], None],
     now: datetime,
 ) -> bool:
-    recovered_thread_id = recover_deleted_discord_forum_thread(
-        db_tournament=db_tournament, failed_thread_id=thread_id, exc=exc
-    )
-    if not recovered_thread_id:
-        _retry_after_discord_error(db_row, exc, now)
-        return False
     try:
         post(recovered_thread_id)
     except httpx.HTTPError as retry_exc:

@@ -10,6 +10,7 @@ from __future__ import annotations
 from base64 import urlsafe_b64encode
 from datetime import datetime
 import json
+from typing import Any
 
 from cryptography.hazmat.primitives import serialization
 from flask import current_app
@@ -159,7 +160,12 @@ def _get_enabled_browser_push_subscriptions(
 
 
 def _push_to_subscriptions(
-    db_subscriptions, db_tournament, *, message, vapid_private_key, now
+    db_subscriptions,
+    db_tournament: DbTournament,
+    *,
+    message: dict[str, Any],
+    vapid_private_key: str,
+    now: datetime,
 ) -> tuple[bool, str | None]:
     """Return whether any browser got it, and the last temporary error.
 
@@ -169,26 +175,11 @@ def _push_to_subscriptions(
     transient_error = None
     for db_subscription in db_subscriptions:
         try:
-            if webpush is None:
-                raise RuntimeError(
-                    'pywebpush is not installed in this environment.'
-                )
-
-            webpush(
-                subscription_info={
-                    'endpoint': db_subscription.endpoint,
-                    'keys': {
-                        'p256dh': db_subscription.endpoint_p256dh,
-                        'auth': db_subscription.endpoint_auth,
-                    },
-                },
-                data=json.dumps(message),
-                vapid_private_key=vapid_private_key,
-                vapid_claims={
-                    'sub': _build_browser_push_vapid_subject(
-                        db_tournament.party_id, db_subscription.endpoint
-                    ),
-                },
+            _send_web_push(
+                db_subscription,
+                db_tournament.party_id,
+                message,
+                vapid_private_key,
             )
             delivered = True
         except WebPushException as exc:  # pragma: no branch
@@ -203,6 +194,33 @@ def _push_to_subscriptions(
         except Exception as exc:  # pragma: no cover - delivery fallback
             transient_error = _format_browser_push_delivery_error(exc)
     return delivered, transient_error
+
+
+def _send_web_push(
+    db_subscription,
+    party_id: PartyID,
+    message: dict[str, Any],
+    vapid_private_key: str,
+) -> None:
+    if webpush is None:
+        raise RuntimeError('pywebpush is not installed in this environment.')
+
+    webpush(
+        subscription_info={
+            'endpoint': db_subscription.endpoint,
+            'keys': {
+                'p256dh': db_subscription.endpoint_p256dh,
+                'auth': db_subscription.endpoint_auth,
+            },
+        },
+        data=json.dumps(message),
+        vapid_private_key=vapid_private_key,
+        vapid_claims={
+            'sub': _build_browser_push_vapid_subject(
+                party_id, db_subscription.endpoint
+            ),
+        },
+    )
 
 
 def _build_browser_push_private_key_for_pywebpush(private_key: str) -> str:

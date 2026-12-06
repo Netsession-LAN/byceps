@@ -27,10 +27,16 @@ from byceps.services.tournament.notifications.forms import (
     BrowserPushConfigForm,
     DiscordDmConfigForm,
 )
+from byceps.services.tournament.notifications.models import (
+    DiscordDmConfigUpdate,
+)
 from byceps.util.framework.flash import flash_error, flash_success
 from byceps.util.framework.templating import templated
 from byceps.util.result import Err, Ok
 from byceps.util.views import permission_required, redirect_to
+
+
+_NOTIFICATIONS_INDEX = '.notifications_index'
 
 
 def _build_browser_push_form(party_id, erroneous_form):
@@ -109,7 +115,7 @@ def notifications_update(party_id):
                 gettext('Browser notification settings have been saved.')
             )
 
-    return redirect_to('.notifications_index', party_id=party.id)
+    return redirect_to(_NOTIFICATIONS_INDEX, party_id=party.id)
 
 
 @permission_required('tournament.manage')
@@ -124,10 +130,12 @@ def notifications_discord_dm_update(party_id):
 
     match discord_dm_service.configure_discord_dm(
         party.id,
-        enabled=bool(form.enabled.data),
-        application_id=form.application_id.data,
-        bot_token=form.bot_token.data,
-        default_event_mask=parse_csv(form.default_event_mask.data),
+        DiscordDmConfigUpdate(
+            enabled=bool(form.enabled.data),
+            application_id=form.application_id.data,
+            bot_token=form.bot_token.data,
+            default_event_mask=parse_csv(form.default_event_mask.data),
+        ),
     ):
         case Err(message):
             flash_error(gettext(message))
@@ -136,7 +144,7 @@ def notifications_discord_dm_update(party_id):
                 gettext('Discord direct message settings have been saved.')
             )
 
-    return redirect_to('.notifications_index', party_id=party.id)
+    return redirect_to(_NOTIFICATIONS_INDEX, party_id=party.id)
 
 
 @permission_required('tournament.manage')
@@ -149,7 +157,7 @@ def notifications_discord_dm_send_test(party_id):
         case Ok(_):
             flash_success(gettext('Discord test message has been sent.'))
 
-    return redirect_to('.notifications_index', party_id=party.id)
+    return redirect_to(_NOTIFICATIONS_INDEX, party_id=party.id)
 
 
 def register_party_routes(blueprint) -> None:

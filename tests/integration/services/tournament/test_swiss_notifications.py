@@ -32,6 +32,9 @@ from byceps.services.tournament.notifications.dbmodels import (
 from byceps.services.tournament.notifications.signal_handlers import (
     connect_signals,
 )
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 from tests.helpers import generate_token
 
@@ -73,17 +76,21 @@ def _create_swiss_tournament(party, admin_user, round_count):
     tournament = tournament_service.create_tournament(
         party.id,
         'tournament-swiss-notify-' + generate_token().lower(),
-        'NS Swiss Notify',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         admin_user,
+        TournamentFieldValues(
+            title='NS Swiss Notify',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
     ).unwrap()
     stage = stage_service.create_stage(
         party.id,
         tournament.id,
-        StageType.swiss,
-        'Swiss',
-        {'round_count': round_count},
+        stage_service.StageDetails(
+            type=StageType.swiss,
+            name='Swiss',
+            settings={'round_count': round_count},
+        ),
         admin_user,
     ).unwrap()
     return tournament, stage
@@ -116,12 +123,14 @@ def _report_slot_1_as_winner(party_id, tournament_id, match_id, admin_user):
         party_id,
         tournament_id,
         match_id,
-        admin_user.id,
-        idempotency_key='swiss-notify-' + generate_token(),
-        winner_slot=1,
-        score={'display': '1:0'},
-        actor_is_admin_or_referee=True,
-        admin_comment='Test Swiss notifications',
+        result_service.ResultSubmission(
+            actor_user_id=admin_user.id,
+            idempotency_key='swiss-notify-' + generate_token(),
+            winner_slot=1,
+            score={'display': '1:0'},
+            actor_is_admin_or_referee=True,
+            admin_comment='Test Swiss notifications',
+        ),
     ).is_ok()
 
 

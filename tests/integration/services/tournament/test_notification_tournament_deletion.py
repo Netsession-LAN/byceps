@@ -23,8 +23,14 @@ from byceps.services.tournament.notifications.dbmodels import (
     DbTournamentDiscordSettings,
     DbTournamentNotification,
 )
+from byceps.services.tournament.notifications.models import (
+    DiscordConfiguration,
+)
 from byceps.services.tournament.notifications.signal_handlers import (
     connect_signals,
+)
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
 )
 
 from tests.helpers import generate_token
@@ -40,38 +46,9 @@ def _connect_notification_signals():
 def test_delete_tournament_removes_notifications_and_outboxes(
     admin_app, party, admin_user, user
 ):
-    tournament = tournament_service.create_tournament(
-        party.id,
-        'tournament-delete-notifications-' + generate_token().lower(),
-        'NS Delete Notifications',
-        TournamentMode.duel,
-        RegistrationMode.solo,
-        admin_user,
-    ).unwrap()
-    assert discord_service.configure_discord(
-        party.id,
-        tournament.id,
-        admin_user,
-        enabled=False,
-        forum_channel_id=None,
-        discord_forum_image_url=None,
-        applied_tag_ids=[],
-        event_mask=[],
-        discord_dm_enabled=False,
-        discord_dm_event_mask=[],
-    ).is_ok()
-
-    now = datetime.utcnow()
-    notification_id = uuid4()
-    db.session.add(
-        DbTournamentNotification(
-            notification_id, tournament.id, user.id, 'test', {}, now
-        )
-    )
-    db.session.flush()
-    db.session.add(DbTournamentBrowserPushOutbox(uuid4(), notification_id, now))
-    db.session.add(DbTournamentDiscordDmOutbox(uuid4(), notification_id, now))
-    db.session.commit()
+    tournament = _create_tournament(party, admin_user)
+    _configure_discord(party, tournament, admin_user)
+    notification_id = _add_notification_with_outboxes(tournament, user)
     assert _count(DbTournamentDiscordSettings, tournament_id=tournament.id) == 1
 
     delete_result = tournament_lifecycle_service.delete_tournament(
@@ -92,6 +69,51 @@ def test_delete_tournament_removes_notifications_and_outboxes(
         == 0
     )
     assert _count(DbTournamentDiscordSettings, tournament_id=tournament.id) == 0
+
+
+def _create_tournament(party, admin_user):
+    return tournament_service.create_tournament(
+        party.id,
+        'tournament-delete-notifications-' + generate_token().lower(),
+        admin_user,
+        TournamentFieldValues(
+            title='NS Delete Notifications',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
+    ).unwrap()
+
+
+def _configure_discord(party, tournament, admin_user) -> None:
+    assert discord_service.configure_discord(
+        party.id,
+        tournament.id,
+        admin_user,
+        DiscordConfiguration(
+            enabled=False,
+            forum_channel_id=None,
+            discord_forum_image_url=None,
+            applied_tag_ids=[],
+            event_mask=[],
+            discord_dm_enabled=False,
+            discord_dm_event_mask=[],
+        ),
+    ).is_ok()
+
+
+def _add_notification_with_outboxes(tournament, user):
+    now = datetime.utcnow()
+    notification_id = uuid4()
+    db.session.add(
+        DbTournamentNotification(
+            notification_id, tournament.id, user.id, 'test', {}, now
+        )
+    )
+    db.session.flush()
+    db.session.add(DbTournamentBrowserPushOutbox(uuid4(), notification_id, now))
+    db.session.add(DbTournamentDiscordDmOutbox(uuid4(), notification_id, now))
+    db.session.commit()
+    return notification_id
 
 
 def _count(model, **filters):

@@ -163,29 +163,30 @@ def _build_browser_push_chat_body(
     payload: dict[str, Any], match_label: str | None
 ) -> str:
     body_preview = str(payload.get('body_preview') or '').strip()
-    return (
-        (
-            gettext(
-                '%(match_label)s: New message - %(body_preview)s',
-                match_label=match_label,
-                body_preview=body_preview,
-            )
-            if match_label
-            else gettext(
-                'New match message: %(body_preview)s',
-                body_preview=body_preview,
-            )
+    if not body_preview:
+        return _build_browser_push_empty_chat_body(match_label)
+
+    if match_label:
+        return gettext(
+            '%(match_label)s: New message - %(body_preview)s',
+            match_label=match_label,
+            body_preview=body_preview,
         )
-        if body_preview
-        else (
-            gettext(
-                '%(match_label)s: New match message.',
-                match_label=match_label,
-            )
-            if match_label
-            else gettext('New match message.')
-        )
+
+    return gettext(
+        'New match message: %(body_preview)s',
+        body_preview=body_preview,
     )
+
+
+def _build_browser_push_empty_chat_body(match_label: str | None) -> str:
+    if match_label:
+        return gettext(
+            '%(match_label)s: New match message.',
+            match_label=match_label,
+        )
+
+    return gettext('New match message.')
 
 
 _PAYLOAD_BODY_BUILDERS_BY_KIND: dict[

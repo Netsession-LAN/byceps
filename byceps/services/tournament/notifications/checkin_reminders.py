@@ -20,6 +20,7 @@ from byceps.services.tournament.dbmodels import (
     DbTournamentAuditLog,
 )
 from byceps.services.tournament.models import TournamentStatus
+from byceps.services.tournament.models import AuditObject
 from byceps.services.tournament.service_helpers import append_audit_log
 from byceps.services.tournament.site_paths import (
     build_site_tournament_overview_path,
@@ -57,8 +58,9 @@ def send_due_checkin_reminders(now: datetime | None = None) -> int:
         )
         append_audit_log(
             actor_user_id=None,
-            object_type='tournament',
-            object_id=db_tournament.id,
+            subject=AuditObject(
+                object_type='tournament', object_id=db_tournament.id
+            ),
             action='checkin_reminder_sent',
             payload={},
             created_at=now,

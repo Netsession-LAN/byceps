@@ -36,6 +36,7 @@ from .notification_append import (
     append_notification as append_notification,
 )
 from .notification_manual import (
+    ManualNotification as ManualNotification,
     send_manual_tournament_notification as send_manual_tournament_notification,
 )
 from .notification_recipients import (

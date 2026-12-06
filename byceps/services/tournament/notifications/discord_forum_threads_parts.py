@@ -17,6 +17,7 @@ from byceps.database import db
 from byceps.services.tournament.dbmodels import (
     DbTournament,
 )
+from byceps.services.tournament.models import AuditObject
 from byceps.services.tournament.service_helpers import (
     append_audit_log,
 )
@@ -66,8 +67,9 @@ def _clear_discord_thread_reference(
 
     append_audit_log(
         actor_user_id=None,
-        object_type='tournament',
-        object_id=db_tournament.id,
+        subject=AuditObject(
+            object_type='tournament', object_id=db_tournament.id
+        ),
         action=audit_action,
         payload=audit_payload,
         created_at=datetime.utcnow(),

@@ -36,6 +36,9 @@ from byceps.services.tournament.notifications.discord_service_validation import 
 from byceps.services.tournament.notifications.forms import (
     WizardDetailsDiscordFormMixin,
 )
+from byceps.services.tournament.notifications.models import (
+    DiscordConfiguration,
+)
 from byceps.services.tournament.notifications.logo_discord_forum_images import (
     get_discord_forum_image_choices,
 )
@@ -49,9 +52,7 @@ from .event_choices import DISCORD_FORUM_EVENT_CHOICES
 def prepare_form(
     party_id: PartyID, form: Any, state: dict[str, Any], *, submitted: bool
 ) -> None:
-    form.set_discord_forum_image_choices(
-        get_discord_forum_image_choices(party_id)
-    )
+    form.set_discord_forum_image_choices(get_discord_forum_image_choices())
     form.event_mask.choices = DISCORD_FORUM_EVENT_CHOICES
     if submitted:
         return
@@ -73,7 +74,7 @@ def parse_form(party_id: PartyID, form: Any) -> Result[dict[str, Any], str]:
     )
     discord_event_mask = list(form.event_mask.data or [])
 
-    if is_invalid_discord_forum_image_url(party_id, discord_forum_image_url):
+    if is_invalid_discord_forum_image_url(discord_forum_image_url):
         return Err(gettext('The selected Discord forum image is invalid.'))
 
     error = _get_discord_error(form, discord_enabled, discord_event_mask)
@@ -125,13 +126,15 @@ def apply_to_created_tournament(
         party_id,
         tournament_id,
         g.user.as_user(),
-        enabled=True,
-        forum_channel_id=state.get('discord_forum_channel_id'),
-        discord_forum_image_url=state.get('discord_forum_image_url'),
-        applied_tag_ids=state.get('discord_applied_tag_ids') or [],
-        event_mask=state.get('discord_event_mask') or [],
-        discord_dm_enabled=False,
-        discord_dm_event_mask=[],
+        DiscordConfiguration(
+            enabled=True,
+            forum_channel_id=state.get('discord_forum_channel_id'),
+            discord_forum_image_url=state.get('discord_forum_image_url'),
+            applied_tag_ids=state.get('discord_applied_tag_ids') or [],
+            event_mask=state.get('discord_event_mask') or [],
+            discord_dm_enabled=False,
+            discord_dm_event_mask=[],
+        ),
     )
     if discord_result.is_err():
         flash_error(discord_result.unwrap_err())

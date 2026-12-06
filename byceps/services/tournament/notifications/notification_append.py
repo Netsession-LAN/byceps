@@ -90,13 +90,25 @@ def _should_queue_discord_dm_notification(
 ) -> bool:
     return bool(
         kind in DISCORD_DM_SUPPORTED_NOTIFICATION_KINDS
-        and is_discord_dm_enabled_for_party(db_tournament.party_id)
-        and discord_settings_of(db_tournament).discord_dm_enabled
-        and kind
-        in (discord_settings_of(db_tournament).discord_dm_event_mask or [])
+        and _is_discord_dm_enabled_for_kind(db_tournament, kind)
         and has_active_discord_dm_subscription_for_user(
             db_tournament.party_id, user_id
         )
+    )
+
+
+def _is_discord_dm_enabled_for_kind(
+    db_tournament: DbTournament, kind: str
+) -> bool:
+    """Return true if the party and the tournament send Discord DMs for
+    notifications of that kind."""
+    if not is_discord_dm_enabled_for_party(db_tournament.party_id):
+        return False
+
+    db_settings = discord_settings_of(db_tournament)
+    return bool(
+        db_settings.discord_dm_enabled
+        and kind in (db_settings.discord_dm_event_mask or [])
     )
 
 

@@ -8,7 +8,6 @@ Discord direct message delivery: processing the outbox, message payloads, test m
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from typing import Any
 
 from flask_babel import force_locale, gettext
 import httpx
@@ -32,13 +31,12 @@ from .discord_dm_payloads import (
     _build_discord_dm_message_payload,
     _build_test_discord_dm_message_payload,
 )
+from .discord_dm_api import DiscordDm, send_discord_dm
 from .discord_dm_service import (
     decrypt_discord_dm_bot_token,
     DISCORD_DM_MAX_ATTEMPTS,
-    DISCORD_DM_TIMEOUT_SECONDS,
     is_missing_discord_dm_table_error,
 )
-from .discord_forum_api import DISCORD_API_BASE_URL
 from .models import DiscordDmOutboxStatus
 from .outbox_processing import process_outbox_rows
 
@@ -96,21 +94,13 @@ def _deliver_discord_dm_outbox_row(
 ) -> None:
     """Send one notification as Discord DM, or schedule a retry
     (temporary problem) or give up (dead letter)."""
-    db_notification = db.session.get(
-        DbTournamentNotification, db_row.notification_id
+    notification_and_tournament = _get_discord_dm_notification_and_tournament(
+        db_row, now
     )
-    if db_notification is None:
-        _mark_discord_dm_outbox_dead_letter(
-            db_row, 'Unknown notification.', now
-        )
+    if notification_and_tournament is None:
         return
 
-    db_tournament = db.session.get(DbTournament, db_notification.tournament_id)
-    if db_tournament is None:
-        _mark_discord_dm_outbox_dead_letter(
-            db_row, 'Unknown tournament for Discord-DM outbox item.', now
-        )
-        return
+    db_notification, db_tournament = notification_and_tournament
 
     db_config = db.session.get(
         DbTournamentDiscordDmConfig, db_tournament.party_id
@@ -140,25 +130,48 @@ def _deliver_discord_dm_outbox_row(
     payload = _build_discord_dm_message_payload(db_tournament, db_notification)
 
     _send_discord_dm_for_outbox_row(
-        db_row, db_config, bot_token, discord_user_id, payload, now
-    )
-
-
-def _send_discord_dm_for_outbox_row(
-    db_row: DbTournamentDiscordDmOutbox,
-    db_config: DbTournamentDiscordDmConfig,
-    bot_token: str,
-    discord_user_id: str,
-    payload: dict[str, Any],
-    now: datetime,
-) -> None:
-    try:
-        _send_discord_dm(
+        db_row,
+        DiscordDm(
             application_id=db_config.application_id,
             bot_token=bot_token,
             discord_user_id=discord_user_id,
             payload=payload,
+        ),
+        now,
+    )
+
+
+def _get_discord_dm_notification_and_tournament(
+    db_row: DbTournamentDiscordDmOutbox, now: datetime
+) -> tuple[DbTournamentNotification, DbTournament] | None:
+    """Return the notification of the row and its tournament, or mark the
+    row as dead letter if one of them is gone."""
+    db_notification = db.session.get(
+        DbTournamentNotification, db_row.notification_id
+    )
+    if db_notification is None:
+        _mark_discord_dm_outbox_dead_letter(
+            db_row, 'Unknown notification.', now
         )
+        return None
+
+    db_tournament = db.session.get(DbTournament, db_notification.tournament_id)
+    if db_tournament is None:
+        _mark_discord_dm_outbox_dead_letter(
+            db_row, 'Unknown tournament for Discord-DM outbox item.', now
+        )
+        return None
+
+    return db_notification, db_tournament
+
+
+def _send_discord_dm_for_outbox_row(
+    db_row: DbTournamentDiscordDmOutbox,
+    dm: DiscordDm,
+    now: datetime,
+) -> None:
+    try:
+        send_discord_dm(dm)
     except httpx.HTTPError as exc:
         _schedule_discord_dm_outbox_retry(
             db_row,
@@ -230,11 +243,13 @@ def _send_test_discord_dm_with_config(
     payload = _build_test_discord_dm_message_payload(party_id)
 
     try:
-        _send_discord_dm(
-            application_id=db_config.application_id,
-            bot_token=bot_token,
-            discord_user_id=discord_user_id,
-            payload=payload,
+        send_discord_dm(
+            DiscordDm(
+                application_id=db_config.application_id,
+                bot_token=bot_token,
+                discord_user_id=discord_user_id,
+                payload=payload,
+            )
         )
     except httpx.HTTPError as exc:
         return Err(
@@ -281,42 +296,3 @@ def _schedule_discord_dm_outbox_retry(
     db_row.next_attempt_at = now + timedelta(minutes=backoff_minutes)
     db_row.last_error = reason[:500]
     db_row.updated_at = now
-
-
-def _send_discord_dm(
-    *,
-    application_id: str,
-    bot_token: str,
-    discord_user_id: str,
-    payload: dict[str, Any],
-) -> None:
-    if not application_id.strip():
-        raise ValueError(gettext('Discord application ID is missing.'))
-
-    headers = {
-        'Authorization': f'Bot {bot_token}',
-        'Content-Type': 'application/json',
-        'User-Agent': f'BYCEPS/{application_id}',
-    }
-
-    with httpx.Client(
-        base_url=DISCORD_API_BASE_URL,
-        timeout=DISCORD_DM_TIMEOUT_SECONDS,
-        headers=headers,
-    ) as client:
-        dm_response = client.post(
-            '/users/@me/channels',
-            json={'recipient_id': discord_user_id},
-        )
-        dm_response.raise_for_status()
-        channel_id = str(dm_response.json().get('id') or '').strip()
-        if not channel_id:
-            raise ValueError(
-                gettext('Discord DM channel could not be created.')
-            )
-
-        message_response = client.post(
-            f'/channels/{channel_id}/messages',
-            json=payload,
-        )
-        message_response.raise_for_status()

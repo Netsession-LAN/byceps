@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 
 
-_SNOWFLAKE = re.compile(r'[0-9]{17,20}')
+_SNOWFLAKE = re.compile(r'\d{17,20}', re.ASCII)
 
 
 def is_discord_id(value: str | None) -> bool:

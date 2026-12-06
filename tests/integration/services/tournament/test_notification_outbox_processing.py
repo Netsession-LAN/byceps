@@ -12,6 +12,9 @@ from byceps.services.tournament.notifications.dbmodels import (
 )
 from byceps.services.tournament.notifications.models import DiscordOutboxStatus
 from byceps.util.uuid import generate_uuid7
+from byceps.services.tournament.tourney_tournament_fields import (
+    TournamentFieldValues,
+)
 
 from tests.helpers import generate_token
 
@@ -22,10 +25,12 @@ def test_unexpected_error_in_one_row_does_not_block_the_outbox(
     tournament = tournament_service.create_tournament(
         party.id,
         'tournament-outbox-' + generate_token().lower(),
-        'NS Outbox',
-        TournamentMode.duel,
-        RegistrationMode.solo,
         admin_user,
+        TournamentFieldValues(
+            title='NS Outbox',
+            mode=TournamentMode.duel,
+            registration_mode=RegistrationMode.solo,
+        ),
     ).unwrap()
     created_at = datetime.utcnow() - timedelta(minutes=5)
     broken_id, fine_id = generate_uuid7(), generate_uuid7()

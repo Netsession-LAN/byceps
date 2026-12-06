@@ -14,8 +14,10 @@ from __future__ import annotations
 from flask import current_app, g, jsonify, render_template, request, url_for
 
 from byceps.services.tournament.notifications.browser_push_service import (
-    disable_browser_push_subscription,
     is_browser_push_enabled_for_party,
+)
+from byceps.services.tournament.notifications.browser_push_subscriptions import (
+    disable_browser_push_subscription,
     upsert_browser_push_subscription,
 )
 from byceps.services.tournament.notifications.discord_dm_service import (
@@ -28,6 +30,9 @@ from byceps.services.tournament.tournament_queries import (
 )
 from byceps.services.tournament.tournament_service import (
     get_tournaments_for_party,
+)
+from byceps.services.tournament.notifications.models import (
+    BrowserPushSubscriptionData,
 )
 from byceps.util.views import login_required
 
@@ -73,10 +78,12 @@ def browser_push_subscribe():
     result = upsert_browser_push_subscription(
         g.party.id,
         g.user.id,
-        endpoint=endpoint,
-        endpoint_p256dh=endpoint_p256dh,
-        endpoint_auth=endpoint_auth,
-        user_agent=request.headers.get('User-Agent'),
+        BrowserPushSubscriptionData(
+            endpoint=endpoint,
+            endpoint_p256dh=endpoint_p256dh,
+            endpoint_auth=endpoint_auth,
+            user_agent=request.headers.get('User-Agent'),
+        ),
     )
     if result.is_err():
         return jsonify({'error': result.unwrap_err()}), 400

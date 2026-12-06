@@ -54,6 +54,10 @@ def _collect_discord_outbox_counts_per_party() -> Iterator[Metric]:
             labels=[Label('party', party_id), Label('status', status)],
         )
 
+    yield from _collect_failed_discord_post_counts_per_party()
+
+
+def _collect_failed_discord_post_counts_per_party() -> Iterator[Metric]:
     failed_rows = db.session.execute(
         select(
             DbTournament.party_id,
