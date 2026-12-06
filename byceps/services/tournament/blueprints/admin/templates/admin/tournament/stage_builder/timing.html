@@ -1,0 +1,57 @@
+﻿{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_field_macros.html' import render_field %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Tournaments'), tournament.title, _('Stage builder'), _('Timetable')] %}
+
+{% block before_body %}
+  {{ render_backlink(url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages'), _('Back to stages')) }}
+  {{ super() }}
+{% endblock %}
+
+{% block body %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': tournament.title, 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='overview')},
+      {'label': _('Stages'), 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages')},
+      {'label': _('Stage builder'), 'url': none},
+    ],
+    tournament.title,
+    _('Stage builder'),
+    _('Step 3 of 4: Define optional timing settings that are applied to the generated stages.'),
+    '3/4',
+    'status-draft',
+    [
+      {'label': _('Adoption'), 'value': _('for preliminary round and main stage')},
+    ]
+  ) }}
+  {% include 'admin/tournament/stage_builder/_steps.html' %}
+
+  <form action="{{ url_for('.stage_builder_wizard_timing_submit', party_id=party.id, tournament_id=tournament.id) }}" method="post">
+    <div class="tournament-admin-form-shell">
+      <section class="box tournament-admin-form-section">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <h2 class="tournament-admin-form-section-title">{{ _('Timetable') }}</h2>
+            <p class="tournament-admin-form-section-text">{{ _('These settings control the automatic round scheduling, but do not change the logic of the stage builder itself.') }}</p>
+          </div>
+        </div>
+
+        <div class="tournament-admin-form-grid">
+          {{ render_field(form.match_duration_minutes, _('Optional match duration in minutes.')) }}
+          {{ render_field(form.max_matches_per_round, _('Optional limit of parallel matches per round.')) }}
+          {{ render_field(form.break_between_rounds_minutes, _('Break between two rounds in minutes.')) }}
+        </div>
+      </section>
+    </div>
+
+    <div class="tournament-admin-form-actions">
+      <a href="{{ url_for('.stage_builder_wizard_preliminary', party_id=party.id, tournament_id=tournament.id) }}" class="button is-outlined">{{ _('Back') }}</a>
+      <button type="submit" class="button color-primary">{{ _('Next') }}</button>
+    </div>
+  </form>
+{% endblock %}

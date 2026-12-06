@@ -1,0 +1,140 @@
+{% extends 'layout/base.html' %}
+{% from 'site/tournament/_subnav.html' import render_global_subnav %}
+{% from 'macros/subnav.html' import render_subnav_for_menu_id %}
+{% from 'macros/misc.html' import render_tag %}
+{% set page_title = _('Tournaments') %}
+{% set tournament_icons_url = url_for('tournament.static', filename='style/tournament_icons.svg') %}
+
+{% macro render_tournament_rows(tournaments, registration_states_by_tournament_id, public_statuses_by_tournament_id, coin_settings) -%}
+  {%- for tournament in tournaments %}
+    {%- set registration_state = registration_states_by_tournament_id[tournament.id] %}
+    {%- set public_status = public_statuses_by_tournament_id[tournament.id] %}
+    <tr>
+      <td class="tournament-index-title-cell">
+        <a
+          href="{{ url_for('tournament.view_overview', slug=tournament.slug) }}"
+          class="disguised tournament-index-title-link"
+        >
+          <span class="tournament-index-logo-wrap" aria-hidden="true">
+            {%- if tournament.logo_url %}
+            <img
+              src="{{ tournament.logo_url }}"
+              alt=""
+              class="tournament-index-logo"
+              loading="lazy"
+            >
+            {%- else %}
+            <span class="tournament-index-logo tournament-index-logo--placeholder"></span>
+            {%- endif %}
+          </span>
+          <span class="tournament-index-title-text">
+            <strong class="tournament-index-title-name">{{ tournament.title }}</strong>
+            {%- if tournament.is_sponsored %}
+            <span class="tournament-sponsor-meta tournament-sponsor-meta--index">
+              <span class="tournament-sponsor-label">{{ _('Sponsored by') }}</span>
+              {%- if tournament.sponsor_logo_url %}
+              <img
+                src="{{ tournament.sponsor_logo_url }}"
+                alt="{{ _('Sponsor') }}"
+                class="tournament-sponsor-logo"
+                loading="lazy"
+              >
+              {%- endif %}
+            </span>
+            {%- endif %}
+          </span>
+        </a>
+      </td>
+      <td class="tournament-index-participants">
+        {{ registration_state.active_participant_count }}
+        {%- if tournament.participant_limit is not none %}
+          / {{ tournament.participant_limit }}
+        {%- endif %}
+      </td>
+      {%- if coin_settings.enabled %}
+      <td class="tournament-index-coins">
+        {{ tournament.coin_cost }}
+      </td>
+      {%- endif %}
+      <td class="tournament-index-status">
+        {{ render_tag(public_status.label, class=public_status.class_name) }}
+      </td>
+    </tr>
+  {%- endfor %}
+{%- endmacro %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('tournament.static', filename='style/tournament.css') }}">
+{% endblock %}
+
+{% block subnav %}
+{%- if subnav_menu_id|default %}
+{{ render_subnav_for_menu_id(subnav_menu_id, current_global_subnav_page|default(current_page)) }}
+{%- else %}
+{{ render_global_subnav(current_global_subnav_page|default(current_page)) }}
+{%- endif %}
+{% endblock %}
+
+{% block body %}
+  <div class="tournament-headline block">
+    <h1 class="title">{{ _('Tournaments') }}</h1>
+  </div>
+
+  {%- include 'site/tournament/_index_extension_top.html' ignore missing %}
+
+  <div class="tournament-panel">
+    <form method="get" class="single-row unobtrusive mb">
+      <input type="text" name="game" value="{{ game_filter }}" class="form-control" placeholder="{{ _('Game') }}">
+      <button type="submit" class="button">{{ _('Filter') }}</button>
+    </form>
+
+    {%- if tournaments %}
+      {%- for category, tournaments_in_category in categories_with_tournaments %}
+      <section class="tournament-index-category">
+        <h2 class="tournament-index-category-title">{{ category.title }}</h2>
+        <table class="itemlist is-vcentered is-wide tournament-index-table">
+          <thead>
+            <tr>
+              <th>{{ _('Tournament') }}</th>
+              <th class="tournament-index-participants-head">{{ _('Participants') }}</th>
+              {%- if coin_settings.enabled %}<th class="tournament-index-coins-head"><span class="tournament-index-coins-label"><svg class="icon tournament-index-coins-icon" aria-hidden="true" focusable="false"><use href="{{ tournament_icons_url }}#coins"></use></svg><span>{{ _('Coins') }}</span></span></th>{%- endif %}
+              <th class="tournament-index-status-head">{{ _('Status') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{ render_tournament_rows(tournaments_in_category, registration_states_by_tournament_id, public_statuses_by_tournament_id, coin_settings) }}
+          </tbody>
+        </table>
+      </section>
+      {%- endfor %}
+
+      {%- if uncategorized_tournaments %}
+      <section class="tournament-index-category">
+        <h2 class="tournament-index-category-title">{{ _('Without category') }}</h2>
+        <table class="itemlist is-vcentered is-wide tournament-index-table">
+          <thead>
+          <tr>
+            <th>{{ _('Tournament') }}</th>
+            <th class="tournament-index-participants-head">{{ _('Participants') }}</th>
+            {%- if coin_settings.enabled %}<th class="tournament-index-coins-head"><span class="tournament-index-coins-label"><svg class="icon tournament-index-coins-icon" aria-hidden="true" focusable="false"><use href="{{ tournament_icons_url }}#coins"></use></svg><span>{{ _('Coins') }}</span></span></th>{%- endif %}
+            <th class="tournament-index-status-head">{{ _('Status') }}</th>
+          </tr>
+          </thead>
+          <tbody>
+            {{ render_tournament_rows(uncategorized_tournaments, registration_states_by_tournament_id, public_statuses_by_tournament_id, coin_settings) }}
+          </tbody>
+        </table>
+      </section>
+      {%- endif %}
+    {%- else %}
+    <p class="dimmed">{{ _('No tournaments found.') }}</p>
+    {%- endif %}
+  </div>
+
+  {%- include 'site/tournament/_index_extension_bottom.html' ignore missing %}
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  {%- include 'site/tournament/_index_extension_scripts.html' ignore missing %}
+{% endblock %}

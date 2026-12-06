@@ -1,0 +1,32 @@
+{#- Overview: the one thing to do next, plus the numbers that matter on the day. #}
+{%- set open_matches = matches|selectattr('state.value', 'in', ['pending', 'ready', 'in_progress'])|list %}
+{%- set attention_matches = matches|selectattr('state.value', 'in', ['needs_admin_review', 'disputed', 'pending_confirmation'])|list %}
+{%- set checkin_counts = tournament_checkin_counts(tournament) %}
+{%- set status = tournament.status.value %}
+<div class="box block tournament-admin-form-callout">
+  <strong>{{ _('Next step') }}:</strong>
+  {%- if status == 'draft' and not stages %}
+  {{ _('Create stages, most easily with the stage builder.') }} <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages') }}">{{ _('To the stages') }}</a>
+  {%- elif status == 'draft' %}
+  {{ _('Registration runs as long as the tournament is a draft. Once it is over, click "Go live" above and then generate the matches.') }}
+  {%- elif status == 'live' and attention_matches %}
+  {{ ngettext('%(num)s match needs a decision.', '%(num)s matches need a decision.', attention_matches|length) }} <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='matches') }}">{{ _('To the matches') }}</a>
+  {%- elif status == 'live' and not matches %}
+  {{ _('Once registration and check-in are over: generate the matches of the first stage.') }} <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages') }}">{{ _('To the stages') }}</a>
+  {%- elif status == 'live' and open_matches %}
+  {{ ngettext('%(num)s match is still open.', '%(num)s matches are still open.', open_matches|length) }}
+  {%- elif status == 'live' %}
+  {{ _('All matches have been played. Generate the next stage or complete the tournament above.') }}
+  {%- else %}
+  {%- if status == 'closed' %}
+  {{ _('The tournament is completed. The tournament page shows the final standings under "Final ranking"; you enter prizes in the "Prizes" tab.') }}
+  {%- else %}
+  {{ _('The tournament has been canceled.') }}
+  {%- endif %}
+  {%- endif %}
+  <div class="dimmed">
+    {{ _('Participants') }}: {{ active_participant_count }}
+    {%- if checkin_counts %} · {{ _('checked in') }}: {{ checkin_counts[0] }}/{{ checkin_counts[1] }}{% endif %}
+    {%- if matches %} · {{ _('open matches') }}: {{ open_matches|length }} · {{ _('under review') }}: {{ attention_matches|length }}{% endif %}
+  </div>
+</div>

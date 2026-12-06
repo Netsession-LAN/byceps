@@ -1,0 +1,34 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Create tournament'), party.title] %}
+
+{% block before_body %}
+  {{ render_backlink(url_for('.index', party_id=party.id), _('Tournaments')) }}
+  {{ super() }}
+{% endblock %}
+
+{% block body %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': _('Create tournament'), 'url': none},
+    ],
+    party.title,
+    _('Create tournament'),
+    _('Define master data, branding, format and timetable in one clean admin flow.'),
+    _('New'),
+    'status-draft'
+  ) }}
+
+  <form action="{{ url_for('.create', party_id=party.id) }}" method="post" enctype="multipart/form-data" data-tournament-admin-tourney-form>
+    {% include 'admin/tournament/_form.html' %}
+    <div class="tournament-admin-form-actions">
+      <button type="submit" class="button color-primary">{{ _('Create') }}</button>
+      <a href="{{ url_for('.index', party_id=party.id) }}" class="button is-outlined">{{ _('Cancel') }}</a>
+    </div>
+  </form>
+{% endblock %}

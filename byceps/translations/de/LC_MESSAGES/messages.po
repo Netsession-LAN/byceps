@@ -10280,3 +10280,5632 @@ msgstr "Tickets bezahlt"
 msgid "Order tickets"
 msgstr "Tickets bestellen"
 
+msgid "Tournament system"
+msgstr "Turniersystem"
+
+msgid "Tournament timetable"
+msgstr "Turnier-Zeitplan"
+
+msgid "Open tournament matches"
+msgstr "Offene Turnier-Matches"
+
+msgid ""
+"The check-in has not started yet. Matches can only be generated after the"
+" check-in has ended."
+msgstr ""
+"Der Check-in hat noch nicht begonnen. Die Matches können erst nach dem "
+"Ende des Check-ins erzeugt werden."
+
+msgid ""
+"The check-in is still running. Matches can only be generated after the "
+"check-in has ended."
+msgstr ""
+"Der Check-in läuft noch. Die Matches können erst nach dem Ende des Check-"
+"ins erzeugt werden."
+
+msgid "Unknown tournament."
+msgstr "Unbekanntes Turnier."
+
+msgid "This tournament has no check-in."
+msgstr "Dieses Turnier hat keinen Check-in."
+
+msgid "The check-in is not open right now."
+msgstr "Der Check-in ist gerade nicht geöffnet."
+
+msgid "You are not registered, or only the team captain can check in the team."
+msgstr ""
+"Du bist nicht angemeldet, oder nur der Team-Captain kann das Team "
+"einchecken."
+
+msgid "The team is not ready yet and cannot check in."
+msgstr "Das Team ist noch nicht bereit und kann nicht einchecken."
+
+msgid "Unknown participant."
+msgstr "Unbekannter Teilnehmer."
+
+msgid "The amount must not be 0."
+msgstr "Der Betrag darf nicht 0 sein."
+
+msgid "The coin balance must not become negative."
+msgstr "Das Coin-Guthaben darf nicht negativ werden."
+
+#, python-format
+msgid "Not enough coins. Required: %(required)s, available: %(available)s."
+msgstr "Nicht genügend Coins. Benötigt: %(required)s, verfügbar: %(available)s."
+
+msgid "The default coins must not be negative."
+msgstr "Die Standard-Coins dürfen nicht negativ sein."
+
+msgid "The coins per ticket category must not be negative."
+msgstr "Die Coins pro Ticketkategorie dürfen nicht negativ sein."
+
+msgid "The coin cost must not be negative."
+msgstr "Die Coin-Kosten dürfen nicht negativ sein."
+
+msgid "Registration is only possible while the tournament is a draft."
+msgstr "Anmelden ist nur möglich, solange das Turnier ein Entwurf ist."
+
+msgid "The registration is closed."
+msgstr "Die Anmeldung ist geschlossen."
+
+msgid "The registration deadline has passed."
+msgstr "Der Anmeldeschluss ist vorbei."
+
+msgid "Only draft tournaments can be published."
+msgstr "Nur Turniere im Entwurf können veröffentlicht werden."
+
+msgid "At least one stage is required."
+msgstr "Es wird mindestens eine Phase benötigt."
+
+msgid "At least two ready participants are required."
+msgstr "Es werden mindestens zwei bereite Teilnehmer benötigt."
+
+#, python-format
+msgid "Stage type \"%(stage_type)s\" is disabled or only available in beta."
+msgstr "Phasentyp „%(stage_type)s“ ist deaktiviert oder nur in der Beta verfügbar."
+
+#, python-format
+msgid "Required team size: %(team_size)s."
+msgstr "Benötigte Teamgröße: %(team_size)s."
+
+#, python-format
+msgid "Required team size: %(team_size)s (up to %(max_size)s with substitutes)."
+msgstr "Benötigte Teamgröße: %(team_size)s (bis %(max_size)s mit Ersatz)."
+
+msgid ""
+"Registering for a tournament requires a ticket for this party that is "
+"assigned to you."
+msgstr ""
+"Für die Turnieranmeldung brauchst du ein Ticket für diese Party, das dir "
+"zugewiesen ist."
+
+msgid "Canceled"
+msgstr "Abgesagt"
+
+msgid "Completed"
+msgstr "Abgeschlossen"
+
+msgid "Duel"
+msgstr "Duell"
+
+msgid "Free for all (FFA)"
+msgstr "Jeder gegen jeden (FFA)"
+
+msgid "Solo"
+msgstr "Einzelspieler"
+
+msgid "Teams (managed by captain)"
+msgstr "Teams (Captain verwaltet)"
+
+msgid "Pre-formed teams only"
+msgstr "Nur fertige Teams"
+
+msgid "Mixed"
+msgstr "Gemischt"
+
+msgid "Player"
+msgstr "Spieler"
+
+msgid "Forming"
+msgstr "In Aufstellung"
+
+msgid "Ready"
+msgstr "Bereit"
+
+msgid "Checked in"
+msgstr "Eingecheckt"
+
+msgid "Locked"
+msgstr "Gesperrt"
+
+msgid "Withdrawn"
+msgstr "Abgemeldet"
+
+msgid "Eliminated"
+msgstr "Ausgeschieden"
+
+msgid "Pending"
+msgstr "Offen"
+
+msgid "Missed"
+msgstr "Verpasst"
+
+msgid "Substitute"
+msgstr "Ersatzspieler"
+
+msgid "Waiting for opponent"
+msgstr "Wartet auf Gegner"
+
+msgid "Ready to play"
+msgstr "Spielbereit"
+
+msgid "In progress"
+msgstr "Läuft"
+
+msgid "Awaiting confirmation"
+msgstr "Wartet auf Bestätigung"
+
+msgid "Admin review"
+msgstr "Admin-Prüfung"
+
+msgid "Disputed"
+msgstr "Strittig"
+
+msgid "Tournament registration"
+msgstr "Turnieranmeldung"
+
+msgid "Tournament registration refund"
+msgstr "Rückgabe Turnieranmeldung"
+
+msgid "Adjustment (admin)"
+msgstr "Korrektur (Admin)"
+
+msgid "Only the captain pays"
+msgstr "Nur Captain zahlt"
+
+msgid "Every member pays"
+msgstr "Jedes Mitglied zahlt"
+
+msgid "Refund until the end of the tournament"
+msgstr "Rückgabe bis Turnierende"
+
+msgid "Refund up to and including round 1"
+msgstr "Rückgabe bis einschließlich Runde 1"
+
+msgid "Only admins enter results"
+msgstr "Nur Admins tragen Ergebnisse ein"
+
+msgid "Both teams must confirm the same result"
+msgstr "Beide Teams müssen das gleiche Ergebnis bestätigen"
+
+msgid "Winner may report the result"
+msgstr "Gewinner darf Ergebnis übermitteln"
+
+msgid "Loser may report the result"
+msgstr "Verlierer darf Ergebnis übermitteln"
+
+msgid ""
+"Please specify the maximum number of players per match for the FFA stage "
+"builder."
+msgstr "Für den FFA-Baukasten bitte die maximale Spielerzahl pro Match angeben."
+
+msgid "Preliminary rounds"
+msgstr "Vorrunden"
+
+msgid "Preliminary round"
+msgstr "Vorrunde"
+
+msgid "Final"
+msgstr "Finale"
+
+msgid "Main stage"
+msgstr "Hauptturnier"
+
+msgid "There is no match generation for this FFA stage type."
+msgstr "Für diesen FFA-Phasentyp gibt es keine Match-Erzeugung."
+
+msgid "This main stage type is not supported by the FFA stage builder."
+msgstr "Dieser Typ des Hauptturniers wird vom FFA-Baukasten nicht unterstützt."
+
+msgid "Invalid main stage size."
+msgstr "Ungültige Größe des Hauptturniers."
+
+msgid "Invalid generation basis."
+msgstr "Ungültige Grundlage für die Erzeugung."
+
+msgid "This preliminary round type is not supported by the FFA stage builder."
+msgstr "Dieser Vorrunden-Typ wird vom FFA-Baukasten nicht unterstützt."
+
+msgid "Invalid maximum number of players per match."
+msgstr "Ungültige maximale Spielerzahl pro Match."
+
+msgid "FlatOut 2 requires 6 to 8 players per match."
+msgstr "FlatOut 2 braucht 6 bis 8 Spieler pro Match."
+
+#, python-format
+msgid "Preliminary round %(round_no)s"
+msgstr "Vorrunde %(round_no)s"
+
+#, python-format
+msgid "Round %(round_no)s"
+msgstr "Runde %(round_no)s"
+
+msgid "Please prepare the FlatOut 2 stage first."
+msgstr "Bitte die FlatOut-2-Phase zuerst vorbereiten."
+
+msgid "Please configure at least one FlatOut 2 match."
+msgstr "Bitte mindestens ein FlatOut-2-Match konfigurieren."
+
+#, python-format
+msgid "First race: %(race)s"
+msgstr "Erstes Rennen: %(race)s"
+
+msgid "The selected host does not play in this match."
+msgstr "Der gewählte Host spielt nicht in diesem Match."
+
+msgid "Unknown match."
+msgstr "Unbekanntes Match."
+
+msgid "This match does not belong to a FlatOut 2 stage."
+msgstr "Dieses Match gehört zu keiner FlatOut-2-Phase."
+
+msgid "No rounds could be calculated for this FlatOut 2 stage."
+msgstr "Für diese FlatOut-2-Phase konnten keine Runden berechnet werden."
+
+msgid ""
+"Not enough qualifiers for the next FlatOut 2 round have been determined "
+"yet."
+msgstr ""
+"Es stehen noch nicht genug Qualifikanten für die nächste FlatOut-2-Runde "
+"fest."
+
+msgid "The currently generated FlatOut 2 round is not completed yet."
+msgstr "Die aktuell generierte FlatOut-2-Runde ist noch nicht abgeschlossen."
+
+msgid "All FlatOut 2 rounds have already been generated."
+msgstr "Alle FlatOut-2-Runden sind bereits generiert."
+
+msgid "Administrative disqualification"
+msgstr "Administrative Disqualifikation"
+
+msgid "Rules violation"
+msgstr "Regelverstoß"
+
+msgid "Did not show up"
+msgstr "Nicht angetreten"
+
+msgid "Unsporting behavior"
+msgstr "Unsportliches Verhalten"
+
+msgid "Other"
+msgstr "Sonstiges"
+
+msgid "Administrative dispute"
+msgstr "Administrativer Streitfall"
+
+msgid "Result conflict"
+msgstr "Ergebnis-Konflikt"
+
+msgid "Rules issue"
+msgstr "Regelproblem"
+
+msgid "Technical problem"
+msgstr "Technisches Problem"
+
+msgid "No-show"
+msgstr "Nichtantritt"
+
+msgid "Lowercase letters, digits and hyphens are allowed."
+msgstr "Erlaubt sind Kleinbuchstaben, Ziffern und Bindestrich."
+
+msgid "Tournament logo"
+msgstr "Turnierlogo"
+
+msgid "Sponsored"
+msgstr "Gesponsert"
+
+msgid "Sponsor logo"
+msgstr "Sponsor-Logo"
+
+msgid "Game"
+msgstr "Spiel"
+
+msgid "Registration mode"
+msgstr "Anmeldemodus"
+
+msgid "Visible on the website"
+msgstr "Auf der Website sichtbar"
+
+msgid "Rule template"
+msgstr "Regelvorlage"
+
+msgid "Registration deadline"
+msgstr "Anmeldeschluss"
+
+msgid "Roster lock"
+msgstr "Kader-Sperre"
+
+msgid "Check-in starts"
+msgstr "Check-in beginnt"
+
+msgid "Check-in ends"
+msgstr "Check-in endet"
+
+msgid "Participant limit (teams/players)"
+msgstr "Teilnehmerlimit (Teams/Spieler)"
+
+msgid "Coin cost"
+msgstr "Coin-Kosten"
+
+msgid "Refund"
+msgstr "Rückgabe"
+
+msgid "Who pays?"
+msgstr "Wer zahlt?"
+
+msgid "Captain pays"
+msgstr "Captain zahlt"
+
+msgid "All team members pay"
+msgstr "Alle Teammitglieder zahlen"
+
+msgid "Coins enabled"
+msgstr "Coins aktiviert"
+
+msgid "Starting balance per ticket"
+msgstr "Startguthaben pro Ticket"
+
+msgid "Plus coins"
+msgstr "Plus-Coins"
+
+msgid "Minus coins"
+msgstr "Minus-Coins"
+
+msgid "File"
+msgstr "Datei"
+
+msgid "Link URL"
+msgstr "Link-URL"
+
+msgid "Place"
+msgstr "Platz"
+
+msgid "Stage type"
+msgstr "Phasentyp"
+
+msgid "Round count"
+msgstr "Rundenanzahl"
+
+msgid "Swiss threshold"
+msgstr "Swiss-Schwelle"
+
+msgid "Maximum players per match"
+msgstr "Maximale Spieler pro Match"
+
+msgid "Group size"
+msgstr "Gruppengröße"
+
+msgid "Placement points"
+msgstr "Platzierungspunkte"
+
+msgid "Points per kill"
+msgstr "Punkte pro Kill"
+
+msgid "Match duration (minutes)"
+msgstr "Matchdauer (Minuten)"
+
+msgid "Maximum matches per round"
+msgstr "Maximale Matches pro Runde"
+
+msgid "Break between rounds (minutes)"
+msgstr "Pause zwischen Runden (Minuten)"
+
+msgid "Result submission mode"
+msgstr "Ergebnis-Übermittlungsmodus"
+
+msgid "Generation basis"
+msgstr "Generierungsbasis"
+
+msgid "Main stage type"
+msgstr "Typ des Hauptturniers"
+
+msgid "Main stage size"
+msgstr "Größe des Hauptturniers"
+
+msgid "Maximum participants per match"
+msgstr "Maximale Teilnehmer pro Match"
+
+msgid "Ready participants"
+msgstr "Bereite Teilnehmer"
+
+msgid "Use preliminary round automatically if needed"
+msgstr "Vorrunde automatisch verwenden, falls nötig"
+
+msgid "Preliminary round format"
+msgstr "Vorrundenformat"
+
+msgid "Round robin strategy"
+msgstr "Round-Robin-Strategie"
+
+msgid "Group count (expert option)"
+msgstr "Gruppenzahl (Expertenoption)"
+
+msgid "Recommended default"
+msgstr "Empfohlener Standard"
+
+msgid "Expert option: manual group count"
+msgstr "Expertenoption: Gruppenzahl manuell"
+
+msgid "Team name"
+msgstr "Teamname"
+
+msgid "Team logo file"
+msgstr "Team-Logo-Datei"
+
+msgid "Invite code"
+msgstr "Invite-Code"
+
+msgid "Display name"
+msgstr "Anzeigename"
+
+msgid "Team captain (display name)"
+msgstr "Teamkapitän (Anzeigename)"
+
+msgid "Seed"
+msgstr "Setzplatz"
+
+msgid "Idempotency key"
+msgstr "Idempotenz-Schlüssel"
+
+msgid "Comment"
+msgstr "Kommentar"
+
+msgid "Points slot 1"
+msgstr "Punkte Slot 1"
+
+msgid "Points slot 2"
+msgstr "Punkte Slot 2"
+
+msgid "Points team 1"
+msgstr "Punkte Team 1"
+
+msgid "Points team 2"
+msgstr "Punkte Team 2"
+
+msgid "Message"
+msgstr "Nachricht"
+
+msgid "Scheduled for"
+msgstr "Geplant für"
+
+msgid "Reason code"
+msgstr "Begründungscode"
+
+msgid "Winner slot"
+msgstr "Gewinner-Slot"
+
+msgid "The maximum number of participants per FlatOut 2 match is invalid."
+msgstr "Die maximale Teilnehmerzahl pro FlatOut-2-Match ist ungültig."
+
+msgid "FlatOut 2 only supports between 2 and 8 participants per match."
+msgstr "FlatOut 2 unterstützt pro Match nur eine Teilnehmerzahl zwischen 2 und 8."
+
+msgid "The FlatOut 2 round configuration is invalid."
+msgstr "Die FlatOut-2-Rundenkonfiguration ist ungültig."
+
+msgid "Each FlatOut 2 round requires at least one match."
+msgstr "Jede FlatOut-2-Runde braucht mindestens ein Match."
+
+msgid "The FlatOut 2 match numbers are not unique."
+msgstr "Die FlatOut-2-Matchnummern sind nicht eindeutig."
+
+msgid "A FlatOut 2 match must not contain the same participant more than once."
+msgstr "Ein FlatOut-2-Match darf denselben Teilnehmer nicht mehrfach enthalten."
+
+msgid "The participant assignment in the FlatOut 2 stage is invalid."
+msgstr "Die Teilnehmerzuordnung in der FlatOut-2-Phase ist ungültig."
+
+msgid "The host selection for the current FlatOut 2 round is invalid."
+msgstr "Die Host-Auswahl für die aktuelle FlatOut-2-Runde ist ungültig."
+
+msgid ""
+"Please select exactly one host for each match of the current FlatOut 2 "
+"round."
+msgstr ""
+"Bitte für jedes Match der aktuellen FlatOut-2-Runde genau einen Host "
+"auswählen."
+
+msgid "Each FlatOut 2 host may only be selected once per round."
+msgstr "Jeder FlatOut-2-Host darf in einer Runde nur einmal ausgewählt werden."
+
+msgid ""
+"At least one selected FlatOut 2 host is not among the participants of "
+"this round."
+msgstr ""
+"Mindestens ein ausgewählter FlatOut-2-Host gehört nicht zum "
+"Teilnehmerfeld dieser Runde."
+
+msgid "Completed or canceled tournaments cannot be regenerated."
+msgstr "Abgeschlossene oder abgesagte Turniere lassen sich nicht neu erzeugen."
+
+msgid ""
+"This stage already has reported results. Regenerating would delete them; "
+"delete the results first if necessary."
+msgstr ""
+"In dieser Phase gibt es schon gemeldete Ergebnisse. Neu erzeugen würde "
+"sie löschen; lösche bei Bedarf zuerst die Ergebnisse."
+
+msgid "Unknown stage."
+msgstr "Unbekannte Phase."
+
+msgid ""
+"The current number of ready participants exceeds the configured main "
+"stage size. Enable a preliminary round or reduce the participant base."
+msgstr ""
+"Die aktuelle Anzahl bereiter Teilnehmer überschreitet die konfigurierte "
+"Größe des Hauptturniers. Aktiviere eine Vorrunde oder reduziere die "
+"Teilnehmerbasis."
+
+msgid "The participant list of the group is empty."
+msgstr "Teilnehmerliste der Gruppe ist leer."
+
+msgid "Too few ready participants for this group."
+msgstr "Zu wenige bereite Teilnehmer für diese Gruppe."
+
+msgid "This logo file already exists."
+msgstr "Diese Logo-Datei gibt es bereits."
+
+msgid "This file format is not supported. Allowed are: JPEG, PNG, WEBP."
+msgstr "Dieses Dateiformat wird nicht unterstützt. Erlaubt sind: JPEG, PNG, WEBP."
+
+msgid ""
+"The image could not be read. Please save it again as JPEG, PNG or WEBP "
+"and try again."
+msgstr ""
+"Das Bild konnte nicht gelesen werden. Bitte speichere es als JPEG, PNG "
+"oder WEBP neu und versuche es nochmal."
+
+msgid "Unknown sponsor logo."
+msgstr "Unbekanntes Sponsor-Logo."
+
+msgid "The logo name must not be empty."
+msgstr "Der Logo-Name darf nicht leer sein."
+
+#, python-format
+msgid ""
+"The logo is used by %(count)s sponsored tournament(s) and cannot be "
+"deleted."
+msgstr ""
+"Das Logo wird von %(count)s gesponserten Turnier(en) verwendet und kann "
+"nicht gelöscht werden."
+
+msgid "Unknown tournament logo."
+msgstr "Unbekanntes Turnierlogo."
+
+#, python-format
+msgid "The logo is used by %(count)s tournament(s) and cannot be deleted."
+msgstr ""
+"Das Logo wird von %(count)s Turnier(en) verwendet und kann nicht gelöscht"
+" werden."
+
+msgid "You are not allowed to write in this match chat."
+msgstr "Du darfst in diesem Match-Chat nicht schreiben."
+
+msgid "The message must not be empty."
+msgstr "Die Nachricht darf nicht leer sein."
+
+msgid "The message is too long."
+msgstr "Die Nachricht ist zu lang."
+
+msgid ""
+"This stage builder preliminary round has already been split into actual "
+"group stages."
+msgstr ""
+"Diese Vorrunde des Turnierplaners wurde bereits in echte Gruppenphasen "
+"aufgeteilt."
+
+msgid "No groups could be generated."
+msgstr "Es konnten keine Gruppen erzeugt werden."
+
+msgid ""
+"The stage builder main stage for this preliminary round could not be "
+"found."
+msgstr ""
+"Das Hauptturnier des Turnierplaners zur Vorrunde konnte nicht gefunden "
+"werden."
+
+msgid "There is no match generation for this stage type yet."
+msgstr "Für diesen Phasentyp gibt es noch keine Match-Erzeugung."
+
+msgid "Please enter a comment."
+msgstr "Bitte einen Kommentar angeben."
+
+msgid "Completed matches cannot be rescheduled."
+msgstr "Abgeschlossene Matches lassen sich nicht neu ansetzen."
+
+msgid "Participants can only be managed in draft."
+msgstr "Teilnehmer lassen sich nur im Entwurf verwalten."
+
+msgid "Players can only be added directly with solo or mixed registration."
+msgstr "Spieler direkt hinzufügen geht nur bei Einzel- oder gemischter Anmeldung."
+
+msgid "You are already actively registered for this tournament."
+msgstr "Du bist in diesem Turnier bereits aktiv angemeldet."
+
+msgid "The tournament is full."
+msgstr "Das Turnier ist voll."
+
+msgid ""
+"This status cannot be set directly. To withdraw, use \"Remove "
+"participant\" (with coin refund) or \"Disqualify\"; to check in, use the "
+"check-in."
+msgstr ""
+"Dieser Status lässt sich nicht direkt setzen. Zum Abmelden „Teilnehmer "
+"entfernen“ (mit Coin-Erstattung) oder „Disqualifizieren“ verwenden, zum "
+"Einchecken den Check-in."
+
+msgid "Please specify a reason."
+msgstr "Bitte einen Grund angeben."
+
+msgid "The participant limit must be at least 2."
+msgstr "Das Teilnehmerlimit muss mindestens 2 sein."
+
+msgid "View tournaments"
+msgstr "Turniere ansehen"
+
+msgid "Participate in tournaments"
+msgstr "An Turnieren teilnehmen"
+
+msgid "Report match results"
+msgstr "Matchergebnisse melden"
+
+msgid "Manage tournaments"
+msgstr "Turniere verwalten"
+
+msgid "Administer tournaments"
+msgstr "Turniere administrieren"
+
+msgid "Qualification per group is only available for round robin groups."
+msgstr "Qualifikation pro Gruppe gibt es nur bei Round-Robin-Gruppen."
+
+msgid "invalid top count per match."
+msgstr "ungültige Top-Anzahl pro Match."
+
+msgid "does not exist."
+msgstr "existiert nicht."
+
+msgid "Invalid main stage size in the stage builder."
+msgstr "Ungültige Größe des Hauptturniers im Baukasten."
+
+msgid "Invalid top count for qualification."
+msgstr "Ungültige Top-Anzahl für die Qualifikation."
+
+msgid "The top count for qualification must be between 1 and 128."
+msgstr "Die Top-Anzahl für die Qualifikation muss zwischen 1 und 128 liegen."
+
+msgid ""
+"Automatic qualifiers per group require a round robin group stage as "
+"source."
+msgstr ""
+"Automatische Qualifikanten pro Gruppe gibt es nur mit einer Round-Robin-"
+"Gruppenphase als Quelle."
+
+msgid "contains no ranked groups."
+msgstr "enthält keine gewerteten Gruppen."
+
+msgid ""
+"the qualifiers from the groups cannot be distributed evenly over the main"
+" stage size."
+msgstr ""
+"die Qualifikanten aus den Gruppen lassen sich nicht gleichmäßig auf die "
+"Größe des Hauptturniers verteilen."
+
+msgid "Invalid qualifier selection."
+msgstr "Ungültige Auswahl der Qualifikanten."
+
+#, python-format
+msgid "Source stage \"%(name)s\": %(message)s"
+msgstr "Quellphase „%(name)s“: %(message)s"
+
+#, python-format
+msgid ""
+"Source stage \"%(name)s\" has a group with only %(count)s ranked "
+"participants, but the top %(top_n)s per group are required."
+msgstr ""
+"Quellphase „%(name)s“ hat eine Gruppe mit nur %(count)s gewerteten "
+"Teilnehmern, gebraucht werden aber die Top %(top_n)s pro Gruppe."
+
+#, python-format
+msgid ""
+"Source stage \"%(name)s\" has only %(count)s ranked participants, but the"
+" top %(top_n)s are required."
+msgstr ""
+"Quellphase „%(name)s“ hat nur %(count)s gewertete Teilnehmer, gebraucht "
+"werden aber die Top %(top_n)s."
+
+msgid ""
+"Too few qualified participants for this stage. Adjust the source stages "
+"or the top count."
+msgstr ""
+"Zu wenige qualifizierte Teilnehmer für diese Phase. Passe die Quellphasen"
+" oder die Top-Anzahl an."
+
+msgid "Invalid top count per match for qualification."
+msgstr "Ungültige Top-Anzahl pro Match für die Qualifikation."
+
+msgid ""
+"No source stages configured. Please define the source stages for the "
+"qualification first."
+msgstr ""
+"Keine Quellphasen eingestellt. Bitte zuerst die Quellphasen für die "
+"Qualifikation festlegen."
+
+msgid "A stage cannot be its own source of qualifiers."
+msgstr "Eine Phase kann nicht ihre eigene Quelle für Qualifikanten sein."
+
+msgid "At least one of the configured source stages does not exist."
+msgstr "Mindestens eine der eingestellten Quellphasen existiert nicht."
+
+msgid "is not fully completed yet. Complete all preliminary round matches first."
+msgstr ""
+"ist noch nicht vollständig abgeschlossen. Schließe zuerst alle Vorrunden-"
+"Matches ab."
+
+msgid ""
+"This tournament uses team registrations. Please create a team or join a "
+"team."
+msgstr ""
+"Dieses Turnier nutzt Team-Anmeldungen. Bitte erstelle ein Team oder trete"
+" einem Team bei."
+
+msgid "You are not registered for this tournament."
+msgstr "Du bist für dieses Turnier nicht angemeldet."
+
+msgid "Withdrawing is no longer possible because the tournament is closed."
+msgstr "Eine Abmeldung ist nicht mehr möglich, da das Turnier geschlossen ist."
+
+msgid ""
+"Withdrawing is no longer possible because the tournament has been "
+"canceled."
+msgstr "Eine Abmeldung ist nicht mehr möglich, da das Turnier abgesagt ist."
+
+msgid "Withdrawing is no longer possible because the tournament is already live."
+msgstr "Eine Abmeldung ist nicht mehr möglich, da das Turnier bereits live ist."
+
+msgid "Please specify a team size."
+msgstr "Bitte eine Teamgröße angeben."
+
+msgid "The team size must be between 1 and 20."
+msgstr "Die Teamgröße muss zwischen 1 und 20 liegen."
+
+msgid "With solo registration, the team size must be 1."
+msgstr "Bei Einzelanmeldung muss die Teamgröße 1 sein."
+
+msgid "Please specify the number of substitutes."
+msgstr "Bitte die Anzahl der Ersatzspieler angeben."
+
+msgid "The number of substitutes must be between 0 and 20."
+msgstr "Die Anzahl der Ersatzspieler muss zwischen 0 und 20 liegen."
+
+msgid "Solo registration has no substitutes."
+msgstr "Bei Einzelanmeldung gibt es keine Ersatzspieler."
+
+#, python-format
+msgid "These teams do not have the required size: %(names)s. "
+msgstr "Diese Teams haben nicht die nötige Größe: %(names)s. "
+
+msgid "No result is saved for this match."
+msgstr "Für dieses Match ist kein Ergebnis gespeichert."
+
+msgid "Saved results cannot be deleted in Swiss stages yet."
+msgstr "Bei Swiss lassen sich gespeicherte Ergebnisse noch nicht löschen."
+
+msgid ""
+"A dispute is only possible for open matches. A completed result can be "
+"corrected."
+msgstr ""
+"Ein Streitfall ist nur bei offenen Matches möglich. Ein abgeschlossenes "
+"Ergebnis lässt sich korrigieren."
+
+msgid ""
+"The result cannot be deleted because a follow-up match already has a "
+"reported result."
+msgstr ""
+"Das Ergebnis lässt sich nicht löschen, weil ein Folge-Match schon ein "
+"gemeldetes Ergebnis hat."
+
+#, python-format
+msgid ""
+"The result cannot be deleted because a follow-up match (round "
+"%(round_no)s, match %(match_no)s) already has a reported result."
+msgstr ""
+"Das Ergebnis lässt sich nicht löschen, weil ein Folge-Match (Runde "
+"%(round_no)s, Match %(match_no)s) schon ein gemeldetes Ergebnis hat."
+
+msgid "In this stage, only admins enter results."
+msgstr "In dieser Phase tragen nur Admins die Ergebnisse ein."
+
+msgid "Results can only be reported while the tournament is running."
+msgstr "Ergebnisse lassen sich nur melden, während das Turnier läuft."
+
+msgid "No result can be reported in this match state."
+msgstr "In diesem Match-Status lässt sich kein Ergebnis melden."
+
+msgid "This match is dropped because no second final is needed."
+msgstr "Dieses Match entfällt, weil kein zweites Finale nötig ist."
+
+msgid "Corrections by admins require a comment."
+msgstr "Korrekturen durch Admins brauchen einen Kommentar."
+
+msgid ""
+"The winner can no longer be changed because a follow-up match already has"
+" a result. Delete that result first."
+msgstr ""
+"Der Sieger lässt sich nicht mehr ändern, weil ein Folge-Match schon ein "
+"Ergebnis hat. Lösche zuerst dieses Ergebnis."
+
+#, python-format
+msgid ""
+"The winner can no longer be changed because a follow-up match (round "
+"%(round_no)s, match %(match_no)s) already has a result. Delete that "
+"result first."
+msgstr ""
+"Der Sieger lässt sich nicht mehr ändern, weil ein Folge-Match (Runde "
+"%(round_no)s, Match %(match_no)s) schon ein Ergebnis hat. Lösche zuerst "
+"dieses Ergebnis."
+
+msgid "You are not allowed to report a result for this match."
+msgstr "Du darfst für dieses Match kein Ergebnis melden."
+
+msgid "Not all participants of this match have been determined yet."
+msgstr "Für dieses Match stehen noch nicht alle Teilnehmer fest."
+
+msgid "The match already has a result. Correct the result to change it."
+msgstr "Das Match hat schon ein Ergebnis. Zum Ändern das Ergebnis korrigieren."
+
+msgid ""
+"No suitable preliminary round distribution could be found for Round Robin"
+" Groups. Choose a different main stage size or a different preliminary "
+"round format."
+msgstr ""
+"Für Round Robin Groups konnte keine sinnvolle Vorrundenverteilung "
+"gefunden werden. Wähle eine andere Größe des Hauptturniers oder ein "
+"anderes Vorrundenformat."
+
+msgid "The expert option requires a valid number of groups."
+msgstr "Für die Expertenoption muss eine gültige Gruppenzahl gewählt werden."
+
+msgid "The number of groups must be at least 2."
+msgstr "Die Gruppenzahl muss mindestens 2 sein."
+
+msgid "The number of groups must be able to fill the main stage evenly."
+msgstr "Die Gruppenzahl muss das Hauptturnier gleichmäßig füllen können."
+
+msgid "The number of groups is invalid."
+msgstr "Die Gruppenzahl ist ungültig."
+
+msgid ""
+"The number of groups is too small or too aggressive for this number of "
+"participants."
+msgstr "Die Gruppenzahl ist für diese Teilnehmerzahl zu klein oder zu aggressiv."
+
+msgid "The group plan is invalid."
+msgstr "Gruppenplan ist ungültig."
+
+msgid "The group plan is incomplete."
+msgstr "Gruppenplan ist unvollständig."
+
+#, python-format
+msgid "Preliminary round group %(label)s"
+msgstr "Vorrunde Gruppe %(label)s"
+
+msgid "Preliminary round overview"
+msgstr "Vorrunden-Übersicht"
+
+msgid "The participant list has changed. Please reload the seeding page."
+msgstr ""
+"Die Teilnehmerliste hat sich geändert. Bitte die Setzlisten-Seite neu "
+"laden."
+
+msgid "Manual seeds must start at 1 without gaps and must not contain duplicates."
+msgstr ""
+"Manuelle Setzplätze müssen lückenlos bei 1 beginnen und dürfen keine "
+"Duplikate enthalten."
+
+msgid ""
+"The seeding for this main stage is taken automatically from the completed"
+" preliminary rounds and cannot be adjusted manually."
+msgstr ""
+"Die Setzliste für dieses Hauptturnier wird automatisch aus den "
+"abgeschlossenen Vorrunden übernommen und kann nicht manuell angepasst "
+"werden."
+
+msgid "The seed must be at least 1."
+msgstr "Der Setzplatz muss mindestens 1 sein."
+
+msgid "The seed must not be greater than the number of active participants."
+msgstr "Der Setzplatz darf nicht größer sein als die Zahl der aktiven Teilnehmer."
+
+#, python-format
+msgid ""
+"Seeds must be assigned without gaps. The next free manual seed is "
+"%(seed)s."
+msgstr ""
+"Setzplätze müssen lückenlos vergeben werden. Der nächste freie manuelle "
+"Setzplatz ist %(seed)s."
+
+msgid "Too few participants for the seed assignment."
+msgstr "Zu wenige Teilnehmer für die Vergabe der Setzplätze."
+
+msgid "A participant for the seed assignment was not found."
+msgstr "Ein Teilnehmer für die Vergabe der Setzplätze wurde nicht gefunden."
+
+msgid "Matches can only be assigned in draft."
+msgstr "Matches lassen sich nur im Entwurf zuweisen."
+
+msgid "Unknown slot in match."
+msgstr "Unbekannter Platz im Match."
+
+msgid "This slot depends on a previous match and cannot be changed manually."
+msgstr ""
+"Dieser Platz hängt an einem vorherigen Match und lässt sich nicht von "
+"Hand ändern."
+
+msgid "Slots can only be assigned for pending or ready matches."
+msgstr "Plätze lassen sich nur bei wartenden oder spielbereiten Matches zuweisen."
+
+msgid "Once a result exists, slots can no longer be assigned."
+msgstr "Sobald ein Ergebnis existiert, lassen sich keine Plätze mehr zuweisen."
+
+msgid "The participant is already assigned to this match."
+msgstr "Der Teilnehmer ist diesem Match bereits zugewiesen."
+
+msgid "The participant is already assigned in this round."
+msgstr "Der Teilnehmer ist in dieser Runde bereits zugewiesen."
+
+msgid "Please choose a valid threshold for a Swiss preliminary round."
+msgstr "Für eine Swiss-Vorrunde bitte eine gültige Schwelle wählen."
+
+msgid "This main stage type is not supported by the stage builder."
+msgstr "Dieser Typ des Hauptturniers wird vom Turnierplaner nicht unterstützt."
+
+msgid "This preliminary round type is not supported by the stage builder."
+msgstr "Dieser Vorrunden-Typ wird vom Baukasten nicht unterstützt."
+
+msgid "The stage builder does not support this tournament mode."
+msgstr "Der Turnierplaner unterstützt diesen Turniermodus nicht."
+
+msgid ""
+"A preliminary round is not necessary with the current number of ready "
+"participants."
+msgstr "Vorrunde ist mit der aktuellen Anzahl bereiter Teilnehmer nicht nötig."
+
+msgid "Invalid Swiss threshold."
+msgstr "Ungültige Swiss-Schwelle."
+
+msgid "The stage structure can only be built in draft."
+msgstr "Die Phasenstruktur kann nur im Entwurf aufgebaut werden."
+
+msgid "The stage builder requires a tournament without stages."
+msgstr "Für den Turnierplaner muss das Turnier noch keine Phasen haben."
+
+msgid "Invalid round robin strategy."
+msgstr "Ungültige Round-Robin-Strategie."
+
+msgid "Invalid match duration."
+msgstr "Ungültige Matchdauer."
+
+msgid "Invalid maximum number of matches per round."
+msgstr "Ungültige Höchstzahl an Matches pro Runde."
+
+msgid "Invalid break between rounds."
+msgstr "Ungültige Pause zwischen den Runden."
+
+msgid "This stage type is currently disabled."
+msgstr "Dieser Phasentyp ist zurzeit deaktiviert."
+
+msgid "This stage type does not match the tournament mode."
+msgstr "Dieser Phasentyp passt nicht zum Turniermodus."
+
+msgid "This stage type does not match the registration mode."
+msgstr "Dieser Phasentyp passt nicht zum Anmeldemodus."
+
+msgid "Stages can only be changed in draft."
+msgstr "Phasen lassen sich nur im Entwurf ändern."
+
+#, python-format
+msgid ""
+"The winner can no longer be changed because round %(round_no)s has "
+"already been played."
+msgstr ""
+"Der Sieger lässt sich nicht mehr ändern, weil in Runde %(round_no)s schon"
+" gespielt wurde."
+
+msgid "Solo registration has no team management."
+msgstr "Bei Einzelanmeldung gibt es keine Teamverwaltung."
+
+msgid "This team is already full."
+msgstr "Dieses Team ist bereits voll."
+
+msgid "Unknown team."
+msgstr "Unbekanntes Team."
+
+msgid "Unknown team member."
+msgstr "Unbekanntes Teammitglied."
+
+msgid "The captain cannot be removed from the team."
+msgstr "Der Captain kann nicht aus dem Team entfernt werden."
+
+msgid "The current captain could not be determined."
+msgstr "Der aktuelle Captain ließ sich nicht ermitteln."
+
+msgid "This tournament only allows solo registrations."
+msgstr "Dieses Turnier erlaubt nur Solo-Anmeldungen."
+
+msgid "While the tournament is running, only the team logo can be changed."
+msgstr "Während das Turnier läuft, lässt sich nur das Team-Logo ändern."
+
+msgid "A team name is required."
+msgstr "Ein Teamname ist erforderlich."
+
+msgid "Team management is not available right now."
+msgstr "Die Teamverwaltung ist gerade nicht verfügbar."
+
+msgid "Team not found, or you are not allowed to manage it."
+msgstr "Team nicht gefunden, oder du darfst es nicht verwalten."
+
+msgid "Teams can only be managed in draft."
+msgstr "Teams lassen sich nur im Entwurf verwalten."
+
+msgid ""
+"The team is already in the bracket and can no longer be set to \"not "
+"ready\". Please contact an admin."
+msgstr ""
+"Das Team steht schon im Turnierbaum und kann nicht mehr auf „nicht "
+"bereit“ gesetzt werden. Wende dich an einen Admin."
+
+msgid "The team is incomplete. "
+msgstr "Das Team ist nicht vollständig. "
+
+msgid "Unknown invite code."
+msgstr "Unbekannter Invite-Code."
+
+msgid "This team cannot be joined."
+msgstr "Diesem Team kann man nicht beitreten."
+
+msgid "There is no invite code for this team."
+msgstr "Für dieses Team gibt es keinen Einladungscode."
+
+msgid "As captain, you cannot remove yourself from the team."
+msgstr "Du kannst dich als Captain nicht selbst aus dem Team entfernen."
+
+msgid "General"
+msgstr "Allgemein"
+
+msgid "Please enter a title for the category."
+msgstr "Bitte einen Titel für die Kategorie angeben."
+
+msgid "Unknown party."
+msgstr "Unbekannte Party."
+
+msgid "This category title already exists."
+msgstr "Diesen Kategorietitel gibt es bereits."
+
+msgid "Unknown category."
+msgstr "Unbekannte Kategorie."
+
+msgid "The category is already at the top."
+msgstr "Die Kategorie steht bereits ganz oben."
+
+msgid "The category is already at the bottom."
+msgstr "Die Kategorie steht bereits ganz unten."
+
+msgid "The tournament has already been completed."
+msgstr "Das Turnier ist bereits abgeschlossen."
+
+msgid "Canceled tournaments cannot be completed."
+msgstr "Abgesagte Turniere können nicht abgeschlossen werden."
+
+#, python-format
+msgid ""
+"%(count)s matches are still open. Please enter all results first (or "
+"score the matches as walkovers)."
+msgstr ""
+"Es sind noch %(count)s Matches offen. Bitte erst alle Ergebnisse "
+"eintragen (oder die Matches als Walkover werten)."
+
+msgid "Completed tournaments cannot be canceled."
+msgstr "Abgeschlossene Turniere können nicht abgesagt werden."
+
+msgid "The tournament has already been canceled."
+msgstr "Das Turnier ist bereits abgesagt."
+
+msgid "Only running tournaments can return to draft."
+msgstr "Nur laufende Turniere können zurück in den Entwurf."
+
+msgid ""
+"Once results have been reported, the tournament can no longer return to "
+"draft."
+msgstr ""
+"Nachdem Ergebnisse gemeldet wurden, kann das Turnier nicht mehr zurück in"
+" den Entwurf."
+
+msgid ""
+"Only drafts and canceled tournaments can be deleted. Cancel the "
+"tournament first."
+msgstr ""
+"Nur Entwürfe und abgesagte Turniere können gelöscht werden. Sage das "
+"Turnier zuerst ab."
+
+msgid "The placement of the prize must be at least 1."
+msgstr "Die Platzierung des Preises muss mindestens 1 sein."
+
+msgid "Please enter a description for the prize."
+msgstr "Bitte eine Beschreibung für den Preis angeben."
+
+msgid "There already is a prize for this placement."
+msgstr "Für diese Platzierung gibt es bereits einen Preis."
+
+msgid "Unknown prize."
+msgstr "Unbekannter Preis."
+
+msgid "Please enter a slug for the rule template."
+msgstr "Bitte einen Slug für die Regel-Vorlage angeben."
+
+msgid "Please enter a title for the rule template."
+msgstr "Bitte einen Titel für die Regel-Vorlage angeben."
+
+msgid "Please enter a text for the rule template."
+msgstr "Bitte einen Text für die Regel-Vorlage angeben."
+
+msgid "This slug is already used by another rule template."
+msgstr "Diesen Slug verwendet bereits eine andere Regel-Vorlage."
+
+msgid "Unknown rule template."
+msgstr "Unbekannte Regel-Vorlage."
+
+msgid "This slug is already in use."
+msgstr "Dieser Slug wird bereits verwendet."
+
+msgid "The tournament mode can only be changed in draft."
+msgstr "Der Turniermodus lässt sich nur im Entwurf ändern."
+
+msgid "The registration mode can only be changed in draft."
+msgstr "Der Anmeldemodus lässt sich nur im Entwurf ändern."
+
+msgid ""
+"The registration mode can only be changed while there are no active "
+"participants."
+msgstr ""
+"Der Anmeldemodus lässt sich nur ändern, solange es keine aktiven "
+"Teilnehmer gibt."
+
+msgid "Please enter an in-game placement for every occupied slot."
+msgstr "Bitte für jeden belegten Slot einen Ingame-Platz eintragen."
+
+msgid "In-game placements must be entered as whole numbers."
+msgstr "Ingame-Plätze müssen als ganze Zahl eingetragen werden."
+
+msgid "In-game placements must be between 1 and 999."
+msgstr "Ingame-Plätze müssen zwischen 1 und 999 liegen."
+
+msgid "Please enter a kill count for every occupied slot."
+msgstr "Bitte für jeden belegten Slot eine Kill-Zahl eintragen."
+
+msgid "Kills must be entered as whole numbers."
+msgstr "Kills müssen als ganze Zahl eingetragen werden."
+
+msgid "Kills must be between 0 and 999."
+msgstr "Kills müssen zwischen 0 und 999 liegen."
+
+msgid "Every occupied slot needs a unique in-game placement."
+msgstr "Jeder belegte Slot braucht einen eindeutigen Ingame-Platz."
+
+msgid "Exactly one occupied slot must receive in-game placement 1."
+msgstr "Genau ein belegter Slot muss den Ingame-Platz 1 erhalten."
+
+msgid "Please enter points for every occupied slot."
+msgstr "Bitte für jeden belegten Slot Punkte eintragen."
+
+msgid "Points must be entered as whole numbers."
+msgstr "Punkte müssen als ganze Zahl eingetragen werden."
+
+msgid "Points must be between 0 and 9999."
+msgstr "Punkte müssen zwischen 0 und 9999 liegen."
+
+msgid "The highest score must be unique."
+msgstr "Der höchste Punktestand muss eindeutig sein."
+
+msgid "Recorded"
+msgstr "Erfasst"
+
+msgid ""
+"An FFA match needs at least two occupied slots before a result can be "
+"saved."
+msgstr ""
+"Ein FFA-Match braucht mindestens zwei belegte Slots, bevor ein Ergebnis "
+"gespeichert werden kann."
+
+msgid ""
+"A FlatOut 2 match needs at least two occupied slots before a result can "
+"be saved."
+msgstr ""
+"Ein FlatOut-2-Match braucht mindestens zwei belegte Slots, bevor ein "
+"Ergebnis gespeichert werden kann."
+
+#, python-format
+msgid "%(name)s has been checked in."
+msgstr "%(name)s ist eingecheckt."
+
+#, python-format
+msgid "Check-in of %(name)s has been revoked."
+msgstr "Check-in von %(name)s zurückgenommen."
+
+msgid "Please select a valid category."
+msgstr "Bitte eine gültige Kategorie auswählen."
+
+msgid "Invalid tournament logo selected."
+msgstr "Ungültiges Turnierlogo ausgewählt."
+
+#, python-format
+msgid "Tournament \"%(title)s\" has been created."
+msgstr "Turnier „%(title)s“ wurde angelegt."
+
+msgid "Invalid participant."
+msgstr "Ungültiger Teilnehmer."
+
+msgid "Match slot has been updated."
+msgstr "Match-Slot wurde aktualisiert."
+
+msgid "Invalid host."
+msgstr "Ungültiger Host."
+
+msgid "FlatOut 2 host has been updated."
+msgstr "FlatOut-2-Host wurde aktualisiert."
+
+msgid "Invalid data for the walkover win."
+msgstr "Ungültige Daten für den kampflosen Sieg."
+
+msgid "Walkover win has been saved."
+msgstr "Kampfloser Sieg wurde gespeichert."
+
+msgid "Result has been deleted."
+msgstr "Ergebnis wurde gelöscht."
+
+msgid "Invalid scheduling data."
+msgstr "Ungültige Planungsdaten."
+
+msgid "Match has been rescheduled."
+msgstr "Match wurde neu angesetzt."
+
+msgid "Invalid dispute data."
+msgstr "Ungültige Streitfall-Daten."
+
+msgid "Dispute has been opened."
+msgstr "Streitfall wurde eröffnet."
+
+msgid "Please enter either plus coins or minus coins, not both."
+msgstr ""
+"Bitte nur Plus-Coins oder Minus-Coins eintragen, nicht beides "
+"gleichzeitig."
+
+msgid "Please enter a value for plus coins or minus coins."
+msgstr "Bitte einen Wert bei Plus-Coins oder Minus-Coins eintragen."
+
+#, python-format
+msgid "The coins for \"%(screen_name)s\" have been adjusted."
+msgstr "Die Coins für \"%(screen_name)s\" wurden angepasst."
+
+#, python-format
+msgid "No valid coin value has been entered for ticket category \"%(title)s\"."
+msgstr ""
+"Für die Ticket-Kategorie \"%(title)s\" ist kein gültiger Coin-Wert "
+"eingetragen."
+
+#, python-format
+msgid "The coin value for ticket category \"%(title)s\" must be 0 or greater."
+msgstr ""
+"Für die Ticket-Kategorie \"%(title)s\" muss der Coin-Wert 0 oder größer "
+"sein."
+
+msgid "Coin settings have been saved."
+msgstr "Coin-Einstellungen wurden gespeichert."
+
+msgid "Coin settings could not be saved."
+msgstr "Coin-Einstellungen konnten nicht gespeichert werden."
+
+msgid "Coin adjustment could not be saved."
+msgstr "Coin-Anpassung konnte nicht gespeichert werden."
+
+msgid "The specified user was not found."
+msgstr "Der angegebene User wurde nicht gefunden."
+
+msgid "Category has been moved up."
+msgstr "Kategorie wurde nach oben verschoben."
+
+msgid "Category has been moved down."
+msgstr "Kategorie wurde nach unten verschoben."
+
+#, python-format
+msgid "Prize for place %(position)s has been created."
+msgstr "Preis für Platz %(position)s wurde erstellt."
+
+#, python-format
+msgid "Prize for place %(position)s has been updated."
+msgstr "Preis für Platz %(position)s wurde aktualisiert."
+
+#, python-format
+msgid "Prize for place %(position)s has been deleted."
+msgstr "Preis für Platz %(position)s wurde gelöscht."
+
+#, python-format
+msgid "Rule template \"%(title)s\" has been created."
+msgstr "Regeltemplate \"%(title)s\" wurde erstellt."
+
+#, python-format
+msgid "Rule template \"%(title)s\" has been updated."
+msgstr "Regeltemplate \"%(title)s\" wurde aktualisiert."
+
+msgid "Please select a file."
+msgstr "Bitte eine Datei auswählen."
+
+msgid "Sponsor logo has been uploaded."
+msgstr "Sponsor-Logo wurde hochgeladen."
+
+msgid "Sponsor logo has been renamed."
+msgstr "Sponsor-Logo wurde umbenannt."
+
+msgid "Sponsor logo has been deleted."
+msgstr "Sponsor-Logo wurde gelöscht."
+
+msgid "Tournament logo has been uploaded."
+msgstr "Turnierlogo wurde hochgeladen."
+
+msgid "Tournament logo has been renamed."
+msgstr "Turnierlogo wurde umbenannt."
+
+msgid "Tournament logo has been deleted."
+msgstr "Turnierlogo wurde gelöscht."
+
+msgid "Invalid participant data."
+msgstr "Ungültige Teilnehmerdaten."
+
+msgid "Unknown user."
+msgstr "Unbekannter Benutzer."
+
+msgid "Participant has been added."
+msgstr "Teilnehmer wurde hinzugefügt."
+
+msgid "Invalid seed."
+msgstr "Ungültiger Setzplatz."
+
+msgid "Seed has been saved."
+msgstr "Setzplatz wurde gespeichert."
+
+msgid "Invalid status."
+msgstr "Ungültiger Status."
+
+msgid "Participant status has been saved."
+msgstr "Status des Teilnehmers wurde gespeichert."
+
+msgid "Invalid disqualification data."
+msgstr "Ungültige Angaben zur Disqualifikation."
+
+msgid "Participant has been disqualified."
+msgstr "Teilnehmer wurde disqualifiziert."
+
+msgid "Participant has been removed."
+msgstr "Teilnehmer wurde entfernt."
+
+msgid "Result has been saved."
+msgstr "Ergebnis wurde gespeichert."
+
+msgid "Invalid result data."
+msgstr "Ungültige Ergebnisdaten."
+
+msgid "Draws are not allowed when entering results manually."
+msgstr "Gleichstände sind bei der manuellen Ergebniserfassung nicht erlaubt."
+
+msgid "Team has been created."
+msgstr "Team wurde angelegt."
+
+msgid "Invalid team data."
+msgstr "Ungültige Teamdaten."
+
+msgid "Invalid team member data."
+msgstr "Ungültige Daten zum Teammitglied."
+
+msgid "Team member has been added."
+msgstr "Teammitglied wurde hinzugefügt."
+
+msgid "Team member has been removed."
+msgstr "Teammitglied wurde entfernt."
+
+msgid "Invalid team member."
+msgstr "Ungültiges Team-Mitglied."
+
+msgid "Team captain has been changed."
+msgstr "Teamkapitän wurde geändert."
+
+msgid "Participant source of the stage has been updated."
+msgstr "Teilnehmerquelle der Phase wurde aktualisiert."
+
+msgid "Stage has been deleted."
+msgstr "Phase wurde gelöscht."
+
+msgid "Invalid stage builder data."
+msgstr "Ungültige Daten des Turnierplaners."
+
+msgid "Invalid match size for the stage builder."
+msgstr "Ungültige Matchgröße für den Turnierplaner."
+
+msgid "Please select a preliminary round format."
+msgstr "Bitte ein Vorrundenformat auswählen."
+
+msgid "Invalid preliminary round format."
+msgstr "Ungültiges Vorrundenformat."
+
+msgid "Swiss preliminary rounds require a valid threshold."
+msgstr "Swiss-Vorrunden benötigen eine gültige Schwelle."
+
+#, python-format
+msgid "Stage plan has been created. %(count)s stages created."
+msgstr "Phasenplan wurde erstellt. %(count)s Phasen angelegt."
+
+msgid "Please specify a valid heat size."
+msgstr "Bitte eine gültige Heat-Größe angeben."
+
+msgid "FlatOut 2 only allows 6, 7 or 8 participants here."
+msgstr "FlatOut 2 erlaubt hier nur 6, 7 oder 8 Teilnehmer."
+
+msgid "Invalid stage data."
+msgstr "Ungültige Phasendaten."
+
+msgid "Stage has been created."
+msgstr "Phase wurde angelegt."
+
+msgid "Stage has been saved."
+msgstr "Phase wurde gespeichert."
+
+msgid "Tournament has been published."
+msgstr "Turnier wurde veröffentlicht."
+
+msgid "Tournament is a draft again."
+msgstr "Turnier ist wieder ein Entwurf."
+
+msgid "Tournament has been completed."
+msgstr "Turnier wurde abgeschlossen."
+
+msgid "Tournament has been canceled."
+msgstr "Turnier wurde abgesagt."
+
+msgid "Tournament has been deleted."
+msgstr "Turnier wurde gelöscht."
+
+msgid "Please select a sponsor logo."
+msgstr "Bitte ein Sponsor-Logo auswählen."
+
+msgid "Invalid sponsor logo selected."
+msgstr "Ungültiges Sponsor-Logo ausgewählt."
+
+msgid "Back to stages"
+msgstr "Zurück zu Phasen"
+
+msgid "Back to matches"
+msgstr "Zurück zu Matches"
+
+msgid "Tournament has been saved."
+msgstr "Turnier wurde gespeichert."
+
+msgid "Mode changed, old stages have been deleted."
+msgstr "Modus geändert, alte Phasen wurden gelöscht."
+
+msgid "Registration mode has been changed."
+msgstr "Anmeldemodus wurde geändert."
+
+#, python-format
+msgid ""
+"Please choose a match count between 1 and %(max_count)s for round "
+"%(round_no)s."
+msgstr ""
+"Bitte für Runde %(round_no)s eine Matchanzahl zwischen 1 und "
+"%(max_count)s wählen."
+
+#, python-format
+msgid ""
+"Please choose a race count between 1 and %(max_count)s for round "
+"%(round_no)s."
+msgstr ""
+"Bitte für Runde %(round_no)s eine Rennanzahl zwischen 1 und %(max_count)s"
+" wählen."
+
+#, python-format
+msgid "Please choose a valid mode for round %(round_no)s, race %(race_no)s."
+msgstr ""
+"Bitte für Runde %(round_no)s, Rennen %(race_no)s einen gültigen Modus "
+"wählen."
+
+#, python-format
+msgid "Please choose a suitable track for round %(round_no)s, race %(race_no)s."
+msgstr ""
+"Bitte für Runde %(round_no)s, Rennen %(race_no)s eine passende Strecke "
+"wählen."
+
+#, python-format
+msgid "Please choose a valid vehicle for round %(round_no)s, race %(race_no)s."
+msgstr ""
+"Bitte für Runde %(round_no)s, Rennen %(race_no)s ein gültiges Fahrzeug "
+"wählen."
+
+#, python-format
+msgid ""
+"In round %(round_no)s, match %(match_no)s slot 1 must be occupied, "
+"because slot 1 is always the host."
+msgstr ""
+"In Runde %(round_no)s, Match %(match_no)s muss Slot 1 belegt sein, da "
+"Slot 1 immer der Host ist."
+
+#, python-format
+msgid ""
+"The participant assignment for round %(round_no)s, match %(match_no)s is "
+"invalid."
+msgstr ""
+"Die Teilnehmerzuordnung für Runde %(round_no)s, Match %(match_no)s ist "
+"ungültig."
+
+#, python-format
+msgid ""
+"A participant may only appear once in round %(round_no)s, match "
+"%(match_no)s."
+msgstr ""
+"Ein Teilnehmer darf in Runde %(round_no)s, Match %(match_no)s nur einmal "
+"vorkommen."
+
+#, python-format
+msgid "A participant may only be assigned to one match in round %(round_no)s."
+msgstr "Ein Teilnehmer darf in Runde %(round_no)s nur einem Match zugewiesen sein."
+
+msgid "Prepare stage again"
+msgstr "Phase neu vorbereiten"
+
+msgid "Prepare stage"
+msgstr "Phase vorbereiten"
+
+msgid "Generate seeding / matches"
+msgstr "Setzliste / Matches generieren"
+
+msgid ""
+"This FlatOut 2 stage consists of a single final and is prepared entirely "
+"manually."
+msgstr ""
+"Diese FlatOut-2-Phase besteht aus einem einzelnen Finale und wird "
+"komplett manuell vorbereitet."
+
+#, python-format
+msgid ""
+"Configured: %(count)s rounds. This FlatOut 2 stage is prepared entirely "
+"manually and regenerated if needed."
+msgstr ""
+"Konfiguriert: %(count)s Runden. Diese FlatOut-2-Phase wird komplett "
+"manuell vorbereitet und bei Bedarf neu erzeugt."
+
+msgid ""
+"This FlatOut 2 stage is prepared entirely manually. Define rounds, "
+"matches, races, hosts and participants directly in the stage."
+msgstr ""
+"Diese FlatOut-2-Phase wird komplett manuell vorbereitet. Lege Runden, "
+"Matches, Rennen, Hosts und Teilnehmer direkt in der Phase fest."
+
+msgid "Invalid assignment of automatic seeds."
+msgstr "Ungültige Zuordnung der automatischen Setzplätze."
+
+msgid "The participant list has changed."
+msgstr "Die Teilnehmerliste hat sich geändert."
+
+msgid "The list of automatic seeds is invalid."
+msgstr "Die Liste der automatischen Setzplätze ist ungültig."
+
+msgid "Invalid seed input."
+msgstr "Ungültige Eingabe des Setzplatzes."
+
+msgid "Manual seeds must be numbers."
+msgstr "Manuelle Setzplätze müssen Zahlen sein."
+
+msgid "Manual seeds must start at 1."
+msgstr "Manuelle Setzplätze müssen bei 1 beginnen."
+
+#, python-format
+msgid "Qualification: top %(size)s overall from Swiss into the main stage"
+msgstr "Qualifikation: Top %(size)s insgesamt aus Swiss ins Hauptturnier"
+
+#, python-format
+msgid "Groups: %(count)s"
+msgstr "Gruppen: %(count)s"
+
+#, python-format
+msgid "%(count)s preliminary round matches in total"
+msgstr "%(count)s Vorrunden-Matches insgesamt"
+
+#, python-format
+msgid "Set manually: %(count)s groups"
+msgstr "Manuell vorgegeben: %(count)s Gruppen"
+
+#, python-format
+msgid "Group size: %(size)s participants"
+msgstr "Gruppengröße: %(size)s Teilnehmer"
+
+#, python-format
+msgid "Group sizes: %(min)s to %(max)s participants"
+msgstr "Gruppengrößen: %(min)s bis %(max)s Teilnehmer"
+
+msgid ""
+"The round table below shows global rounds across all groups. Round 1 "
+"means the first round of play in each group."
+msgstr ""
+"Die Rundentabelle darunter zeigt globale Runden über alle Gruppen. Runde "
+"1 bedeutet die erste Spielrunde in jeder Gruppe."
+
+msgid ""
+"For stage builder preliminary rounds, round count and group size are "
+"derived from the currently ready participants and are therefore not "
+"stored as fixed static stage values."
+msgstr ""
+"Round Count und Group Size werden bei Vorrunden des Turnierplaners aus "
+"den aktuellen bereiten Teilnehmern abgeleitet und sind deshalb nicht als "
+"feste statische Phasenwerte hinterlegt."
+
+msgid "This main stage is generated directly from ready participants."
+msgstr "Dieses Hauptturnier wird direkt aus bereiten Teilnehmern erzeugt."
+
+msgid ""
+"The preliminary round is currently not needed. The main stage is "
+"generated directly from the ready participants."
+msgstr ""
+"Die Vorrunde ist aktuell nicht nötig. Das Hauptturnier wird direkt aus "
+"den bereiten Teilnehmern erzeugt."
+
+msgid "The main stage is fed by the qualifiers of the preliminary round."
+msgstr "Das Hauptturnier wird aus den Qualifikanten der Vorrunde gespeist."
+
+msgid ""
+"Qualification stages are missing. Configure the preliminary round source "
+"first."
+msgstr "Qualifikationsphasen fehlen. Konfiguriere zuerst die Vorrunden-Quelle."
+
+msgid "Origin"
+msgstr "Quelle"
+
+#, python-format
+msgid "Stage \"%(stage_name)s\" has no generated matches yet."
+msgstr "Phase \"%(stage_name)s\" hat noch keine generierten Matches."
+
+#, python-format
+msgid "Stage \"%(stage_name)s\" is not completed yet."
+msgstr "Phase \"%(stage_name)s\" ist noch nicht abgeschlossen."
+
+msgid "Stage builder: preliminary round overview"
+msgstr "Turnierplaner: Vorrunden-Übersicht"
+
+msgid "Stage builder: preliminary round"
+msgstr "Turnierplaner: Vorrunde"
+
+msgid "Swiss qualifies into the main stage via the overall standings."
+msgstr "Swiss qualifiziert über die Gesamttabelle ins Hauptturnier."
+
+msgid ""
+"This preliminary round overview contains its own round stages, which are "
+"prepared one after another."
+msgstr ""
+"Diese Vorrunden-Übersicht enthält eigene Rundenphasen, die nacheinander "
+"vorbereitet werden."
+
+msgid ""
+"This stage is only the overview of the group stage. Its matches belong to"
+" the group stages."
+msgstr ""
+"Diese Phase ist nur die Übersicht der Gruppenphase. Eigene Matches liegen"
+" in den Gruppenphasen."
+
+msgid "Round robin groups are distributed evenly during generation."
+msgstr "Round Robin Groups werden bei der Generierung gleichmäßig verteilt."
+
+msgid "Qualification: equal number per group"
+msgstr "Qualifikation: gleich viele pro Gruppe"
+
+msgid "This overview has already been materialized into actual group stages."
+msgstr "Diese Übersicht wurde bereits in echte Gruppenphasen materialisiert."
+
+msgid "Stage builder"
+msgstr "Turnierplaner"
+
+#, python-format
+msgid "Stage builder: preliminary round %(title)s"
+msgstr "Turnierplaner: Vorrunde %(title)s"
+
+msgid "Participant source: qualifiers of the preliminary round"
+msgstr "Teilnehmerquelle: Qualifikanten der Vorrunde"
+
+#, python-format
+msgid "Stage builder: main stage %(title)s"
+msgstr "Turnierplaner: Hauptturnier %(title)s"
+
+msgid "Participant source: qualifiers of the previous stage"
+msgstr "Teilnehmerquelle: Qualifikanten der Vorstufe"
+
+#, python-format
+msgid "Stage builder: preliminary round group %(label)s"
+msgstr "Turnierplaner: Vorrunden-Gruppe %(label)s"
+
+msgid "Participant source: fixed group assignment"
+msgstr "Teilnehmerquelle: feste Gruppenzuweisung"
+
+#, python-format
+msgid "Qualification: top %(top_n)s into the main stage"
+msgstr "Qualifikation: Top %(top_n)s ins Hauptturnier"
+
+msgid "Stage builder: main stage"
+msgstr "Turnierplaner: Hauptturnier"
+
+msgid "Participant source: automatic qualification"
+msgstr "Teilnehmerquelle: automatische Qualifikation"
+
+msgid "Participant source: directly ready participants"
+msgstr "Teilnehmerquelle: direkte bereite Teilnehmer"
+
+msgid "Invalid participant source."
+msgstr "Ungültige Teilnehmerquelle."
+
+msgid "Invalid qualification mode."
+msgstr "Ungültiger Qualifikationsmodus."
+
+msgid "Please select at least one previous stage as source."
+msgstr "Bitte mindestens eine vorherige Phase als Quelle auswählen."
+
+msgid "Top N must be between 1 and 128."
+msgstr "Top N muss zwischen 1 und 128 liegen."
+
+msgid "Please specify a placement-to-points scheme for this FFA format."
+msgstr "Bitte für dieses FFA-Format ein Platz-zu-Punkte-Schema angeben."
+
+msgid "Please specify at least one placement-to-points rule for this FFA format."
+msgstr "Bitte für dieses FFA-Format mindestens eine Platz-zu-Punkte-Regel angeben."
+
+msgid "Placement ranges in the FFA scheme must not overlap."
+msgstr "Platzbereiche im FFA-Schema dürfen sich nicht überlappen."
+
+#, python-format
+msgid "Invalid placement-to-points scheme in line %(line_no)s."
+msgstr "Ungültiges Platz-zu-Punkte-Schema in Zeile %(line_no)s."
+
+#, python-format
+msgid "Placements in line %(line_no)s must be 1 or higher."
+msgstr "Plätze müssen in Zeile %(line_no)s bei 1 oder höher liegen."
+
+#, python-format
+msgid "The placement range in line %(line_no)s is invalid."
+msgstr "Der Platzbereich in Zeile %(line_no)s ist ungültig."
+
+#, python-format
+msgid "The points in line %(line_no)s must be between 0 and 999."
+msgstr "Die Punkte in Zeile %(line_no)s müssen zwischen 0 und 999 liegen."
+
+#, python-format
+msgid "Heat size: up to %(count)s participants per match."
+msgstr "Heat-Größe: bis zu %(count)s Teilnehmer pro Match."
+
+#, python-format
+msgid "Expected final size: up to %(count)s participants in the last heat."
+msgstr "Erwartete Finalgröße: bis zu %(count)s Teilnehmer im letzten Heat."
+
+#, python-format
+msgid ""
+"With the current number of ready participants, the main stage would still"
+" be blocked: %(participant_count)s participants exceed the target size "
+"%(target_size)s."
+msgstr ""
+"Mit der aktuellen Zahl bereiter Teilnehmer würde das Hauptturnier noch "
+"blockieren: %(participant_count)s Teilnehmer überschreiten die Zielgröße "
+"%(target_size)s."
+
+msgid "Enable a preliminary round or increase the target size of the main stage."
+msgstr "Aktiviere eine Vorrunde oder erhöhe die Zielgröße des Hauptturniers."
+
+#, python-format
+msgid ""
+"Preliminary round active: %(participant_count)s ready participants start "
+"in %(preliminary_type)s first."
+msgstr ""
+"Vorrunde aktiv: %(participant_count)s bereite Teilnehmer starten zuerst "
+"in %(preliminary_type)s."
+
+#, python-format
+msgid "Afterwards exactly %(count)s participants advance to the main stage."
+msgstr "Danach ziehen exakt %(count)s Teilnehmer in das Hauptturnier ein."
+
+#, python-format
+msgid "The main stage starts directly with %(count)s ready participants."
+msgstr "Das Hauptturnier startet direkt mit %(count)s bereiten Teilnehmern."
+
+msgid "FlatOut 2: The top 3 of each heat qualify for the next round."
+msgstr "FlatOut 2: Top 3 je Heat qualifizieren sich jeweils für die nächste Runde."
+
+msgid ""
+"FFA Single Elimination: The qualifiers per heat are derived automatically"
+" from the heat distribution of the following round."
+msgstr ""
+"FFA Single Elimination: Die Qualifikanten je Heat werden automatisch aus "
+"der Heat-Verteilung der Folgerunde abgeleitet."
+
+msgid "Preliminary round preview:"
+msgstr "Vorrunden-Preview:"
+
+#, python-format
+msgid ""
+"Preliminary round %(round_no)s: %(match_count)s heats with up to "
+"%(max_heat_size)s participants"
+msgstr ""
+"Vorrunde %(round_no)s: %(match_count)s Heats mit bis zu %(max_heat_size)s"
+" Teilnehmern"
+
+msgid "Main stage preview:"
+msgstr "Vorschau Hauptturnier:"
+
+#, python-format
+msgid ""
+"Main stage round %(round_no)s: %(match_count)s heats with up to "
+"%(max_heat_size)s participants"
+msgstr ""
+"Hauptturnier Runde %(round_no)s: %(match_count)s Heats mit bis zu "
+"%(max_heat_size)s Teilnehmern"
+
+#, python-format
+msgid "%(count)s preliminary round matches in the current preview"
+msgstr "%(count)s Vorrunden-Matches im aktuellen Preview"
+
+#, python-format
+msgid "%(count)s main stage matches in the current preview"
+msgstr "%(count)s Matches im Hauptturnier im aktuellen Preview"
+
+#, python-format
+msgid "Current generation basis: %(count)s ready participants"
+msgstr "Aktuelle Generierungsbasis: %(count)s bereite Teilnehmer"
+
+msgid ""
+"Fewer than 2 ready participants: matches can only be generated from 2 "
+"onwards."
+msgstr "Noch keine 2 bereiten Teilnehmer: Matches lassen sich erst ab 2 erzeugen."
+
+msgid ""
+"With the current number of ready participants, no preliminary round is "
+"needed. The main stage is generated directly, an existing preliminary "
+"round is skipped."
+msgstr ""
+"Mit der aktuellen Anzahl bereiter Teilnehmer ist keine Vorrunde nötig. "
+"Das Hauptturnier wird direkt erzeugt, eine angelegte Vorrunde "
+"übersprungen."
+
+msgid ""
+"With the current number of ready participants, a preliminary round would "
+"be needed. Without a preliminary round, the later generation of the main "
+"stage would be blocked."
+msgstr ""
+"Mit der aktuellen Anzahl bereiter Teilnehmer wäre eine Vorrunde nötig. "
+"Ohne Vorrunde würde die spätere Generierung des Hauptturniers blockieren."
+
+#, python-format
+msgid ""
+"Swiss preliminary round: threshold %(threshold)s/%(threshold)s, "
+"%(round_count)s rounds, qualification top %(size)s overall"
+msgstr ""
+"Swiss-Vorrunde: Schwelle %(threshold)s/%(threshold)s, %(round_count)s "
+"Runden, Qualifikation Top %(size)s insgesamt"
+
+#, python-format
+msgid "Participant basis: %(basis)s"
+msgstr "Teilnehmerbasis: %(basis)s"
+
+#, python-format
+msgid "Main stage size: %(size)s"
+msgstr "Größe des Hauptturniers: %(size)s"
+
+#, python-format
+msgid "Top %(top_n)s per group -> %(size)s for the main stage"
+msgstr "Top %(top_n)s pro Gruppe -> %(size)s für das Hauptturnier"
+
+msgid "Please select a Swiss threshold."
+msgstr "Bitte eine Swiss-Schwelle auswählen."
+
+msgid "No group distribution available."
+msgstr "Keine Gruppenverteilung verfügbar."
+
+#, python-format
+msgid "%(count)s groups of %(size)s"
+msgstr "%(count)s Gruppen à %(size)s"
+
+#, python-format
+msgid "Actual distribution: %(parts)s"
+msgstr "Konkrete Verteilung: %(parts)s"
+
+#, python-format
+msgid "Round %(round_no)s: %(match_count)s matches"
+msgstr "Runde %(round_no)s: %(match_count)s Matches"
+
+#, python-format
+msgid "Global round view: %(parts)s"
+msgstr "Globale Rundensicht: %(parts)s"
+
+msgid "Strategy: expert option with manual group count"
+msgstr "Strategie: Expertenoption mit manueller Gruppenzahl"
+
+msgid ""
+"Strategy: recommended default, preferably 8 groups / top 2 for a main "
+"stage with 16 slots"
+msgstr ""
+"Strategie: Empfohlener Standard, bevorzugt 8 Gruppen / Top 2 bei einem "
+"Hauptturnier mit 16 Plätzen"
+
+msgid ""
+"On generation, these become actual group stages such as \"Preliminary "
+"round group A\", \"Preliminary round group B\" etc."
+msgstr ""
+"Beim Erzeugen werden daraus echte Gruppenphasen wie \"Vorrunde Gruppe "
+"A\", \"Vorrunde Gruppe B\" usw."
+
+#, python-format
+msgid "Qualification: top %(top_n)s per group -> %(size)s for the main stage"
+msgstr "Qualifikation: Top %(top_n)s pro Gruppe -> %(size)s für das Hauptturnier"
+
+msgid "Review"
+msgstr "Prüfen"
+
+msgid "The stage builder only works on tournaments without existing stages."
+msgstr "Der Turnierplaner arbeitet nur auf Turnieren ohne vorhandene Phasen."
+
+msgid "Current stage builder preview"
+msgstr "Aktuelle Vorschau des Turnierplaners"
+
+#, python-format
+msgid "%(count)s matches have been generated."
+msgstr "%(count)s Matches wurden erzeugt."
+
+#, python-format
+msgid "Invalid start time for round %(round_no)s."
+msgstr "Ungültiger Startzeitpunkt für Runde %(round_no)s."
+
+#, python-format
+msgid "%(value)s (not found)"
+msgstr "%(value)s (nicht gefunden)"
+
+msgid "No categories exist yet. Please create a category first."
+msgstr "Es existieren noch keine Kategorien. Bitte zuerst eine Kategorie anlegen."
+
+msgid "Show explanation"
+msgstr "Erklärung anzeigen"
+
+msgid "The most important master data for the tournament."
+msgstr "Die wichtigsten Stammdaten für das Turnier."
+
+msgid ""
+"URL part of the tournament. Cannot be changed after creation, so that "
+"existing links (e.g. in Discord) remain valid."
+msgstr ""
+"URL-Teil des Turniers. Lässt sich nach dem Anlegen nicht mehr ändern, "
+"damit bestehende Links (z. B. in Discord) gültig bleiben."
+
+msgid ""
+"Unique URL part of the tournament, for example cs2-5on5. Cannot be "
+"changed after creation."
+msgstr ""
+"Eindeutiger URL-Teil des Turniers, zum Beispiel cs2-5on5. Lässt sich nach"
+" dem Anlegen nicht mehr ändern."
+
+msgid "Visible main title of the tournament."
+msgstr "Sichtbarer Haupttitel des Turniers."
+
+msgid "Optional subtitle, for example mode, skill bracket or note."
+msgstr "Optionaler Untertitel, zum Beispiel Modus, Skill-Bracket oder Hinweis."
+
+msgid "Category for sorting and display in the user view."
+msgstr "Kategorie für Sortierung und Darstellung in der User-Ansicht."
+
+msgid "Game or discipline, for example CS2, Valorant or FIFA."
+msgstr "Spiel oder Disziplin, zum Beispiel CS2, Valorant oder FIFA."
+
+msgid ""
+"If active, the tournament is visible and directly accessible in the user "
+"UI. If disabled, it is completely hidden from regular users."
+msgstr ""
+"Wenn aktiv, ist das Turnier in der User-UI sichtbar und direkt aufrufbar."
+" Wenn deaktiviert, ist es für normale User komplett verborgen."
+
+msgid "Logos, sponsoring and rules display for the frontend."
+msgstr "Logos, Sponsoring und Regelanzeige für das Frontend."
+
+msgid "Tournament logos are managed via Logos > Tournament logos."
+msgstr "Turnierlogos werden über Logos > Turnierlogos verwaltet."
+
+msgid ""
+"If active, \"Sponsored by\" with the sponsor logo is shown below the "
+"title in the user view."
+msgstr ""
+"Wenn aktiv, wird unter dem Titel in der User-Ansicht Sponsored by mit "
+"Sponsor-Logo angezeigt."
+
+msgid "Sponsor logos are managed via Logos > Tournament sponsor logos."
+msgstr "Sponsor-Logos werden über Logos > Turnier-Sponsor-Logos verwaltet."
+
+msgid ""
+"Optional rule template for displaying the tournament rules in the "
+"frontend."
+msgstr "Optionales Regelvorlage für die Anzeige der Turnierregeln im Frontend."
+
+msgid "Game mode, registration logic and admin responsibilities."
+msgstr "Spielmodus, Registrierungslogik und Admin-Zuständigkeiten."
+
+msgid "Basic mode of the tournament: duel or FFA."
+msgstr "Grundmodus des Turniers: Duel oder FFA."
+
+msgid ""
+"Defines whether solo participation, the team captain flow or mixed "
+"registration is used."
+msgstr ""
+"Legt fest, ob Solo-Teilnahme, Team-Captain-Flow oder gemischte "
+"Registrierung genutzt wird."
+
+msgid ""
+"Team size per team. For solo, 1 is set automatically, otherwise choose 1 "
+"to 20."
+msgstr ""
+"Teamgröße pro Team. Bei solo wird automatisch 1 gesetzt, sonst wähle 1 "
+"bis 20."
+
+msgid "Additional substitutes per team. For solo, 0 is set automatically."
+msgstr "Zusätzliche Ersatzspieler pro Team. Bei solo wird automatisch 0 gesetzt."
+
+msgid "Maximum number of participants or teams in this tournament."
+msgstr "Maximale Anzahl Teilnehmer oder Teams in diesem Turnier."
+
+msgid ""
+"How many coins a single tournament registration costs. For team "
+"tournaments, the \"Who pays\" setting also applies."
+msgstr ""
+"Wie viele Coins eine einzelne Turnieranmeldung kostet. Bei Teamturnieren "
+"greift zusätzlich die Einstellung Wer zahlt."
+
+msgid ""
+"Defines until when coins are refunded on deregistration. For round 1, "
+"refunds only end once all matches of the first round are completed."
+msgstr ""
+"Legt fest, bis wann Coins bei einer Abmeldung zurückgegeben werden. Bei "
+"Runde 1 endet die Rückgabe erst, wenn alle Matches der ersten Runde "
+"abgeschlossen sind."
+
+msgid ""
+"For team tournaments: only the captain pays, or each team member "
+"separately."
+msgstr "Bei Teamturnieren: zahlt nur der Captain oder jedes Teammitglied separat."
+
+msgid ""
+"Responsible tournament admins. Only users with the matching permission "
+"are available."
+msgstr ""
+"Zuständige Turnier-Admins. Nur User mit der passenden Permission sind "
+"verfügbar."
+
+msgid "Allowed combinations"
+msgstr "Erlaubte Kombinationen"
+
+msgid "Single players, teams (managed by captain), complete teams only, mixed"
+msgstr "Einzelspieler, Teams (Captain verwaltet), nur fertige Teams, gemischt"
+
+msgid "Duel stage types"
+msgstr "Duell-Phasentypen"
+
+msgid ""
+"Single Elimination, Double Elimination, Double Elimination + Double Grand"
+" Final, Round Robin Groups, League, Swiss"
+msgstr ""
+"Single Elimination, Double Elimination, Double Elimination + Double Grand"
+" Final, Round Robin Groups, Liga, Swiss"
+
+msgid "FFA stage types"
+msgstr "FFA-Phasentypen"
+
+msgid "Start, registration, roster lock and check-in."
+msgstr "Start, Registrierung, Roster-Lock und Check-in."
+
+msgid "Planned tournament start. Used for display and scheduling."
+msgstr "Geplanter Turnierstart. Wird für Anzeige und Scheduling genutzt."
+
+msgid "New registrations are allowed until this point in time."
+msgstr "Bis zu diesem Zeitpunkt sind neue Registrierungen erlaubt."
+
+msgid "From this point on, team rosters can no longer be changed."
+msgstr "Ab diesem Zeitpunkt sind Team-Kader nicht mehr änderbar."
+
+msgid "Start of the check-in window. Checking in is possible only from then on."
+msgstr "Start des Check-in-Fensters. Erst ab dann kann eingecheckt werden."
+
+msgid ""
+"End of the check-in window. Afterwards an admin decides about missing "
+"check-ins."
+msgstr ""
+"Ende des Check-in-Fensters. Danach entscheidet Admin über fehlenden "
+"Check-in."
+
+msgid "If active, eligible users can register."
+msgstr "Wenn aktiv, können sich berechtigte User registrieren."
+
+msgid "Select admins"
+msgstr "Admins auswählen"
+
+msgid "1 admin selected"
+msgstr "1 Admin ausgewählt"
+
+msgid "admins selected"
+msgstr "Admins ausgewählt"
+
+msgid ""
+"Note: For FFA, solo and team registrations are allowed. For solo, the "
+"team size is automatically fixed to 1 and substitutes to 0."
+msgstr ""
+"Hinweis: Bei FFA sind Solo- und Team-Registrierungen erlaubt. Bei solo "
+"wird Teamgröße automatisch auf 1 fixiert und Ersatzspieler auf 0."
+
+msgid ""
+"Note: For duel, solo and team registrations are allowed. For solo, the "
+"team size is automatically fixed to 1 and substitutes to 0."
+msgstr ""
+"Hinweis: Bei Duel sind Solo- und Team-Registrierungen erlaubt. Bei solo "
+"wird Teamgröße automatisch auf 1 fixiert und Ersatzspieler auf 0."
+
+msgid "Create tournament"
+msgstr "Turnier erstellen"
+
+msgid ""
+"Define master data, branding, format and timetable in one clean admin "
+"flow."
+msgstr ""
+"Lege Stammdaten, Branding, Format und Zeitplan in einem sauberen Admin-"
+"Flow fest."
+
+msgid "New"
+msgstr "Neu"
+
+msgid "No tournaments exist."
+msgstr "Keine Turniere vorhanden."
+
+#, python-format
+msgid "%(num)s scheduled round"
+msgid_plural "%(num)s scheduled rounds"
+msgstr[0] "%(num)s geplante Runde"
+msgstr[1] "%(num)s geplante Runden"
+
+#, python-format
+msgid "%(num)s tournament"
+msgid_plural "%(num)s tournaments"
+msgstr[0] "%(num)s Turnier"
+msgstr[1] "%(num)s Turniere"
+
+#, python-format
+msgid "%(num)s day"
+msgid_plural "%(num)s days"
+msgstr[0] "%(num)s Tag"
+msgstr[1] "%(num)s Tage"
+
+#, python-format
+msgid "%(num)s match without time"
+msgid_plural "%(num)s matches without time"
+msgstr[0] "%(num)s Match ohne Zeit"
+msgstr[1] "%(num)s Matches ohne Zeit"
+
+msgid "All days"
+msgstr "Alle Tage"
+
+msgid "Today"
+msgstr "Heute"
+
+#, python-format
+msgid "%(num)s round"
+msgid_plural "%(num)s rounds"
+msgstr[0] "%(num)s Runde"
+msgstr[1] "%(num)s Runden"
+
+msgid "Tournament"
+msgstr "Turnier"
+
+msgid "Stage"
+msgstr "Phase"
+
+msgid "Round"
+msgstr "Runde"
+
+msgid "No scheduled rounds on this day."
+msgstr "Keine geplanten Runden an diesem Tag."
+
+msgid "No scheduled rounds exist."
+msgstr "Keine geplanten Runden vorhanden."
+
+msgid "Matches without scheduling"
+msgstr "Matches ohne Zeitplanung"
+
+msgid ""
+"Matches have been generated for these tournaments, but without a start "
+"time. You set the times when generating the stage."
+msgstr ""
+"Für diese Turniere sind Matches erzeugt, aber ohne Startzeit. Die Zeiten "
+"legst du beim Erzeugen der Phase fest."
+
+msgid "Matches without time"
+msgstr "Matches ohne Zeit"
+
+msgid "Scheduled rounds"
+msgstr "Geplante Runden"
+
+msgid "Edit tournament"
+msgstr "Turnier bearbeiten"
+
+msgid ""
+"Adjust visibility, branding, tournament format and scheduling without "
+"losing sight of the overall structure."
+msgstr ""
+"Passe Sichtbarkeit, Branding, Turnierformat und Scheduling an, ohne die "
+"Gesamtstruktur aus dem Blick zu verlieren."
+
+msgid "Registration type"
+msgstr "Registrierung"
+
+msgid "Participant limit"
+msgstr "Teilnehmerlimit"
+
+#, python-format
+msgid ""
+"Changing the mode deletes the existing stages (%(count)s) including their"
+" matches. Continue?"
+msgstr ""
+"Beim Moduswechsel werden die vorhandenen Phasen (%(count)s) samt Matches "
+"gelöscht. Fortfahren?"
+
+msgid "Go live"
+msgstr "Live schalten"
+
+msgid ""
+"Cancel the tournament? All participants get their coins back. This cannot"
+" be undone."
+msgstr ""
+"Turnier absagen? Alle Teilnehmer bekommen ihre Coins zurück. Das lässt "
+"sich nicht rückgängig machen."
+
+msgid "Cancel tournament"
+msgstr "Turnier absagen"
+
+msgid "Back to draft"
+msgstr "Zurück zum Entwurf"
+
+msgid "Complete the tournament? Afterwards, results can no longer be changed."
+msgstr "Turnier abschließen? Danach lassen sich keine Ergebnisse mehr ändern."
+
+#, python-format
+msgid "%(num)s match still open."
+msgid_plural "%(num)s matches still open."
+msgstr[0] "Noch %(num)s Match offen."
+msgstr[1] "Noch %(num)s Matches offen."
+
+msgid "Complete"
+msgstr "Abschließen"
+
+msgid ""
+"Delete the tournament permanently? Stages, participants, matches and "
+"results will be lost."
+msgstr ""
+"Turnier endgültig löschen? Phasen, Teilnehmer, Matches und Ergebnisse "
+"gehen verloren."
+
+msgid "Stages"
+msgstr "Phasen"
+
+msgid "Prizes"
+msgstr "Preise"
+
+msgid "Categories control sorting and grouping of tournaments."
+msgstr "Kategorien steuern Sortierung und Gruppierung der Turniere."
+
+msgid "Internal and visible category name for the tournament overview."
+msgstr "Interner und sichtbarer Kategoriename für die Turnierübersicht."
+
+msgid ""
+"Categories control grouping and sorting of tournaments in the admin and "
+"frontend."
+msgstr ""
+"Kategorien steuern Gruppierung und Sortierung der Turniere im Admin und "
+"Frontend."
+
+msgid ""
+"Global coin settings, ticket category values and manual corrections per "
+"user."
+msgstr ""
+"Globale Coin-Einstellungen, Ticket-Kategorie-Werte und manuelle "
+"Korrekturen pro User."
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Ticket categories with their own value"
+msgstr "Ticket-Kategorien mit eigenem Wert"
+
+msgid "Basic rules"
+msgstr "Grundregeln"
+
+msgid ""
+"Enables coins globally and defines how many coins a ticket grants by "
+"default. Category values override the default. Multiple tickets do not "
+"stack."
+msgstr ""
+"Aktiviert Coins global und legt fest, wie viele Coins ein Ticket "
+"standardmäßig verleiht. Kategorie-Werte überschreiben den Default. "
+"Mehrere Tickets stapeln sich nicht."
+
+msgid ""
+"If disabled, coins are invisible to admins and players and are not "
+"checked on registration."
+msgstr ""
+"Wenn ausgeschaltet, sind Coins für Admins und Spieler unsichtbar und "
+"werden bei Anmeldungen nicht geprüft."
+
+msgid "Applies to every ticket whose category has no value of its own below."
+msgstr "Gilt für jedes Ticket, dessen Kategorie unten keinen eigenen Wert hat."
+
+msgid "No ticket categories exist."
+msgstr "Keine Ticket-Kategorien vorhanden."
+
+msgid "Correction for user"
+msgstr "Korrektur für Benutzer"
+
+msgid ""
+"Search for a user and correct their coin account manually. The basis from"
+" tickets remains separate."
+msgstr ""
+"Suche einen User und korrigiere sein Coin-Konto manuell. Die Basis aus "
+"Tickets bleibt davon getrennt."
+
+msgid "Search user"
+msgstr "Benutzer suchen"
+
+msgid "Enter screen name"
+msgstr "Screen-Name eingeben"
+
+msgid "No matching user found."
+msgstr "Kein passender Benutzer gefunden."
+
+msgid "Ticket basis"
+msgstr "Ticketbasis"
+
+msgid "Manual"
+msgstr "Manuell"
+
+msgid "Available"
+msgstr "Verfügbar"
+
+msgid "Credit coins manually. Use only one of the two fields."
+msgstr "Coins manuell gutschreiben. Nur eines der beiden Felder verwenden."
+
+msgid "Deduct coins manually. Use only one of the two fields."
+msgstr "Coins manuell abziehen. Nur eines der beiden Felder verwenden."
+
+msgid "Optional short reason for the manual correction."
+msgstr "Optionaler kurzer Grund für die manuelle Korrektur."
+
+msgid "Adjust coins"
+msgstr "Coins anpassen"
+
+msgid "Recent transactions"
+msgstr "Letzte Buchungen"
+
+msgid "Kind"
+msgstr "Art"
+
+msgid "Remark"
+msgstr "Notiz"
+
+msgid "Manual correction"
+msgstr "Manuelle Korrektur"
+
+msgid "Tournament logos"
+msgstr "Turnierlogos"
+
+msgid "Tournament sponsor logos"
+msgstr "Turnier-Sponsor-Logos"
+
+msgid "Upload sponsor logo"
+msgstr "Sponsor-Logo hochladen"
+
+msgid "These logos appear as a banner below the title in sponsored tournaments."
+msgstr ""
+"Diese Logos erscheinen in gesponserten Turnieren als Banner unter dem "
+"Titel."
+
+msgid "PNG, JPG or WEBP. For banners, a wide, transparent variant makes sense."
+msgstr ""
+"PNG, JPG oder WEBP. Für Banner ist eine breite, transparente Variante "
+"sinnvoll."
+
+msgid "Internal label for the selection in the tournament form."
+msgstr "Interne Bezeichnung für die Auswahl im Turnierformular."
+
+msgid ""
+"Optional link that is opened in the user view when clicking the sponsor "
+"logo."
+msgstr ""
+"Optionaler Link, der in der User-Ansicht beim Klick auf das Sponsor-Logo "
+"geöffnet wird."
+
+msgid ""
+"Recommended as a banner logo with a transparent background. The user view"
+" uses max-height 1.4em."
+msgstr ""
+"Empfohlen als Banner-Logo mit transparenter Fläche. In der User-Ansicht "
+"wird max-height 1.4em verwendet."
+
+msgid ""
+"Newly uploaded sponsor logos are also available for selection system-wide"
+" in other parties and brands."
+msgstr ""
+"Neu hochgeladene Sponsor-Logos stehen systemweit auch in anderen Partys "
+"und Brands zur Auswahl bereit."
+
+msgid ""
+"These banners are available to sponsored tournaments, including an "
+"optional sponsor link."
+msgstr ""
+"Diese Banner stehen gesponserten Turnieren inklusive optionalem Sponsor-"
+"Link zur Verfügung."
+
+msgid "this party"
+msgstr "diese Party"
+
+msgid "all parties"
+msgstr "alle Partys"
+
+msgid "Are you sure you want to delete this sponsor logo?"
+msgstr "Bist du sicher, dass du dieses Sponsorlogo löschen willst?"
+
+msgid "No sponsor logos exist."
+msgstr "Keine Sponsor-Logos vorhanden."
+
+msgid "Edit sponsor logo"
+msgstr "Sponsor-Logo bearbeiten"
+
+msgid ""
+"Maintain the label and target URL of the sponsor logo with a visible "
+"banner preview."
+msgstr ""
+"Pflege Bezeichnung und Ziel-URL des Sponsor-Logos mit sichtbarer Banner-"
+"Vorschau."
+
+msgid "Internal label of the sponsor logo for the selection in tournament forms."
+msgstr ""
+"Interne Bezeichnung des Sponsor-Logos für die Auswahl in "
+"Turnierformularen."
+
+msgid ""
+"Optional link that is opened in the frontend when clicking the sponsor "
+"logo."
+msgstr ""
+"Optionaler Link, der beim Klick auf das Sponsor-Logo im Frontend geöffnet"
+" wird."
+
+msgid "Upload tournament logo"
+msgstr "Turnierlogo hochladen"
+
+msgid ""
+"Manage the selectable tournament logos for the tournament wizard and the "
+"edit form here."
+msgstr ""
+"Verwalte hier auswählbare Turnierlogos für Turnier-Assistent und "
+"Bearbeiten-Formular."
+
+msgid ""
+"PNG, JPG or WEBP. The asset is offered as a tournament logo in the admin "
+"and user UI."
+msgstr ""
+"PNG, JPG oder WEBP. Das Asset wird in der Admin- und User-UI als "
+"Turnierlogo angeboten."
+
+msgid ""
+"Newly uploaded tournament logos are also available for selection system-"
+"wide in other parties and brands."
+msgstr ""
+"Neu hochgeladene Turnierlogos stehen systemweit auch in anderen Partys "
+"und Brands zur Auswahl bereit."
+
+msgid "All logos maintained here can be assigned to tournaments centrally."
+msgstr "Alle hier gepflegten Logos können Turnieren zentral zugewiesen werden."
+
+msgid "Are you sure you want to delete this tournament logo?"
+msgstr "Bist du sicher, dass du dieses Turnierlogo löschen willst?"
+
+msgid "No tournament logos exist."
+msgstr "Keine Turnierlogos vorhanden."
+
+msgid "Edit tournament logo"
+msgstr "Turnierlogo bearbeiten"
+
+msgid ""
+"Maintain the label of the tournament logo and check the preview directly "
+"in context."
+msgstr ""
+"Pflege die Bezeichnung des Turnierlogos und prüfe die Vorschau direkt im "
+"Kontext."
+
+msgid "Internal label of the logo for the selection in tournament forms."
+msgstr "Interne Bezeichnung des Logos für die Auswahl in Turnierformularen."
+
+msgid "Current result"
+msgstr "Aktuelles Ergebnis"
+
+msgid "Bye"
+msgstr "Freilos"
+
+msgid "Winner"
+msgstr "Gewinner"
+
+msgid "Previous match"
+msgstr "Vorheriges Match"
+
+msgid "Next match"
+msgstr "Nächstes Match"
+
+msgid "Match status, slot lineup and admin interventions for this single match."
+msgstr ""
+"Match-Status, Slot-Besetzung und Admin-Eingriffe für dieses einzelne "
+"Match."
+
+msgid "Match no."
+msgstr "Match-Nr."
+
+msgid "Slot overview"
+msgstr "Slotübersicht"
+
+msgid "Overview of the current lineup and result status of this match."
+msgstr "Aktuelle Besetzung und Ergebnisstatus dieses Matches im Überblick."
+
+msgid "Assigned automatically"
+msgstr "Automatisch zugewiesen"
+
+msgid "Manually manageable"
+msgstr "Manuell verwaltbar"
+
+msgid "Points"
+msgstr "Punkte"
+
+msgid "Won"
+msgstr "Sieger"
+
+msgid "Rank"
+msgstr "Rang"
+
+msgid "FlatOut 2 setup"
+msgstr "FlatOut 2 Setup"
+
+msgid "Host selection for this match and the race setup of the current round."
+msgstr "Host-Auswahl für dieses Match und das Rennen-Setup der aktuellen Runde."
+
+msgid "Important:"
+msgstr "Wichtig:"
+
+msgid "The top 3 of each heat qualify for the next round."
+msgstr "Top 3 qualifizieren sich pro Heat für die nächste Runde."
+
+msgid ""
+"The selected host receives a separate notification with the race data of "
+"this round."
+msgstr ""
+"Der gewählte Host bekommt eine eigene Benachrichtigung mit den Renn-Daten"
+" dieser Runde."
+
+msgid "Please choose"
+msgstr "Bitte wählen"
+
+msgid "Save host"
+msgstr "Host speichern"
+
+msgid "Race"
+msgstr "Rennen"
+
+msgid "Track"
+msgstr "Strecke"
+
+msgid "Vehicle"
+msgstr "Fahrzeug"
+
+msgid "No race setup has been stored for this round yet."
+msgstr "Fur diese Runde ist noch kein Rennen-Setup hinterlegt."
+
+msgid "Slot lineup"
+msgstr "Slot-Besetzung"
+
+msgid ""
+"Only slots without a feeder link can be edited manually. Feeder slots are"
+" filled automatically from previous matches."
+msgstr ""
+"Nur Slots ohne Feeder-Verknüpfung sind manuell editierbar. Feeder-Slots "
+"werden automatisch aus vorherigen Matches befüllt."
+
+msgid ""
+"Here you can correct open or manually managed slots and optionally add a "
+"comment."
+msgstr ""
+"Hier kannst du offene oder manuell verwaltete Slots korrigieren und "
+"optional kommentieren."
+
+msgid "Hint"
+msgstr "Hinweis"
+
+msgid "Bye / open"
+msgstr "Freilos / offen"
+
+msgid "Comment (optional)"
+msgstr "Kommentar (optional)"
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "Correct result"
+msgstr "Ergebnis korrigieren"
+
+msgid "Resolve dispute: enter result"
+msgstr "Streitfall lösen: Ergebnis eintragen"
+
+msgid "Submit result"
+msgstr "Ergebnis übermitteln"
+
+msgid ""
+"Sets or overrides a match result. For FlatOut 2, the total points per "
+"participant are recorded; the match ranking is calculated automatically "
+"from them."
+msgstr ""
+"Setzt oder überschreibt ein Match-Ergebnis. Für FlatOut 2 wird die "
+"Gesamtpunktzahl pro Teilnehmer erfasst; daraus wird das Match-Ranking "
+"automatisch berechnet."
+
+msgid ""
+"Sets or overrides a match result. For FFA scoring stages, in-game "
+"placement and kills are recorded per slot. Tournament points are derived "
+"automatically from the stage scheme."
+msgstr ""
+"Setzt oder überschreibt ein Match-Ergebnis. Bei FFA-Scoring-Phasen werden"
+" Ingame-Platz und Kills pro Slot erfasst. Turnierpunkte entstehen "
+"automatisch aus dem Phasenschema."
+
+msgid "Sets or overrides a match result for this duel."
+msgstr "Setzt oder überschreibt ein Match-Ergebnis für dieses Duell."
+
+msgid "Score for the left side of this match."
+msgstr "Punktestand für die linke Seite dieses Matches."
+
+msgid "Score for the right side of this match."
+msgstr "Punktestand für die rechte Seite dieses Matches."
+
+msgid "In-game placement"
+msgstr "Ingame-Platz"
+
+msgid ""
+"Required when an existing result is corrected. The comment serves as an "
+"audit note in the history."
+msgstr ""
+"Pflicht, wenn ein bestehendes Ergebnis korrigiert wird. Der Kommentar "
+"dient als Audit-Hinweis im Verlauf."
+
+msgid "Required when correcting an existing result"
+msgstr "Pflicht bei Korrektur eines bestehenden Ergebnisses"
+
+msgid "Delete result"
+msgstr "Ergebnis löschen"
+
+msgid ""
+"Removes this result again. Automatically generated follow-up results are "
+"removed as well; manually reported follow-up results block the operation."
+msgstr ""
+"Entfernt dieses Ergebnis wieder. Automatisch erzeugte Folge-Ergebnisse "
+"werden ebenfalls entfernt, manuell gemeldete Folge-Ergebnisse blockieren "
+"den Vorgang."
+
+msgid "Really delete the saved result?"
+msgstr "Gespeichertes Ergebnis wirklich löschen?"
+
+msgid ""
+"Useful to revert automatically generated bye results or erroneous admin "
+"input."
+msgstr ""
+"Nützlich, um automatisch erzeugte Freilos-Ergebnisse oder fehlerhafte "
+"Admin-Eingaben zurückzunehmen."
+
+msgid "Set walkover win"
+msgstr "Kampflosen Sieg setzen"
+
+msgid ""
+"A walkover win means that one side wins without a match being played, for"
+" example on a no-show. A comment is mandatory."
+msgstr ""
+"Ein kampfloser Sieg bedeutet, dass eine Seite ohne gespieltes Match "
+"gewinnt, zum Beispiel bei Nichtantritt. Ein Kommentar ist Pflicht."
+
+msgid "Choose the slot that should receive the walkover win."
+msgstr "Wähle den Slot, der den kampflosen Sieg erhalten soll."
+
+msgid "Required field for the documented reason of the walkover win."
+msgstr "Pflichtfeld für den dokumentierten Grund des kampflosen Siegs."
+
+msgid "Save walkover win"
+msgstr "Kampflosen Sieg speichern"
+
+msgid "More actions: reschedule, open dispute"
+msgstr "Weitere Aktionen: neu ansetzen, Streitfall eröffnen"
+
+msgid "Reschedule"
+msgstr "Neu ansetzen"
+
+msgid ""
+"Sets a new start time for the match. The change is logged as an admin "
+"action."
+msgstr ""
+"Legt eine neue Startzeit für das Match fest. Die Änderung wird als Admin-"
+"Aktion protokolliert."
+
+msgid "New scheduled start time for the match."
+msgstr "Neue geplante Startzeit für das Match."
+
+msgid "Required comment that records the reason for the rescheduling."
+msgstr "Pflichtkommentar, der den Grund für die Neuansetzung festhält."
+
+msgid "Save rescheduling"
+msgstr "Neuansetzung speichern"
+
+msgid "Open dispute"
+msgstr "Streitfall eröffnen"
+
+msgid ""
+"Opens a dispute for this match administratively. Reason code and comment "
+"are logged."
+msgstr ""
+"Öffnet administrativ einen Streitfall für dieses Match. Begründungscode "
+"und Kommentar werden protokolliert."
+
+msgid "Choose the matching administrative reason code for the dispute."
+msgstr "Wähle den passenden administrativen Grundcode für den Streitfall."
+
+msgid "Required field for the human-readable reason of the dispute."
+msgstr "Pflichtfeld für die menschlich lesbare Begründung des Streitfalls."
+
+msgid "Save dispute"
+msgstr "Streitfall speichern"
+
+msgid "Back to participants"
+msgstr "Zurück zu Teilnehmern"
+
+msgid "Manage team details, roles and admin actions centrally in one place."
+msgstr "Teamdetails, Rollen und Admin-Aktionen zentral an einer Stelle verwalten."
+
+msgid "Manage participant status and admin actions centrally in one place."
+msgstr "Teilnehmerstatus und Admin-Aktionen zentral an einer Stelle verwalten."
+
+msgid "Team captain"
+msgstr "Teamkapitän"
+
+msgid "Deregistered"
+msgstr "Abgemeldet"
+
+msgid ""
+"This participant is no longer in the tournament. The details remain "
+"visible for traceability."
+msgstr ""
+"Dieser Teilnehmer ist nicht mehr im Turnier. Die Angaben bleiben zur "
+"Nachverfolgung sichtbar."
+
+msgid "Team members"
+msgstr "Teammitglieder"
+
+msgid "Manage team captain, players and substitutes properly."
+msgstr "Teamkapitän, Player und Ersatzspieler sauber verwalten."
+
+msgid "Currently in team"
+msgstr "Aktuell im Team"
+
+msgid "Make team captain"
+msgstr "Zu Teamkapitän machen"
+
+msgid "Are you sure you want to remove this team member?"
+msgstr "Bist du sicher, dass du dieses Teammitglied entfernen willst?"
+
+msgid "No action"
+msgstr "Keine Aktion"
+
+msgid "No team members exist."
+msgstr "Keine Teammitglieder vorhanden."
+
+msgid "Add player"
+msgstr "Player hinzufügen"
+
+msgid "Adds a user directly to this team by their display name."
+msgstr "Fügt einen User direkt über seinen Anzeigenamen in dieses Team ein."
+
+msgid "Add a user to the team directly by display name."
+msgstr "User per Anzeigename direkt dem Team hinzufügen."
+
+msgid ""
+"Changes the administrative participant status of this entry directly in "
+"the tournament."
+msgstr ""
+"Ändert den administrativen Teilnehmerstatus dieses Eintrags direkt im "
+"Turnier."
+
+msgid "Adjust the participant status directly."
+msgstr "Teilnehmerstatus direkt anpassen."
+
+msgid "Update"
+msgstr "Aktualisieren"
+
+msgid "Disqualify"
+msgstr "Disqualifizieren"
+
+msgid "Reason code and comment are logged and used for audit and communication."
+msgstr ""
+"Begründungscode und Kommentar werden protokolliert und für Audit sowie "
+"Kommunikation verwendet."
+
+msgid "Select a reason code and add a comment for audit and communication."
+msgstr ""
+"Begründungscode auswählen und Kommentar für Audit und Kommunikation "
+"hinterlegen."
+
+msgid "Choose the administrative reason code for the disqualification."
+msgstr "Wähle den administrativen Grundcode für die Disqualifikation."
+
+msgid "Required reason for audit, team communication and later traceability."
+msgstr ""
+"Pflichtbegründung für Audit, Teamkommunikation und spätere "
+"Nachvollziehbarkeit."
+
+msgid "Remove participant"
+msgstr "Teilnehmer entfernen"
+
+msgid ""
+"Removes the participant from the tournament administratively. The comment"
+" is mandatory and remains visible in the history."
+msgstr ""
+"Entfernt den Teilnehmer administrativ aus dem Turnier. Der Kommentar ist "
+"Pflicht und bleibt im Verlauf sichtbar."
+
+msgid ""
+"Removes the participant from the tournament administratively and logs the"
+" comment."
+msgstr ""
+"Entfernt den Teilnehmer administrativ aus dem Turnier und protokolliert "
+"den Kommentar."
+
+msgid "Are you sure you want to remove this participant?"
+msgstr "Bist du sicher, dass du diesen Teilnehmer entfernen willst?"
+
+msgid "Required reason for the administrative removal from the tournament."
+msgstr "Pflichtbegründung für das administrative Entfernen aus dem Turnier."
+
+msgid "Add prize"
+msgstr "Preis hinzufügen"
+
+msgid "Back to prizes"
+msgstr "Zurück zu Preisen"
+
+msgid "Define placement, description and format of this prize in a clean editor."
+msgstr ""
+"Lege Platzierung, Beschreibung und Format dieses Preises in einem "
+"sauberen Editor fest."
+
+msgid "Prize definition"
+msgstr "Preisdefinition"
+
+msgid "Define placement, content and format of a prize."
+msgstr "Lege Platzierung, Inhalt und Format eines Preises fest."
+
+msgid "Numeric placement of this prize, e.g. 1 for place 1."
+msgstr "Numerische Platzierung dieses Preises, z. B. 1 für Platz 1."
+
+msgid "Choose whether the description is stored as HTML or Markdown."
+msgstr "Wähle, ob die Beschreibung als HTML oder Markdown gespeichert wird."
+
+msgid "Description of the prize. May contain money, hardware, vouchers or notes."
+msgstr ""
+"Inhaltliche Beschreibung des Preises. Kann Geld, Hardware, Gutscheine "
+"oder Hinweise enthalten."
+
+msgid "Edit prize"
+msgstr "Preis bearbeiten"
+
+msgid "Edit placement, description and format of this prize in a clean editor."
+msgstr ""
+"Bearbeite Platzierung, Beschreibung und Format dieses Preises in einem "
+"sauberen Editor."
+
+msgid "Create rule template"
+msgstr "Regelvorlage erstellen"
+
+msgid "Rules"
+msgstr "Regeln"
+
+msgid "Rule templates can later be assigned to multiple tournaments."
+msgstr "Regelvorlagen können später mehreren Turnieren zugewiesen werden."
+
+msgid "Template"
+msgstr "Vorlage"
+
+msgid "Visible title of the rule template."
+msgstr "Sichtbarer Titel des Regelvorlagen."
+
+msgid "Unique technical key for the selection in the tournament form."
+msgstr "Eindeutiger technischer Schlüssel für die Auswahl im Turnierformular."
+
+msgid "Choose whether the rules text is stored as HTML or Markdown."
+msgstr "Wähle, ob der Regeltext als HTML oder Markdown gespeichert wird."
+
+msgid "Complete rules text that is later shown in the frontend."
+msgstr "Vollständiger Regeltext, der später im Frontend angezeigt wird."
+
+msgid ""
+"Rule templates are assigned to tournaments centrally and control the "
+"visible rules page."
+msgstr ""
+"Regelvorlagen werden Turnieren zentral zugewiesen und steuern die "
+"sichtbare Regelseite."
+
+msgid "No rule templates exist."
+msgstr "Keine Regelvorlagen vorhanden."
+
+msgid "Edit rule template"
+msgstr "Regelvorlage bearbeiten"
+
+#, python-format
+msgid "%(checked_in)s of %(total)s participants checked in."
+msgstr "%(checked_in)s von %(total)s Teilnehmern eingecheckt."
+
+msgid ""
+"Only checked-in participants get into the matches; the rest are marked as"
+" \"Missed\"."
+msgstr ""
+"Nur Eingecheckte kommen in die Matches; die übrigen werden als „Verpasst“"
+" markiert."
+
+msgid "Type, name and participant source of this stage."
+msgstr "Typ, Name und Teilnehmerquelle dieser Phase."
+
+msgid ""
+"Defines the game system used to generate this stage (e.g. knockout "
+"bracket, Swiss or FFA heat). The selection is matched to the tournament "
+"mode and registration mode."
+msgstr ""
+"Legt fest, nach welchem Spielsystem diese Phase erzeugt wird (z. B. KO-"
+"Baum, Swiss oder FFA-Heat). Die Auswahl ist auf Turniermodus und "
+"Registrierungsmodus abgestimmt."
+
+msgid "Internal display name for this stage, e.g. group stage or final round."
+msgstr "Interner Anzeigename für diese Phase, z. B. Gruppenphase oder Finalrunde."
+
+msgid "Participant source for this stage"
+msgstr "Teilnehmerquelle für diese Phase"
+
+msgid ""
+"Defines whether the stage is filled from the complete tournament field or"
+" from qualifiers of previous stages."
+msgstr ""
+"Legt fest, ob die Phase aus dem kompletten Turnierfeld oder aus "
+"Qualifikanten vorheriger Phasen befüllt wird."
+
+msgid "Complete tournament field"
+msgstr "Komplettes Turnierfeld"
+
+msgid "Qualifiers from previous stages"
+msgstr "Qualifizierte aus vorherigen Phasen"
+
+msgid "Source stages (previous stages)"
+msgstr "Quellphasen (vorherige Phasen)"
+
+msgid ""
+"Here you choose from which already played stages participants advance "
+"into this stage."
+msgstr ""
+"Hier wählst du aus, aus welchen bereits gespielten Phasen Teilnehmer in "
+"diese Phase nachrücken."
+
+msgid "No previous stages available."
+msgstr "Keine vorherigen Phasen verfügbar."
+
+msgid "Qualification mode"
+msgstr "Qualifikationsmodus"
+
+msgid ""
+"Defines whether the best participants per source stage or, for round "
+"robin groups, per group are taken over."
+msgstr ""
+"Legt fest, ob die besten Teilnehmer pro Quellphase oder bei Round Robin "
+"Groups pro Gruppe übernommen werden."
+
+msgid "Top N per source stage"
+msgstr "Top N pro Quellphase"
+
+msgid "Top N per group"
+msgstr "Top N pro Gruppe"
+
+msgid ""
+"Specifies how many participants are taken over depending on the "
+"qualification mode. For round robin groups this can also be top N per "
+"group."
+msgstr ""
+"Gibt an, wie viele Teilnehmer je nach Qualifikationsmodus übernommen "
+"werden. Bei Round Robin Groups kann das auch Top N pro Gruppe sein."
+
+msgid "Rules, sizes and scheduling of this stage."
+msgstr "Regeln, Größen und Zeitplanung dieser Phase."
+
+msgid ""
+"Leave empty: everyone plays everyone (all rounds). A number generates "
+"only that many rounds – then not everyone plays each other. For League "
+"and Round Robin."
+msgstr ""
+"Leer lassen: jeder spielt gegen jeden (alle Runden). Eine Zahl erzeugt "
+"nur so viele Runden – dann spielen nicht alle gegeneinander. Für League "
+"und Round Robin."
+
+msgid ""
+"Decision threshold for Swiss. For 2/3/4: that many wins qualify, that "
+"many losses eliminate. The round count is derived automatically as 3/5/7."
+msgstr ""
+"Entscheidungsschwelle für Swiss. Bei 2/3/4 gilt jeweils: so viele Siege "
+"qualifizieren, so viele Niederlagen eliminieren. Die Rundenzahl wird "
+"daraus automatisch als 3/5/7 abgeleitet."
+
+msgid ""
+"Maximum number of participants per match. Relevant for FFA formats with "
+"multiple separate heats. For FlatOut 2, participants are assigned to "
+"matches manually, at most 8 per match."
+msgstr ""
+"Maximale Anzahl Teilnehmer pro Match. Relevant für FFA-Formate mit "
+"mehreren separaten Heats. Bei FlatOut 2 werden die Teilnehmer pro Match "
+"manuell zugewiesen, maximal 8 pro Match."
+
+msgid ""
+"FlatOut 2 uses manually prepared matches. Choose the maximum number of "
+"participants per match between 2 and 8."
+msgstr ""
+"FlatOut 2 verwendet manuell vorbereitete Matches. Wähle die maximale "
+"Teilnehmerzahl pro Match zwischen 2 und 8."
+
+msgid "Number of participants per group. Used for group formats."
+msgstr "Anzahl Teilnehmer pro Gruppe. Wird für Group-Formate verwendet."
+
+msgid ""
+"Points per in-game placement for this FFA format. For FFA Simple, the "
+"list is based on the tournament limit; for FFA Single Elimination and "
+"FlatOut 2, on the maximum match size. Each placement gets exactly one "
+"points value; 0 is allowed as well."
+msgstr ""
+"Punkte pro Ingame-Platz für dieses FFA-Format. Bei FFA Simple orientiert "
+"sich die Liste am Turnierlimit, bei FFA Single Elimination und FlatOut 2 "
+"an der maximalen Matchgröße. Jeder Platz bekommt genau einen Punktewert, "
+"auch 0 ist erlaubt."
+
+#, python-format
+msgid "%(count)s places are used."
+msgstr "Es werden %(count)s Plätze verwendet."
+
+msgid ""
+"Please set the relevant match or tournament size first so that the "
+"placement list can be generated."
+msgstr ""
+"Bitte zuerst die relevante Match- oder Turniergröße setzen, damit die "
+"Platzliste erzeugt werden kann."
+
+msgid ""
+"Without a suitable match or tournament size, no fixed placement scheme "
+"can be built."
+msgstr ""
+"Ohne passende Match- oder Turniergröße kann kein fixes Platzschema "
+"aufgebaut werden."
+
+msgid ""
+"How many tournament points each kill earns in this FFA format. 0 disables"
+" kill points completely."
+msgstr ""
+"Wie viele Turnierpunkte jeder Kill bei diesem FFA-Format bringt. 0 "
+"deaktiviert Killpunkte komplett."
+
+msgid ""
+"Planned duration of a single match in minutes. Used for automatic "
+"scheduling."
+msgstr ""
+"Geplante Dauer eines einzelnen Matches in Minuten. Dient zur "
+"automatischen Zeitplanung."
+
+msgid "Break between two rounds in minutes. Added to the automatic scheduling."
+msgstr ""
+"Pause zwischen zwei Runden in Minuten. Wird auf die automatische Planung "
+"addiert."
+
+msgid "Defines which team may report a match result."
+msgstr "Legt fest, welches Team ein Match-Ergebnis melden darf."
+
+msgid "Single Elimination: knockout bracket, one loss means elimination."
+msgstr "Single Elimination: KO-Baum, eine Niederlage bedeutet Ausscheiden."
+
+msgid "Double Elimination: Teams usually have two lives (upper/lower bracket)."
+msgstr ""
+"Double Elimination: Teams haben in der Regel zwei Leben (Upper/Lower-"
+"Bracket)."
+
+msgid ""
+"Double Elimination + Double Grand Final: like Double Elimination, with an"
+" optional second grand final on bracket reset."
+msgstr ""
+"Double Elimination + Double Grand Final: wie Double Elimination, mit "
+"optionalem zweitem Grand Final bei Bracket-Reset."
+
+msgid "Round Robin Groups: Everyone plays everyone within the groups."
+msgstr "Round Robin Groups: Jeder gegen jeden innerhalb der Gruppen."
+
+msgid "League: Everyone plays everyone across the league rounds."
+msgstr "League: Jeder gegen jeden über die Liga-Runden."
+
+msgid ""
+"Swiss: Several rounds without direct elimination, pairings based on the "
+"current standings."
+msgstr ""
+"Swiss: Mehrere Runden ohne direktes Ausscheiden, Paarungen nach laufender"
+" Wertung."
+
+msgid ""
+"FFA Simple: A single FFA match with all participants of this stage. In-"
+"game placement and kills are recorded in the admin, tournament points are"
+" derived from them."
+msgstr ""
+"FFA Simple: Ein einzelnes FFA-Match mit allen Teilnehmern dieser Phase. "
+"Ingame-Platz und Kills werden im Admin erfasst, daraus entstehen "
+"Turnierpunkte."
+
+msgid ""
+"FFA Single Elimination: FFA heats with knockout progression in following "
+"rounds."
+msgstr "FFA Single Elimination: FFA-Heats mit KO-Fortschritt in Folgerunden."
+
+msgid ""
+"FlatOut 2: manually prepared FFA stage with rounds, matches, host "
+"selection and configurable race setup per match. Placement and kill "
+"points are not used."
+msgstr ""
+"FlatOut 2: manuell vorbereitete FFA-Phase mit Runden, Matches, Host-"
+"Auswahl und konfigurierbarem Rennen-Setup pro Match. Platz- und "
+"Killpunkte werden dabei nicht verwendet."
+
+msgid ""
+"Plan the main stage and an optional preliminary round step by step. The "
+"actual preliminary round distribution is determined later from the ready "
+"participants."
+msgstr ""
+"Plane Hauptturnier und optionale Vorrunde geführt vor. Die konkrete "
+"Vorrundenverteilung entsteht später aus den bereiten Teilnehmern."
+
+msgid "is defined first"
+msgstr "wird zuerst definiert"
+
+msgid "Participant basis"
+msgstr "Teilnehmerbasis"
+
+msgid "Ready participants at generation"
+msgstr "Bereite Teilnehmer bei Generierung"
+
+msgid ""
+"The stage builder creates the main stage and, if desired, a preliminary "
+"round. For special cases, stages can still be created freely."
+msgstr ""
+"Der Turnierplaner legt das Hauptturnier und auf Wunsch eine Vorrunde an. "
+"Für Sonderfälle lassen sich Phasen weiterhin frei anlegen."
+
+msgid ""
+"This tournament already has stages. The stage builder only works on empty"
+" tournaments without existing stages."
+msgstr ""
+"Dieses Turnier hat bereits Phasen. Der Turnierplaner arbeitet nur auf "
+"leeren Turnieren ohne vorhandene Phasen."
+
+msgid "The matches are generated from the ready participants."
+msgstr "Die Matches werden aus den bereiten Teilnehmern erzeugt."
+
+msgid ""
+"The main stage is the fixed target. From it, the stage builder derives "
+"whether and how a preliminary round is needed."
+msgstr ""
+"Das Hauptturnier ist das feste Ziel. Daraus leitet der Turnierplaner ab, "
+"ob und wie eine Vorrunde nötig ist."
+
+msgid ""
+"Size of the main stage. With fewer or equally many ready participants, "
+"the preliminary round is omitted automatically."
+msgstr ""
+"Größe des Hauptturniers. Bei weniger oder gleich vielen bereiten "
+"Teilnehmern entfällt die Vorrunde automatisch."
+
+msgid ""
+"If enabled, a preliminary round is created automatically before the main "
+"stage if needed."
+msgstr ""
+"Wenn aktiviert, wird bei Bedarf automatisch eine Vorrunde vor dem "
+"Hauptturnier angelegt."
+
+msgid "Round robin groups or Swiss can be used as preliminary round."
+msgstr "Als Vorrunde gehen Round Robin Groups oder Swiss."
+
+msgid ""
+"Only for Swiss preliminary rounds. 2/3/4 means: that many wins qualify, "
+"that many losses eliminate. The round count is derived automatically."
+msgstr ""
+"Nur für Swiss-Vorrunden. 2/3/4 bedeutet jeweils: so viele Siege "
+"qualifizieren, so viele Niederlagen eliminieren. Die Rundenzahl wird "
+"automatisch daraus abgeleitet."
+
+msgid ""
+"Optional match duration in minutes. Applied to the generated stages for "
+"automatic scheduling."
+msgstr ""
+"Optionale Matchdauer in Minuten. Wird für die automatische Zeitplanung "
+"auf die erzeugten Phasen übernommen."
+
+msgid ""
+"Optional limit of parallel matches per round. Empty means: all matches of"
+" a round can be scheduled simultaneously."
+msgstr ""
+"Optionales Limit paralleler Matches pro Runde. Leer bedeutet: alle "
+"Matches einer Runde können gleichzeitig geplant werden."
+
+msgid "Optional break between two rounds in minutes."
+msgstr "Optionale Pause zwischen zwei Runden in Minuten."
+
+msgid "How the stage builder plans"
+msgstr "Wie der Turnierplaner plant"
+
+msgid ""
+"The stage builder now only creates the stage structure. The actual "
+"distribution of the preliminary round is determined only during match "
+"generation from the ready participants available at that time."
+msgstr ""
+"Der Turnierplaner erzeugt jetzt nur die Phasenstruktur. Die konkrete "
+"Verteilung der Vorrunde entsteht erst bei der Match-Generierung aus den "
+"dann vorhandenen bereiten Teilnehmern."
+
+msgid ""
+"Round robin groups are distributed as evenly as possible and chosen so "
+"that a fixed number of qualifiers fits into the main stage."
+msgstr ""
+"Round Robin Groups werden dabei möglichst gleichmäßig verteilt und so "
+"gewählt, dass eine feste Anzahl Qualifikanten in das Hauptturnier passt."
+
+msgid "Generate stage plan"
+msgstr "Phasenplan erzeugen"
+
+msgid "Create stage"
+msgstr "Phase erstellen"
+
+msgid "Define game system, participant source and scheduling in a clear order."
+msgstr ""
+"Lege Spielsystem, Teilnehmerquelle und Zeitplanung in einer klaren "
+"Reihenfolge fest."
+
+msgid "Add stage"
+msgstr "Phase anlegen"
+
+msgid "Generate matches"
+msgstr "Matches generieren"
+
+msgid "Generate seeding and matches"
+msgstr "Setzliste und Matches generieren"
+
+msgid ""
+"Define rounds, matches, races, hosts and participants for this FlatOut 2 "
+"stage manually."
+msgstr ""
+"Lege Runden, Matches, Rennen, Hosts und Teilnehmer für diese "
+"FlatOut-2-Phase manuell fest."
+
+msgid ""
+"Check automatic seeds, set manual overrides and then generate the "
+"pairings for this stage."
+msgstr ""
+"Prüfe automatische Setzplätze, setze manuelle Überschreibungen und "
+"generiere danach die Paarungen für diese Phase."
+
+msgid "Rounds"
+msgstr "Runden"
+
+#, python-format
+msgid "%(count)s matches have already been generated for this stage."
+msgstr "Für diese Phase sind bereits %(count)s Matches generiert."
+
+msgid ""
+"In the next step, the next Swiss round is appended. Existing matches are "
+"kept."
+msgstr ""
+"Beim nächsten Schritt wird die nächste Swiss-Runde angehängt. Vorhandene "
+"Matches bleiben erhalten."
+
+msgid "The next round will now be generated. Existing matches are kept."
+msgstr "Jetzt wird die nächste Runde erzeugt. Vorhandene Matches bleiben erhalten."
+
+msgid ""
+"Regenerating replaces all matches of this stage with new pairings "
+"(including chat). As soon as a result has been reported, this is locked."
+msgstr ""
+"Neu erzeugen ersetzt alle Matches dieser Phase durch neue Paarungen (samt"
+" Chat). Sobald ein Ergebnis gemeldet ist, ist das gesperrt."
+
+msgid "Seeding"
+msgstr "Setzliste"
+
+msgid ""
+"This main stage takes over the seeding automatically from the completed "
+"preliminary rounds. Manual changes are locked here."
+msgstr ""
+"Dieses Hauptturnier übernimmt die Setzliste automatisch aus den "
+"abgeschlossenen Vorrunden. Manuelle Änderungen sind hier gesperrt."
+
+msgid "Fixed order"
+msgstr "Fixe Reihenfolge"
+
+msgid ""
+"Pts., head-to-head for a two-way tie, then round difference. This seeding"
+" is used directly for match generation."
+msgstr ""
+"Pkt., Direktvergleich bei 2er-Gleichstand, danach Rundendifferenz. Diese "
+"Setzliste wird direkt für die Match-Generierung verwendet."
+
+msgid ""
+"The system first rolls automatic seeds for all current participants. "
+"Manual seeds override this order as a gapless prefix starting at seed 1."
+msgstr ""
+"Das System würfelt zuerst automatische Setzplätze für alle aktuellen "
+"Teilnehmer aus. Manuelle Setzplätze überschreiben diese Reihenfolge als "
+"lückenloses Präfix ab Setzplatz 1."
+
+msgid "Reroll automatic seeds"
+msgstr "Automatische Setzplätze neu würfeln"
+
+msgid "Reset manual overrides"
+msgstr "Manuelle Overrides zurücksetzen"
+
+msgid "Live preview"
+msgstr "Live-Vorschau"
+
+msgid ""
+"The final seed is calculated immediately and applied exactly like this as"
+" soon as you start the match generation below."
+msgstr ""
+"Der finale Setzplatz wird sofort berechnet und genau so übernommen, "
+"sobald du unten die Match-Generierung startest."
+
+msgid "Participant / team"
+msgstr "Teilnehmer / Team"
+
+msgid "Seed from qualification"
+msgstr "Setzplatz aus der Qualifikation"
+
+msgid "Manual seed"
+msgstr "Manueller Setzplatz"
+
+msgid "Final seed (will be applied)"
+msgstr "Finaler Setzplatz (wird übernommen)"
+
+msgid "Automatically from preliminary round"
+msgstr "Automatisch aus Vorrunde"
+
+msgid "Preliminary round ranking"
+msgstr "Vorrunden-Ranking"
+
+msgid "Manually overridden"
+msgstr "Manuell überschrieben"
+
+msgid ""
+"If you set manual seeds, they must start at 1 without gaps. Example: 1, "
+"2, 3 is valid; 1 and 3 without 2 is invalid."
+msgstr ""
+"Wenn du manuelle Setzplätze setzt, müssen sie lückenlos bei 1 beginnen. "
+"Beispiel: 1, 2, 3 ist gültig; 1 und 3 ohne 2 ist ungültig."
+
+msgid "Group materialization"
+msgstr "Gruppen-Materialisierung"
+
+msgid ""
+"In the next step, this preliminary round overview generates actual group "
+"stages. The actual rounds and matches then belong to the groups such as "
+"\"Preliminary round group A\", \"Preliminary round group B\" etc."
+msgstr ""
+"Diese Vorrunden-Übersicht erzeugt beim nächsten Schritt echte "
+"Gruppenphasen. Die eigentlichen Runden und Matches liegen danach in den "
+"Gruppen wie \"Vorrunde Gruppe A\", \"Vorrunde Gruppe B\" usw."
+
+msgid "Active RR strategy"
+msgstr "Aktive RR-Strategie"
+
+msgid ""
+"Expert option with manual group count. The stage builder materializes "
+"exactly the specified number of groups and derives the qualification into"
+" the main stage from it."
+msgstr ""
+"Expertenoption mit manueller Gruppenzahl. Der Turnierplaner "
+"materialisiert genau die vorgegebene Anzahl Gruppen und leitet daraus die"
+" Qualifikation ins Hauptturnier ab."
+
+msgid ""
+"Recommended default. For a main stage with 16 slots, the stage builder "
+"prefers 8 groups with top 2 per group and distributes the ready "
+"participants as evenly as possible."
+msgstr ""
+"Empfohlener Standard. Bei einem Hauptturnier mit 16 Plätzen bevorzugt der"
+" Turnierplaner 8 Gruppen mit Top 2 pro Gruppe und verteilt die bereiten "
+"Teilnehmer möglichst gleichmäßig."
+
+msgid "Important"
+msgstr "Wichtig"
+
+msgid ""
+"This overview stage has no regular round timetable of its own. You edit "
+"start times and pairings in the individual group stages after generation."
+msgstr ""
+"Diese Übersichtsphase hat keinen eigenen normalen Runden-Zeitplan. "
+"Startzeiten und Pairings bearbeitest du nach dem Erzeugen in den "
+"einzelnen Gruppenphasen."
+
+msgid "Round timetable"
+msgstr "Runden-Zeitplan"
+
+msgid ""
+"Here you see the planned rounds and can adjust the start times per round "
+"before the final generation."
+msgstr ""
+"Hier siehst du die geplanten Runden und kannst die Startzeiten pro Runde "
+"vor der finalen Generierung anpassen."
+
+msgid "Scheduled matches"
+msgstr "Geplante Matches"
+
+msgid "Start time"
+msgstr "Startzeit"
+
+msgid ""
+"For FlatOut 2, this stage is prepared entirely manually. First define how"
+" many matches there are in this stage. Then configure the races for the "
+"stage and assign the participants per match."
+msgstr ""
+"Diese Phase wird bei FlatOut 2 vollständig manuell vorbereitet. Lege "
+"zuerst fest, wie viele Matches es in dieser Phase gibt. Danach "
+"konfigurierst du die Rennen für die Phase und weist die Teilnehmer pro "
+"Match zu."
+
+msgid "Setup for this stage."
+msgstr "Setup für diese Phase."
+
+msgid "Matches in this stage"
+msgstr "Matches in dieser Phase"
+
+msgid "Races in this stage"
+msgstr "Rennen in dieser Phase"
+
+msgid "Participants of this match. The host is automatically slot 1."
+msgstr "Teilnehmer dieses Matches. Host ist automatisch Slot 1."
+
+msgid "Generate next round"
+msgstr "Nächste Runde generieren"
+
+#, python-format
+msgid "Prepare %(title)s"
+msgstr "%(title)s vorbereiten"
+
+msgid "Next FlatOut 2 round"
+msgstr "Nächste FlatOut-2-Runde"
+
+msgid "Regenerate matches with these seeds"
+msgstr "Matches mit diesen Setzplätzen neu generieren"
+
+msgid "Generate matches with these seeds"
+msgstr "Matches mit diesen Setzplätzen generieren"
+
+msgid ""
+"Attention: The existing matches of this stage will be deleted and "
+"regenerated. Continue?"
+msgstr ""
+"Achtung: Die vorhandenen Matches dieser Phase werden gelöscht und neu "
+"erzeugt. Fortfahren?"
+
+msgid "Edit stage"
+msgstr "Phase bearbeiten"
+
+msgid "Round robin groups"
+msgstr "Round-Robin-Gruppen"
+
+msgid ""
+"Adjust structure, participant source and times of this stage without "
+"losing sight of the overall structure."
+msgstr ""
+"Passe Aufbau, Teilnehmerquelle und Zeiten dieser Phase an, ohne die "
+"Gesamtstruktur aus dem Blick zu verlieren."
+
+msgid "Sequence"
+msgstr "Reihenfolge"
+
+msgid ""
+"Step 1 of 4: Define the main stage first. The stage builder derives the "
+"rest from it."
+msgstr ""
+"Schritt 1 von 4: Definiere erst das Hauptturnier. Daraus leitet der "
+"Turnierplaner den Rest ab."
+
+msgid ""
+"Step 1 of 4: Define the main stage, target size and heat size for the FFA"
+" tournament."
+msgstr ""
+"Schritt 1 von 4: Definiere Hauptturnier, Zielgröße und Heat-Größe für das"
+" FFA-Turnier."
+
+msgid ""
+"Choose the FFA format, the target size of the main stage and the heat "
+"size. Optionally, the stage builder can then add a suitable FFA "
+"preliminary round before it."
+msgstr ""
+"Wähle FFA-Format, Zielgröße des Hauptturniers und Heat-Größe. Optional "
+"kann der Turnierplaner danach auch eine passende FFA-Vorrunde "
+"davorsetzen."
+
+msgid ""
+"The main stage is the fixed target. If the later number of ready "
+"participants exceeds this size, the stage builder automatically adds a "
+"suitable preliminary round before it."
+msgstr ""
+"Das Hauptturnier ist das feste Ziel. Wenn die spätere Zahl bereiter "
+"Teilnehmer diese Größe überschreitet, baut der Turnierplaner davor "
+"automatisch eine passende Vorrunde."
+
+msgid ""
+"The matches are generated from the participants who are ready at "
+"generation time."
+msgstr ""
+"Die Matches werden aus den Teilnehmern erzeugt, die beim Generieren "
+"bereit sind."
+
+msgid "Format of the main stage: single or double elimination."
+msgstr "Format des Hauptturniers: Single oder Double Elimination."
+
+msgid "Format of the FFA main stage: FFA Single Elimination or FlatOut 2."
+msgstr "Format des FFA-Hauptturniers: FFA Single Elimination oder FlatOut 2."
+
+msgid ""
+"Target size of the main stage. If you enable a preliminary round later, "
+"exactly this many participants qualify for the main stage."
+msgstr ""
+"Zielgröße des Hauptturniers. Wenn du später eine Vorrunde aktivierst, "
+"qualifizieren sich genau so viele Teilnehmer ins Hauptturnier."
+
+msgid ""
+"Maximum number of participants per heat. For FlatOut 2, only values from "
+"6 to 8 make sense and are allowed."
+msgstr ""
+"Wie viele Teilnehmer maximal pro Heat spielen. Für FlatOut 2 sind nur "
+"Werte von 6 bis 8 sinnvoll und erlaubt."
+
+msgid ""
+"Target size of the main stage. With an equal or smaller number of ready "
+"participants, no preliminary round is needed."
+msgstr ""
+"Zielgröße des Hauptturniers. Bei gleicher oder kleinerer Zahl bereiter "
+"Teilnehmer wird keine Vorrunde benötigt."
+
+msgid ""
+"The target size determines how many participants actually advance into "
+"the main stage in the end."
+msgstr ""
+"Die Zielgröße bestimmt, wie viele Teilnehmer am Ende wirklich in das "
+"Hauptturnier einziehen."
+
+msgid ""
+"FlatOut 2 stays strict: only 6 to 8 players per heat, and the top 3 of "
+"each race qualify."
+msgstr ""
+"FlatOut 2 bleibt dabei strikt: nur 6 bis 8 Spieler pro Heat und Top 3 "
+"qualifizieren sich je Rennen weiter."
+
+msgid "Next"
+msgstr "Weiter"
+
+msgid ""
+"Step 2 of 4: Define whether and how a preliminary round is added "
+"beforehand if needed."
+msgstr ""
+"Schritt 2 von 4: Lege fest, ob und wie bei Bedarf eine Vorrunde "
+"vorgeschaltet wird."
+
+msgid ""
+"Step 2 of 4: Define whether an FFA preliminary round should be played "
+"before the main stage."
+msgstr ""
+"Schritt 2 von 4: Lege fest, ob vor dem Hauptturnier eine FFA-Vorrunde "
+"gespielt werden soll."
+
+msgid "Formats"
+msgstr "Formate"
+
+msgid "Round Robin Groups or Swiss"
+msgstr "Round Robin Groups oder Swiss"
+
+msgid "FFA Single Elimination or FlatOut 2"
+msgstr "FFA Single Elimination oder FlatOut 2"
+
+msgid ""
+"Round robin groups qualify evenly per group, Swiss via the overall "
+"standings into the main stage."
+msgstr ""
+"Round Robin Groups qualifizieren gleichmäßig pro Gruppe, Swiss über die "
+"Gesamttabelle ins Hauptturnier."
+
+msgid ""
+"The FFA preliminary round first reduces the ready participants to the "
+"chosen target size of the main stage. Afterwards, exactly that many "
+"participants qualify for the main stage."
+msgstr ""
+"Die FFA-Vorrunde spielt die bereiten Teilnehmer zunächst auf die gewählte"
+" Zielgröße des Hauptturniers herunter. Danach qualifizieren sich exakt so"
+" viele Teilnehmer ins Hauptturnier."
+
+msgid "If disabled, the stage builder plans only the main stage."
+msgstr "Wenn deaktiviert, plant der Turnierplaner ausschließlich das Hauptturnier."
+
+msgid "If disabled, the FFA tournament starts directly with the main stage."
+msgstr "Wenn deaktiviert, startet das FFA-Turnier direkt mit dem Hauptturnier."
+
+msgid ""
+"Choose the preliminary round format that is to be built later from the "
+"ready participants."
+msgstr ""
+"Wähle das Vorrundenformat, das später aus den bereiten Teilnehmern "
+"konkret aufgebaut werden soll."
+
+msgid ""
+"For FFA, this defines the stage family of the preliminary round. The heat"
+" size stays identical to the main stage."
+msgstr ""
+"Für FFA wird hier die Phasenfamilie der Vorrunde festgelegt. Die Heat-"
+"Größe bleibt identisch zum Hauptturnier."
+
+msgid ""
+"Default: as close as possible to common esports formats. Use the expert "
+"option only if you deliberately want to deviate from this default."
+msgstr ""
+"Standard: möglichst nah an verbreiteten E-Sports-Formaten. Expertenoption"
+" nur verwenden, wenn du bewusst von diesem Standard abweichen willst."
+
+msgid ""
+"Expert option: Define the group count directly. The qualification per "
+"group is calculated automatically from it."
+msgstr ""
+"Expertenoption: Lege die Gruppenzahl direkt fest. Die Qualifikation pro "
+"Gruppe wird daraus automatisch berechnet."
+
+msgid ""
+"The target size of the main stage comes from step 1. Exactly this number "
+"qualifies from the preliminary round."
+msgstr ""
+"Die Zielgröße des Hauptturniers kommt aus Schritt 1. Genau diese Anzahl "
+"qualifiziert sich aus der Vorrunde weiter."
+
+msgid ""
+"For FlatOut 2, the \"top 3 per heat\" rule also stays active in the "
+"preliminary round."
+msgstr "Für FlatOut 2 bleibt auch in der Vorrunde die Regel „Top 3 je Heat“ aktiv."
+
+msgid ""
+"Step 4 of 4: Review the planned structure and the current stage builder "
+"preview before creating the stages."
+msgstr ""
+"Schritt 4 von 4: Prüfe die geplante Struktur und die aktuelle Vorschau "
+"des Turnierplaners vor dem Anlegen der Phasen."
+
+msgid "Planned stage plan"
+msgstr "Geplanter Phasenplan"
+
+msgid ""
+"These stages will be created. The actual preliminary round distribution "
+"is calculated later from the ready participants."
+msgstr ""
+"Diese Phasen werden angelegt. Die konkrete Vorrundenverteilung wird "
+"später aus den bereiten Teilnehmern berechnet."
+
+msgid "Players per heat"
+msgstr "Spieler pro Heat"
+
+msgid "Match duration"
+msgstr "Matchdauer"
+
+msgid "Max. matches per round"
+msgstr "Max. Matches pro Runde"
+
+msgid "Break between rounds"
+msgstr "Pause zwischen Runden"
+
+msgid "Group count"
+msgstr "Gruppenzahl"
+
+msgid ""
+"This preview uses the current number of ready participants in the "
+"tournament."
+msgstr ""
+"Diese Vorschau verwendet die aktuelle Anzahl bereiter Teilnehmer im "
+"Turnier."
+
+msgid ""
+"Step 3 of 4: Define optional timing settings that are applied to the "
+"generated stages."
+msgstr ""
+"Schritt 3 von 4: Lege optionale Zeitangaben fest, die auf die erzeugten "
+"Phasen übernommen werden."
+
+msgid "Adoption"
+msgstr "Übernahme"
+
+msgid "for preliminary round and main stage"
+msgstr "für Vorrunde und Hauptturnier"
+
+msgid ""
+"These settings control the automatic round scheduling, but do not change "
+"the logic of the stage builder itself."
+msgstr ""
+"Diese Angaben steuern die automatische Rundenterminierung, ändern aber "
+"nicht die Logik des Turnierplaners selbst."
+
+msgid "Optional match duration in minutes."
+msgstr "Optionale Matchdauer in Minuten."
+
+msgid "Optional limit of parallel matches per round."
+msgstr "Optionales Limit paralleler Matches pro Runde."
+
+msgid "Break between two rounds in minutes."
+msgstr "Pause zwischen zwei Runden in Minuten."
+
+msgid "Needs attention"
+msgstr "Braucht Aufmerksamkeit"
+
+msgid "All statuses"
+msgstr "Alle Status"
+
+msgid "Open (waiting, ready, running)"
+msgstr "Offen (wartet, bereit, läuft)"
+
+msgid "All stages"
+msgstr "Alle Phasen"
+
+msgid "Search participant or match"
+msgstr "Teilnehmer oder Match suchen"
+
+msgid "Search term"
+msgstr "Suche"
+
+msgid "Next step"
+msgstr "Nächster Schritt"
+
+msgid "Create stages, most easily with the stage builder."
+msgstr "Phasen anlegen, am einfachsten mit dem Turnierplaner."
+
+msgid "To the stages"
+msgstr "Zu den Phasen"
+
+msgid ""
+"Registration runs as long as the tournament is a draft. Once it is over, "
+"click \"Go live\" above and then generate the matches."
+msgstr ""
+"Die Anmeldung läuft, solange das Turnier ein Entwurf ist. Ist sie vorbei,"
+" oben „Live schalten“ und danach die Matches erzeugen."
+
+#, python-format
+msgid "%(num)s match needs a decision."
+msgid_plural "%(num)s matches need a decision."
+msgstr[0] "%(num)s Match braucht eine Entscheidung."
+msgstr[1] "%(num)s Matches brauchen eine Entscheidung."
+
+msgid "To the matches"
+msgstr "Zu den Matches"
+
+msgid ""
+"Once registration and check-in are over: generate the matches of the "
+"first stage."
+msgstr ""
+"Wenn Anmeldung und Check-in vorbei sind: Matches der ersten Phase "
+"erzeugen."
+
+#, python-format
+msgid "%(num)s match is still open."
+msgid_plural "%(num)s matches are still open."
+msgstr[0] "%(num)s Match ist noch offen."
+msgstr[1] "%(num)s Matches sind noch offen."
+
+msgid ""
+"All matches have been played. Generate the next stage or complete the "
+"tournament above."
+msgstr ""
+"Alle Matches sind gespielt. Nächste Phase erzeugen oder das Turnier oben "
+"abschließen."
+
+msgid ""
+"The tournament is completed. The tournament page shows the final "
+"standings under \"Final ranking\"; you enter prizes in the \"Prizes\" "
+"tab."
+msgstr ""
+"Das Turnier ist abgeschlossen. Den Endstand zeigt die Turnierseite unter "
+"„Endranking“; Preise trägst du im Tab „Preise“ ein."
+
+msgid "The tournament has been canceled."
+msgstr "Das Turnier ist abgesagt."
+
+msgid "open matches"
+msgstr "offene Matches"
+
+msgid "under review"
+msgstr "in Prüfung"
+
+msgid "Selected stage"
+msgstr "Ausgewählte Phase"
+
+msgid "Stage view"
+msgstr "Phasenansicht"
+
+msgid "Visual preview of the currently generated pairings for the selected stage."
+msgstr ""
+"Visuelle Vorschau der aktuell generierten Paarungen für die ausgewählte "
+"Phase."
+
+msgid "There are no generated matches for this stage yet."
+msgstr "Für diese Phase gibt es noch keine generierten Matches."
+
+msgid "struck"
+msgstr "gestrichen"
+
+msgid "Toggle fullscreen"
+msgstr "Vollbild umschalten"
+
+msgid "Final round"
+msgstr "Finale"
+
+msgid "Games"
+msgstr "Spiele"
+
+msgid "Match for 3rd place"
+msgstr "Spiel um Platz 3"
+
+msgid "Struck"
+msgstr "Gestrichen"
+
+#, python-format
+msgid "%(num)s player"
+msgid_plural "%(num)s players"
+msgstr[0] "%(num)s Spieler"
+msgstr[1] "%(num)s Spieler"
+
+#, python-format
+msgid "%(num)s team"
+msgid_plural "%(num)s teams"
+msgstr[0] "%(num)s Team"
+msgstr[1] "%(num)s Teams"
+
+msgid "Without stage"
+msgstr "Ohne Phase"
+
+msgid "No matches exist."
+msgstr "Keine Matches vorhanden."
+
+msgid "No logo"
+msgstr "Kein Logo"
+
+msgid "active, but no logo"
+msgstr "aktiv, aber kein Logo"
+
+msgid "not sponsored"
+msgstr "nicht gesponsert"
+
+msgid "up to and including round 1"
+msgstr "bis einschließlich Runde 1"
+
+msgid "until the end of the tournament"
+msgstr "bis Turnierende"
+
+msgid "Each player individually"
+msgstr "Jeder Spieler selbst"
+
+msgid "Only captain pays"
+msgstr "Nur Captain zahlt"
+
+msgid "Match results"
+msgstr "Match-Ergebnisse"
+
+msgid "Result"
+msgstr "Ergebnis"
+
+msgid "No match results exist."
+msgstr "Keine Match-Ergebnisse vorhanden."
+
+msgid "Add participant"
+msgstr "Teilnehmer hinzufügen"
+
+msgid "Assign individual participants directly to the tournament."
+msgstr "Einzelteilnehmer direkt dem Turnier zuordnen."
+
+msgid "Add team"
+msgstr "Team anlegen"
+
+msgid "Create team name, team captain and optional logo in one step."
+msgstr "Teamname, Teamkapitän und optionales Logo in einem Schritt anlegen."
+
+msgid "Search participant"
+msgstr "Teilnehmer suchen"
+
+msgid "Members"
+msgstr "Mitglieder"
+
+msgid "Revoke check-in"
+msgstr "Check-in zurücknehmen"
+
+msgid "No participants exist."
+msgstr "Keine Teilnehmer vorhanden."
+
+msgid "Placement"
+msgstr "Platzierung"
+
+msgid "Are you sure you want to delete this prize?"
+msgstr "Bist du sicher, dass du diesen Preis löschen willst?"
+
+msgid "No prizes have been added yet."
+msgstr "Noch keine Preise angelegt."
+
+msgid "Add first prize"
+msgstr "Ersten Preis anlegen"
+
+msgid "Stage overview"
+msgstr "Phasenübersicht"
+
+msgid "All stages, settings and direct actions in one place."
+msgstr "Alle Phasen, Einstellungen und direkten Aktionen an einem Ort."
+
+msgid "One match with all participants"
+msgstr "Ein Match mit allen Teilnehmern"
+
+msgid "Points/kill"
+msgstr "Punkte/Kill"
+
+msgid "Max. players/match"
+msgstr "Max. Spieler/Match"
+
+msgid "Result mode"
+msgstr "Ergebnis-Modus"
+
+msgid "Preliminary round (split)"
+msgstr "Vorrunde (aufgeteilt)"
+
+msgid "Split"
+msgstr "Aufgeteilt"
+
+#, python-format
+msgid ""
+"Delete this preliminary round with all %(count)s group stages? The main "
+"stage will be decoupled from the preliminary round."
+msgstr ""
+"Diese Vorrunde mit allen %(count)s Gruppen-Phasen löschen? Das "
+"Hauptturnier wird dabei von der Vorrunde abgekoppelt."
+
+msgid "Really delete this stage?"
+msgstr "Diese Phase wirklich löschen?"
+
+msgid "No stages exist."
+msgstr "Keine Phasen vorhanden."
+
+msgid "Basic data"
+msgstr "Basisdaten"
+
+msgid "Times"
+msgstr "Zeiten"
+
+msgid ""
+"Step 2 of 4: Assign title, URL, logos and other visible master data. "
+"Optionally, you can prepare the Discord forum thread right away."
+msgstr ""
+"Schritt 2 von 4: Vergib Titel, URL, Logos und weitere sichtbare "
+"Stammdaten. Optional kannst du direkt den Discord-Forum-Thread "
+"vorbereiten."
+
+msgid "This information is visible in the admin and later on the tournament page."
+msgstr ""
+"Diese Informationen sind im Admin und später auf der Turnierseite "
+"sichtbar."
+
+msgid ""
+"Unique URL part of the tournament, for example cs2-5on5. Preferably do "
+"not change it after creation."
+msgstr ""
+"Eindeutiger URL-Teil des Turniers, zum Beispiel cs2-5on5. Nach Erstellung"
+" möglichst nicht mehr ändern."
+
+msgid "Step 1 of 4: Define mode, registration and responsible admins."
+msgstr "Schritt 1 von 4: Lege Modus, Registrierung und Admin-Verantwortliche fest."
+
+msgid "These settings determine how teams register and how large they may be."
+msgstr ""
+"Diese Angaben bestimmen, wie sich Teams anmelden und wie groß sie sein "
+"dürfen."
+
+msgid "Step 4 of 4: Review all details before creating the tournament."
+msgstr "Schritt 4 von 4: Prüfe alle Angaben vor dem Erstellen des Turniers."
+
+msgid "Mode, team structure and responsible admins."
+msgstr "Modus, Teamstruktur und verantwortliche Admins."
+
+msgid "Max. teams/participants"
+msgstr "Max. Teams/Teilnehmer"
+
+msgid "Title, URLs, branding and visible additional data."
+msgstr "Titel, URLs, Branding und sichtbare Zusatzdaten."
+
+msgid "Overview of start, registration and check-in."
+msgstr "Start, Registrierung und Check-in im Überblick."
+
+msgid "Check-in opens"
+msgstr "Check-in öffnet"
+
+msgid "Check-in closes"
+msgstr "Check-in schließt"
+
+msgid "Step 3 of 4: Define registration, start time, roster lock and check-in."
+msgstr ""
+"Schritt 3 von 4: Definiere Registrierung, Startzeit, Roster-Lock und "
+"Check-in."
+
+msgid ""
+"These values control when registration, roster changes and check-in are "
+"possible."
+msgstr ""
+"Diese Werte steuern, wann Registrierung, Roster-Änderungen und Check-in "
+"möglich sind."
+
+msgid "Are you sure you want to perform this action?"
+msgstr "Bist du sicher, dass du diese Aktion ausführen willst?"
+
+msgid "Are you sure you want to put this tournament live?"
+msgstr "Bist du sicher, dass du dieses Turnier live schalten willst?"
+
+msgid "Are you sure you want to set this tournament back to draft?"
+msgstr "Bist du sicher, dass du dieses Turnier zurück auf Draft setzen willst?"
+
+msgid "Are you sure you want to close this tournament?"
+msgstr "Bist du sicher, dass du dieses Turnier schließen willst?"
+
+msgid "Are you sure you want to cancel this tournament?"
+msgstr "Bist du sicher, dass du dieses Turnier absagen willst?"
+
+msgid "Are you sure you want to delete this entry?"
+msgstr "Bist du sicher, dass du diesen Eintrag löschen willst?"
+
+msgid "Are you sure you want to disqualify this participant?"
+msgstr "Bist du sicher, dass du diesen Teilnehmer disqualifizieren willst?"
+
+msgid "Are you sure you want to apply this walkover?"
+msgstr "Bist du sicher, dass du diesen Walkover anwenden willst?"
+
+msgid "Are you sure you want to remove this entry?"
+msgstr "Bist du sicher, dass du diesen Eintrag entfernen willst?"
+
+msgid "Are you sure you want to delete this result?"
+msgstr "Bist du sicher, dass du dieses Ergebnis löschen willst?"
+
+msgid ""
+"This preliminary round overview contains its own round stages, which are "
+"prepared and played one after another."
+msgstr ""
+"Diese Vorrunden-Übersicht enthält eigene Rundenphasen, die nacheinander "
+"vorbereitet und gespielt werden."
+
+#, python-format
+msgid "%(count)s round stages: %(names)s"
+msgstr "%(count)s Rundenphasen: %(names)s"
+
+msgid ""
+"This preliminary round overview summarizes the group stage. The actual "
+"matches are in the group stages."
+msgstr ""
+"Diese Vorrunden-Übersicht fasst die Gruppenphase zusammen. Die "
+"eigentlichen Matches liegen in den Gruppenphasen."
+
+#, python-format
+msgid "%(count)s group stages: %(names)s"
+msgstr "%(count)s Gruppenphasen: %(names)s"
+
+#, python-format
+msgid "Qualification: top %(top_n)s per group advance to the main stage."
+msgstr "Qualifikation: Top %(top_n)s pro Gruppe ins Hauptturnier."
+
+#, python-format
+msgid "Main stage: %(name)s"
+msgstr "Hauptturnier: %(name)s"
+
+msgid ""
+"This round starts as soon as the previous round is completed and the "
+"qualifiers have been carried over."
+msgstr ""
+"Diese Runde startet, sobald die vorherige Runde abgeschlossen und die "
+"Qualifikanten übernommen wurden."
+
+msgid "This round starts as soon as the previous stage is completed."
+msgstr "Diese Runde startet, sobald die vorherige Stufe abgeschlossen ist."
+
+msgid "This round has not been prepared yet."
+msgstr "Diese Runde wurde noch nicht vorbereitet."
+
+msgid "Finished"
+msgstr "Beendet"
+
+msgid "Registration closed"
+msgstr "Registrierung geschlossen"
+
+#, python-format
+msgid "%(main_stage_label)s + preliminary rounds"
+msgstr "%(main_stage_label)s + Vorrunden"
+
+msgid "Tournament is now live."
+msgstr "Turnier ist jetzt live."
+
+msgid "Tournament has finished."
+msgstr "Turnier wurde beendet."
+
+msgid "Match is ready to play."
+msgstr "Match ist spielbereit."
+
+msgid "You have been selected as FlatOut 2 host."
+msgstr "Du wurdest als FlatOut-2-Host ausgewählt."
+
+msgid "Result reported."
+msgstr "Ergebnis übermittelt."
+
+msgid "Match time has been changed."
+msgstr "Match-Zeit wurde geändert."
+
+msgid "A dispute has been reported."
+msgstr "Ein Konflikt wurde gemeldet."
+
+msgid "Match is awaiting admin review."
+msgstr "Match wartet auf Admin-Prüfung."
+
+msgid "Confirmation deadline expired, match is awaiting admin review."
+msgstr "Bestätigungsfrist abgelaufen, Match wartet auf Admin-Prüfung."
+
+msgid "Done"
+msgstr "Fertig"
+
+msgid "TBD"
+msgstr "offen"
+
+msgid "Team logo"
+msgstr "Team-Logo"
+
+msgid "Group"
+msgstr "Gruppe"
+
+msgid "You are checked in."
+msgstr "Du bist eingecheckt."
+
+msgid "Not scheduled"
+msgstr "Nicht geplant"
+
+msgid "FFA results are entered in the admin area only."
+msgstr "FFA-Ergebnisse werden nur im Admin-Bereich eingetragen."
+
+msgid ""
+"Reporting results with points is currently supported for duel matches "
+"only."
+msgstr ""
+"Ergebnisübermittlung mit Punkten wird aktuell nur für Duell-Matches "
+"unterstützt."
+
+msgid "Both participants must be set before a result can be reported."
+msgstr ""
+"Beide Teilnehmer müssen gesetzt sein, bevor ein Ergebnis gemeldet werden "
+"kann."
+
+msgid "A draw is not allowed. Please report a clear winner."
+msgstr ""
+"Ein Unentschieden ist nicht erlaubt. Bitte einen eindeutigen Sieger "
+"melden."
+
+msgid "The result has been reported."
+msgstr "Ergebnis wurde übermittelt."
+
+msgid "Invalid chat message."
+msgstr "Ungültige Chat-Nachricht."
+
+msgid "The message has been sent."
+msgstr "Nachricht wurde gesendet."
+
+#, python-format
+msgid "%(weekday)s, %(date)s, %(time)s"
+msgstr "%(weekday)s, %(date)s, %(time)s Uhr"
+
+#, python-format
+msgid "%(time)s"
+msgstr "%(time)s Uhr"
+
+msgid "Participant"
+msgstr "Teilnehmer"
+
+msgid "You have been registered."
+msgstr "Du wurdest angemeldet."
+
+msgid "You have been unregistered."
+msgstr "Du wurdest abgemeldet."
+
+msgid "This tournament allows solo registrations only."
+msgstr "Dieses Turnier erlaubt nur Solo-Anmeldungen."
+
+msgid "You currently do not have enough coins for this tournament."
+msgstr "Du hast aktuell nicht genügend Coins für dieses Turnier."
+
+msgid "Team registrations are currently not available."
+msgstr "Team-Anmeldungen sind aktuell nicht verfügbar."
+
+msgid "The team has been created."
+msgstr "Das Team wurde erstellt."
+
+msgid "The team cannot be edited at the moment."
+msgstr "Team kann aktuell nicht bearbeitet werden."
+
+msgid "The team has been updated."
+msgstr "Das Team wurde aktualisiert."
+
+msgid "Invalid invite code."
+msgstr "Ungültiger Invite-Code."
+
+msgid "You have joined the team."
+msgstr "Du bist dem Team beigetreten."
+
+msgid "The invite code has been renewed."
+msgstr "Invite-Code wurde erneuert."
+
+msgid "The team member has been removed."
+msgstr "Teammitglied wurde entfernt."
+
+msgid "The team captain has been changed."
+msgstr "Der Teamkapitän wurde geändert."
+
+msgid "The team member has been added."
+msgstr "Teammitglied wurde hinzugefügt."
+
+msgid "The team status has been updated."
+msgstr "Der Teamstatus wurde aktualisiert."
+
+msgid "Advance"
+msgstr "Weiter"
+
+msgid "Out"
+msgstr "Raus"
+
+#, python-format
+msgid "%(minutes)s min."
+msgstr "%(minutes)s Min."
+
+msgid "Teammate"
+msgstr "Mitspieler"
+
+#, python-format
+msgid "Heat with %(count)s participants"
+msgstr "Heat mit %(count)s Teilnehmern"
+
+msgid "dropped"
+msgstr "gestrichen"
+
+msgid "Standings"
+msgstr "Rangliste"
+
+msgid "W"
+msgstr "S"
+
+msgid "L"
+msgstr "N"
+
+msgid "Pts."
+msgstr "Pkt."
+
+msgid "Wins"
+msgstr "Siege"
+
+msgid "Losses"
+msgstr "Niederlagen"
+
+msgid "Opponent W/L sum"
+msgstr "Gegner-W/L-Summe"
+
+msgid "Second-order SoS"
+msgstr "SoS 2. Ordnung"
+
+msgid "Round difference"
+msgstr "Rundendifferenz"
+
+msgid ""
+"record first, then Buchholz, then opponent W/L sum, then second-order "
+"SoS, head-to-head for a true two-way tie, then RD and rounds won"
+msgstr ""
+"erst Record, dann Buchholz, dann Gegner-W/L-Summe, dann SoS 2. Ordnung, "
+"bei echtem 2er-Gleichstand Direktvergleich, danach RD und gewonnene "
+"Runden"
+
+msgid "Walkovers count for the record, but not for SoS or RD."
+msgstr "Walkovers zählen für den Record, aber nicht für SoS oder RD."
+
+msgid "3 points per win"
+msgstr "3 Punkte pro Sieg"
+
+msgid "head-to-head for a two-way tie, then RD"
+msgstr "Direktvergleich bei 2er-Gleichstand, danach RD"
+
+msgid "No standings available yet."
+msgstr "Noch keine Rangliste verfügbar."
+
+msgid "Open matches"
+msgstr "Offene Spiele"
+
+msgid "Information"
+msgstr "Informationen"
+
+msgid "Bracket"
+msgstr "Turnierbaum"
+
+msgid "Match overview"
+msgstr "Match-Übersicht"
+
+msgid "Sponsored by"
+msgstr "Gesponsert von"
+
+msgid "Register team"
+msgstr "Team anmelden"
+
+msgid ""
+"Create a new team and register it for this tournament right away. The "
+"team logo can be set afterwards in the settings."
+msgstr ""
+"Erstelle ein neues Team und melde es direkt für dieses Turnier an. Das "
+"Team-Logo kannst du danach in den Einstellungen setzen."
+
+msgid "Enter invite code"
+msgstr "Invite-Code eingeben"
+
+msgid "If a team already exists, join it here with the invite code."
+msgstr ""
+"Wenn bereits ein Team existiert, kannst du hier mit dem Invite-Code "
+"beitreten."
+
+msgid "Join team"
+msgstr "Mit Team verbinden"
+
+msgid "Without category"
+msgstr "Ohne Kategorie"
+
+msgid "No tournaments found."
+msgstr "Keine Turniere gefunden."
+
+msgid "Scheduled"
+msgstr "Geplant"
+
+msgid "My match"
+msgstr "Mein Match"
+
+msgid "Currently no open matches."
+msgstr "Derzeit keine offenen Spiele."
+
+msgid "No scheduled rounds yet."
+msgstr "Noch keine geplanten Runden."
+
+msgid "No start time yet"
+msgstr "Noch ohne Startzeit"
+
+msgid "Section"
+msgstr "Abschnitt"
+
+#, python-format
+msgid "%(num)d match"
+msgid_plural "%(num)d matches"
+msgstr[0] "%(num)d Spiel"
+msgstr[1] "%(num)d Spiele"
+
+#, python-format
+msgid "Up to %(count)s participants"
+msgstr "Bis zu %(count)s Teilnehmer"
+
+msgid "The bracket will appear here once the matches have been created."
+msgstr "Der Turnierbaum erscheint hier, sobald die Matches erstellt sind."
+
+#, python-format
+msgid "%(num)d kill"
+msgid_plural "%(num)d kills"
+msgstr[0] "%(num)d Kill"
+msgstr[1] "%(num)d Kills"
+
+msgid "The rounds will appear here once they have been created."
+msgstr "Die Runden erscheinen hier, sobald sie erstellt sind."
+
+msgid "Players"
+msgstr "Spieler"
+
+msgid "The pairings will appear here once they have been created."
+msgstr "Die Paarungen erscheinen hier, sobald sie erstellt sind."
+
+msgid "Third place match"
+msgstr "Spiel um Platz 3"
+
+msgid "Dropped"
+msgstr "Gestrichen"
+
+msgid "No matches available."
+msgstr "Keine Spiele vorhanden."
+
+msgid "This match has been dropped because no bracket reset is required."
+msgstr "Dieses Match wurde gestrichen, da kein Bracket-Reset erforderlich ist."
+
+msgid "Not ready"
+msgstr "Nicht bereit"
+
+msgid "The top 3 qualify for the next round."
+msgstr "Top 3 qualifizieren sich für die nächste Runde."
+
+msgid "Host of this match"
+msgstr "Host dieses Matches"
+
+msgid "No track set"
+msgstr "Keine Strecke gesetzt"
+
+msgid "No car set"
+msgstr "Kein Fahrzeug gesetzt"
+
+msgid "Match ranking"
+msgstr "Match-Ranking"
+
+msgid "In-game rank"
+msgstr "Ingame-Rang"
+
+msgid "Part."
+msgstr "Teiln."
+
+msgid "Qualified"
+msgstr "Qualifiziert"
+
+msgid "Report result"
+msgstr "Ergebnis übermitteln"
+
+msgid "A result can only be reported once both slots are filled."
+msgstr "Ergebnis kann erst gemeldet werden, wenn beide Slots belegt sind."
+
+msgid "History & chat"
+msgstr "Verlauf & Chat"
+
+msgid "Unknown user"
+msgstr "Unbekannter Benutzer"
+
+msgid "No entries yet."
+msgstr "Noch keine Einträge."
+
+msgid "is supported."
+msgstr "wird unterstützt."
+
+msgid "Only admins and participants of this match can post here."
+msgstr "Nur Admins und Teilnehmer dieses Matches können hier schreiben."
+
+msgid "Please log in to use the match chat."
+msgstr "Bitte einloggen, um den Match-Chat zu nutzen."
+
+msgid "Registered players"
+msgstr "Angemeldete Spieler"
+
+msgid "Registered teams"
+msgstr "Angemeldete Teams"
+
+msgid "Cost"
+msgstr "Kosten"
+
+msgid "My participation"
+msgstr "Meine Teilnahme"
+
+msgid "My team"
+msgstr "Mein Team"
+
+msgid "Open team"
+msgstr "Team öffnen"
+
+#, python-format
+msgid ""
+"Open until %(time)s. Whoever does not check in will not be placed in the "
+"bracket."
+msgstr ""
+"Offen bis %(time)s Uhr. Wer nicht eincheckt, kommt nicht in den "
+"Turnierbaum."
+
+msgid "I am here – check in"
+msgstr "Ich bin da – einchecken"
+
+msgid "Your captain checks the team in."
+msgstr "Euer Captain checkt das Team ein."
+
+#, python-format
+msgid "Opens on %(date)s at %(time)s."
+msgstr "Öffnet am %(date)s um %(time)s Uhr."
+
+msgid "Check-in missed – not in the bracket."
+msgstr "Check-in verpasst – nicht im Turnierbaum."
+
+msgid "My matches"
+msgstr "Meine Matches"
+
+msgid "You currently have no matches in this tournament."
+msgstr "Du hast aktuell noch keine Matches in diesem Turnier."
+
+msgid "You are currently not registered for this tournament."
+msgstr "Du bist aktuell nicht für dieses Turnier angemeldet."
+
+msgid "No participants yet."
+msgstr "Noch keine Teilnehmer."
+
+msgid "Your available coins"
+msgstr "Deine verfügbaren Coins"
+
+msgid "Manage team"
+msgstr "Team verwalten"
+
+msgid "Unregister and delete team"
+msgstr "Abmelden und Team löschen"
+
+msgid "Register"
+msgstr "Anmelden"
+
+msgid "Register solo"
+msgstr "Solo anmelden"
+
+msgid "Register team / invite code"
+msgstr "Team anmelden / Invite-Code"
+
+msgid "Unregister"
+msgstr "Abmelden"
+
+msgid "If you unregister, the coins are currently refunded."
+msgstr "Bei einer Abmeldung werden die Coins aktuell zurückgegeben."
+
+msgid "If you unregister, the coins are no longer refunded."
+msgstr "Bei einer Abmeldung werden keine Coins mehr zurückgegeben."
+
+msgid "Registration not possible, the tournament is full."
+msgstr "Anmeldung nicht möglich, Turnier ist voll."
+
+msgid "Registration not possible, not enough coins available."
+msgstr "Anmeldung nicht möglich, nicht genügend Coins vorhanden."
+
+msgid "Sign up"
+msgstr "Registrieren"
+
+msgid "Sign up solo"
+msgstr "Solo registrieren"
+
+msgid "Team registration below"
+msgstr "Team-Registrierung unten"
+
+msgid "Open team page"
+msgstr "Teamseite öffnen"
+
+msgid "No participants available."
+msgstr "Keine Teilnehmer vorhanden."
+
+msgid "Tournament history"
+msgstr "Turnierverlauf"
+
+msgid "IG rank"
+msgstr "IG-Rang"
+
+msgid "Pts"
+msgstr "Pkte"
+
+msgid "Total points"
+msgstr "Gesamtpunkte"
+
+msgid "Res."
+msgstr "Erg."
+
+msgid "No matches in the tournament history yet."
+msgstr "Noch keine Spiele im Turnierverlauf."
+
+msgid "No matches have been generated for the preliminary rounds yet."
+msgstr "Für die Vorrunden wurden noch keine Matches generiert."
+
+msgid "Final ranking"
+msgstr "Endranking"
+
+msgid "Provisional ranking"
+msgstr "Vorläufiges Ranking"
+
+msgid "All scored matches of this tournament are completed."
+msgstr "Alle gewerteten Matches dieses Turniers sind abgeschlossen."
+
+msgid "The ranking is based on the matches scored so far and may still change."
+msgstr ""
+"Das Ranking basiert auf den bisher gewerteten Matches und kann sich noch "
+"ändern."
+
+msgid "TP"
+msgstr "GP"
+
+msgid "Rank points"
+msgstr "Rangpunkte"
+
+msgid "Best rank"
+msgstr "Bester Rang"
+
+msgid "Opponent record"
+msgstr "Gegnerbilanz"
+
+msgid "SoS level 2"
+msgstr "SoS-Stufe 2"
+
+msgid "Round diff."
+msgstr "Runden-Diff."
+
+msgid "No ranking available yet. It will appear after the first scored match."
+msgstr ""
+"Noch kein Ranking verfügbar. Es erscheint nach dem ersten gewerteten "
+"Match."
+
+msgid "No rules provided."
+msgstr "Keine Regeln hinterlegt."
+
+msgid "Team settings"
+msgstr "Team-Einstellungen"
+
+msgid "Change invite code"
+msgstr "Invite-Code ändern"
+
+msgid "Tournament is live."
+msgstr "Turnier ist live."
+
+msgid ""
+"Team name and team members can no longer be changed because the "
+"tournament is live."
+msgstr ""
+"Teamname und Teammitglieder können nicht mehr verändert werden, weil das "
+"Turnier live ist."
+
+msgid "You can still update the team picture."
+msgstr "Du kannst weiterhin das Teambild aktualisieren."
+
+msgid "Team picture"
+msgstr "Teambild"
+
+msgid "Maximum image size"
+msgstr "Maximale Bildgröße"
+
+msgid "larger images will be scaled down"
+msgstr "größere Bilder werden verkleinert"
+
+msgid "If the image is not square, it will be cropped."
+msgstr "Falls das Bild nicht quadratisch ist, wird es zugeschnitten."
+
+msgid "Mark as not ready"
+msgstr "Nicht bereit markieren"
+
+msgid "Mark as ready"
+msgstr "Bereit markieren"
+
+msgid "Lineup"
+msgstr "Aufstellung"
+
+msgid "Action"
+msgstr "Aktion"
+
+msgid "Make captain"
+msgstr "Kapitän machen"
+
+msgid "No team members available."
+msgstr "Keine Teammitglieder vorhanden."
+
+msgid "At least 2 participants are required."
+msgstr "Es werden mindestens 2 Teilnehmer benötigt."
+
+msgid "The maximum number of players per match must be at least 2."
+msgstr "Maximale Spieler pro Match müssen mindestens 2 sein."
+
+msgid "FlatOut 2 requires at least 6 players per match."
+msgstr "Für FlatOut 2 müssen es mindestens 6 Spieler pro Match sein."
+
+msgid "FlatOut 2 allows at most 8 players per match."
+msgstr "FlatOut 2 erlaubt höchstens 8 Spieler pro Match."
+
+msgid ""
+"Swiss requires an odd number of rounds so that the win and loss "
+"thresholds are equal."
+msgstr ""
+"Swiss braucht eine ungerade Rundenanzahl, damit die Sieg-/Niederlagen-"
+"Schwellen gleich sind."
+
+msgid "The tables for browser notifications are still missing."
+msgstr "Die Tabellen für Browser-Benachrichtigungen fehlen noch."
+
+msgid "Check-in is open – check in now (for teams: the captain)."
+msgstr "Der Check-in ist offen – jetzt einchecken (bei Teams der Captain)."
+
+#, python-format
+msgid "%(match_label)s is ready."
+msgstr "%(match_label)s ist spielbereit."
+
+msgid "Your match is ready."
+msgstr "Dein Match ist spielbereit."
+
+#, python-format
+msgid "%(match_label)s: A result has been submitted."
+msgstr "%(match_label)s: Ergebnis wurde übermittelt."
+
+msgid "A result has been submitted for your match."
+msgstr "Für dein Match wurde ein Ergebnis übermittelt."
+
+#, python-format
+msgid "%(match_label)s: The match time has been changed."
+msgstr "%(match_label)s: Matchzeit wurde geändert."
+
+msgid "The match time has been changed."
+msgstr "Die Matchzeit wurde geändert."
+
+#, python-format
+msgid "%(match_label)s: A dispute has been opened."
+msgstr "%(match_label)s: Streitfall wurde geöffnet."
+
+msgid "A dispute has been opened for your match."
+msgstr "Für dein Match wurde ein Streitfall geöffnet."
+
+msgid "There is a new update."
+msgstr "Es gibt ein neues Update."
+
+msgid "There is a new tournament update."
+msgstr "Es gibt ein neues Turnier-Update."
+
+#, python-format
+msgid "You have been selected as host for %(match_label)s."
+msgstr "Du wurdest als Host für %(match_label)s ausgewählt."
+
+msgid "You have been selected as host for a match."
+msgstr "Du wurdest als Host für ein Match ausgewählt."
+
+#, python-format
+msgid "%(match_label)s: New message - %(body_preview)s"
+msgstr "%(match_label)s: Neue Nachricht - %(body_preview)s"
+
+#, python-format
+msgid "New match message: %(body_preview)s"
+msgstr "Neue Match-Nachricht: %(body_preview)s"
+
+#, python-format
+msgid "%(match_label)s: New match message."
+msgstr "%(match_label)s: Neue Match-Nachricht."
+
+msgid "New match message."
+msgstr "Neue Match-Nachricht."
+
+msgid "Browser notifications are disabled."
+msgstr "Browser-Benachrichtigungen sind ausgeschaltet."
+
+msgid "The Discord DM tables are not installed yet."
+msgstr "Discord-DM-Tabellen sind noch nicht installiert."
+
+msgid "A bot token is required."
+msgstr "Ein Bot-Token ist erforderlich."
+
+msgid "An application ID is required."
+msgstr "Eine Application ID ist erforderlich."
+
+msgid "The application ID must consist of 17 to 20 digits."
+msgstr "Die Application ID muss aus 17 bis 20 Ziffern bestehen."
+
+msgid "Several different Discord bot configurations are active."
+msgstr "Mehrere unterschiedliche Discord-Bot-Konfigurationen sind aktiv."
+
+msgid "The Discord DM configuration is incomplete."
+msgstr "Discord-DM-Konfiguration ist unvollständig."
+
+msgid "No valid Discord bot token configured."
+msgstr "Kein gültiges Discord-Bot-Token konfiguriert."
+
+msgid "The recipient has no connected Discord account."
+msgstr "Empfänger hat keinen verbundenen Discord-Account."
+
+#, python-format
+msgid "Discord DM request failed: %(error)s"
+msgstr "Discord-DM-Anfrage fehlgeschlagen: %(error)s"
+
+msgid "Discord direct messages are not enabled."
+msgstr "Discord-Privatbenachrichtigungen sind nicht aktiviert."
+
+msgid "Your user account has no connected Discord account."
+msgstr "Dein Benutzerkonto hat keinen verbundenen Discord-Account."
+
+#, python-format
+msgid "Delivery failed repeatedly. Last error: %(reason)s"
+msgstr "Zustellung wiederholt fehlgeschlagen. Letzter Fehler: %(reason)s"
+
+msgid "Discord application ID is missing."
+msgstr "Discord Application ID fehlt."
+
+msgid "Discord DM channel could not be created."
+msgstr "Discord-DM-Kanal konnte nicht erstellt werden."
+
+msgid "Upper bracket • Match #2 is now ready."
+msgstr "Upper Bracket • Spiel #2 ist jetzt spielbereit."
+
+msgid "This is how future tournament and match notifications look as a card."
+msgstr "So sehen künftige Turnier- und Match-Benachrichtigungen als Karte aus."
+
+msgid "Discord test message"
+msgstr "Discord-Testnachricht"
+
+msgid "Event"
+msgstr "Ereignis"
+
+msgid "Match ready"
+msgstr "Match spielbereit"
+
+msgid "Discord DM delivery active"
+msgstr "Discord-DM-Zustellung aktiv"
+
+msgid "Open tournament overview"
+msgstr "Turnierübersicht öffnen"
+
+msgid "Open link"
+msgstr "Oeffnen"
+
+msgid "Discord notifications are disabled."
+msgstr "Discord-Benachrichtigungen sind deaktiviert."
+
+msgid "Please connect your Discord account first."
+msgstr "Bitte verbinde zuerst deinen Discord-Account."
+
+msgid "Discord forum thread could not be created."
+msgstr "Discord-Forum-Thread konnte nicht erstellt werden."
+
+msgid "Tournament live"
+msgstr "Turnier live"
+
+msgid "Tournament is now live"
+msgstr "Turnier ist jetzt live"
+
+msgid "Tournament canceled"
+msgstr "Turnier abgesagt"
+
+msgid "Tournament has been canceled"
+msgstr "Turnier wurde abgesagt"
+
+msgid "Check-in open"
+msgstr "Check-in offen"
+
+msgid "Check-in is open – check in now"
+msgstr "Der Check-in ist offen – jetzt einchecken"
+
+msgid "Match is ready"
+msgstr "Match ist spielbereit"
+
+msgid "Host assigned"
+msgstr "Host ausgewählt"
+
+msgid "You are the host of the next race"
+msgstr "Du bist Host für das nächste Rennen"
+
+msgid "Result submitted"
+msgstr "Ergebnis übermittelt"
+
+msgid "A result has been submitted"
+msgstr "Ergebnis wurde übermittelt"
+
+msgid "Notification"
+msgstr "Benachrichtigung"
+
+msgid "New update"
+msgstr "Neues Update"
+
+msgid "Go to page"
+msgstr "Direkt zur Seite"
+
+msgid "Race setup"
+msgstr "Rennen-Setup"
+
+msgid "Tournament update"
+msgstr "Turnier-Update"
+
+msgid "Match finished"
+msgstr "Match beendet"
+
+#, python-format
+msgid "%(stage_name)s has started."
+msgstr "%(stage_name)s ist gestartet."
+
+msgid "A new stage has started."
+msgstr "Eine neue Phase ist gestartet."
+
+msgid "Stage started"
+msgstr "Phase gestartet"
+
+msgid "Tournament finished"
+msgstr "Turnier beendet"
+
+msgid "The tournament was canceled."
+msgstr "Das Turnier wurde abgesagt."
+
+msgid "The tournament is now live."
+msgstr "Das Turnier ist jetzt live."
+
+msgid "Open tournament page"
+msgstr "Turnierseite öffnen"
+
+msgid "The Discord thread for this tournament has been set up."
+msgstr "Der Discord-Thread für dieses Turnier wurde eingerichtet."
+
+msgid "The tournament has finished."
+msgstr "Das Turnier wurde beendet."
+
+#, python-format
+msgid "**%(winner_name)s** has won."
+msgstr "Gewonnen hat **%(winner_name)s**."
+
+#, python-format
+msgid "Ranked by the final stage **%(stage_name)s**."
+msgstr "Gewertet wurde die Abschlussphase **%(stage_name)s**."
+
+msgid "Final stage"
+msgstr "Abschlussphase"
+
+msgid "Other places"
+msgstr "Weitere Plaetze"
+
+#, python-format
+msgid "%(stage_name)s - %(match_label)s has been completed."
+msgstr "%(stage_name)s - %(match_label)s ist abgeschlossen."
+
+#, python-format
+msgid "%(match_label)s has been completed."
+msgstr "%(match_label)s ist abgeschlossen."
+
+msgid "A match has been completed."
+msgstr "Ein Match ist abgeschlossen."
+
+#, python-format
+msgid "%(points)s pts"
+msgstr "%(points)s Pkt."
+
+msgid "No valid Discord bot configuration active."
+msgstr "Keine gültige Discord-Bot-Konfiguration aktiv."
+
+msgid "Discord forum thread could not be created yet."
+msgstr "Discord-Forum-Thread konnte noch nicht erstellt werden."
+
+msgid "Discord forum is not enabled for this tournament."
+msgstr "Discord-Forum ist für dieses Turnier nicht aktiviert."
+
+msgid "No Discord forum channel ID configured."
+msgstr "Keine Discord-Forum-Channel-ID konfiguriert."
+
+#, python-format
+msgid "Discord forum request failed: %(error)s"
+msgstr "Discord-Forum-Anfrage fehlgeschlagen: %(error)s"
+
+msgid "A Discord forum channel ID is required."
+msgstr "Eine Discord-Forum-Channel-ID ist erforderlich."
+
+msgid "The Discord forum channel ID must consist of 17 to 20 digits."
+msgstr "Die Discord-Forum-Channel-ID muss aus 17 bis 20 Ziffern bestehen."
+
+#, python-format
+msgid "Unknown Discord forum events: %(events)s"
+msgstr "Unbekannte Discord-Forum-Events: %(events)s"
+
+msgid "At least one Discord forum event must be selected."
+msgstr "Mindestens ein Discord-Forum-Event muss ausgewählt werden."
+
+#, python-format
+msgid "Unknown Discord DM events: %(events)s"
+msgstr "Unbekannte Discord-DM-Ereignisse: %(events)s"
+
+msgid "At least one Discord DM event must be selected."
+msgstr "Mindestens ein Discord-DM-Event muss ausgewählt werden."
+
+msgid "Discord tag IDs must consist of 17 to 20 digits."
+msgstr "Discord-Tag-IDs müssen aus 17 bis 20 Ziffern bestehen."
+
+msgid "Discord forum enabled"
+msgstr "Discord-Forum aktiviert"
+
+msgid "Forum channel ID"
+msgstr "Forum-Channel-ID"
+
+msgid "Discord forum image"
+msgstr "Discord-Forum-Bild"
+
+msgid "Forum tag IDs (comma-separated)"
+msgstr "Forum-Tag-IDs (kommagetrennt)"
+
+msgid "Discord forum events"
+msgstr "Discord-Forum-Events"
+
+msgid "Discord DMs enabled"
+msgstr "Discord-DMs aktiviert"
+
+msgid "Discord DM events"
+msgstr "Discord-DM-Events"
+
+msgid "Browser notifications enabled"
+msgstr "Browser-Benachrichtigungen aktiviert"
+
+msgid "Discord direct messages enabled"
+msgstr "Discord-Privatbenachrichtigungen aktiviert"
+
+msgid "Default events (comma-separated)"
+msgstr "Standard-Ereignisse (kommagetrennt)"
+
+msgid "Target URL"
+msgstr "Ziel-URL"
+
+msgid "Unknown Discord forum image."
+msgstr "Unbekanntes Discord-Forum-Bild."
+
+msgid "Image name must not be empty."
+msgstr "Bildname darf nicht leer sein."
+
+#, python-format
+msgid "Image is used by %(usage_count)s tournament(s) and cannot be deleted."
+msgstr ""
+"Bild wird von %(usage_count)s Turnier(en) verwendet und kann nicht "
+"gelöscht werden."
+
+msgid "Please enter a title."
+msgstr "Bitte einen Titel angeben."
+
+msgid "Please enter a message."
+msgstr "Bitte eine Nachricht angeben."
+
+msgid "The target address must be relative and start with /."
+msgstr "Die Ziel-Adresse muss relativ sein und mit / beginnen."
+
+#, python-format
+msgid "Unexpected error: %(error)s"
+msgstr "Unerwarteter Fehler: %(error)s"
+
+msgid "No Discord forum image selected"
+msgstr "Kein Discord-Forum-Bild ausgewählt"
+
+msgid "FlatOut 2 host assigned"
+msgstr "FlatOut 2 Host ausgewählt"
+
+msgid "Manual tournament announcement"
+msgstr "Manuelle Turniermeldung"
+
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
+msgid "Discord forum image has been uploaded."
+msgstr "Discord-Forum-Bild wurde hochgeladen."
+
+msgid "Discord forum image has been renamed."
+msgstr "Discord-Forum-Bild wurde umbenannt."
+
+msgid "Discord forum image has been deleted."
+msgstr "Discord-Forum-Bild wurde gelöscht."
+
+msgid "Browser notification settings could not be saved."
+msgstr "Browser-Benachrichtigungen konnten nicht gespeichert werden."
+
+msgid "Browser notification settings have been saved."
+msgstr "Browser-Benachrichtigungen wurden gespeichert."
+
+msgid "Discord direct message settings could not be saved."
+msgstr "Discord-Privatbenachrichtigungen konnten nicht gespeichert werden."
+
+msgid "Discord direct message settings have been saved."
+msgstr "Discord-Privatbenachrichtigungen wurden gespeichert."
+
+msgid "Discord test message has been sent."
+msgstr "Discord-Testnachricht wurde gesendet."
+
+#, python-format
+msgid ""
+"Notification has been sent to %(user_count)s participants with "
+"%(subscription_count)s active browser subscriptions."
+msgstr ""
+"Benachrichtigung wurde an %(user_count)s Teilnehmer mit "
+"%(subscription_count)s aktiven Browser-Subscriptions gesendet."
+
+msgid "Discord configuration has been updated."
+msgstr "Discord-Konfiguration wurde aktualisiert."
+
+msgid "Notification could not be sent."
+msgstr "Benachrichtigung konnte nicht gesendet werden."
+
+msgid "Discord configuration is invalid."
+msgstr "Discord-Konfiguration ist ungültig."
+
+msgid "The selected Discord forum image is invalid."
+msgstr "Das ausgewählte Discord-Forum-Bild ist ungültig."
+
+msgid "Please enter a Discord forum channel ID."
+msgstr "Bitte eine Discord-Forum-Channel-ID angeben."
+
+msgid "Please select at least one Discord forum event."
+msgstr "Bitte mindestens ein Discord-Forum-Event auswählen."
+
+msgid "Discord forum images"
+msgstr "Discord-Forum-Bilder"
+
+msgid "Upload Discord forum image"
+msgstr "Discord-Forum-Bild hochladen"
+
+msgid ""
+"This image is used for the automatically created Discord forum thread of "
+"a tournament."
+msgstr ""
+"Dieses Bild wird für den automatisch erstellten Discord-Forum-Thread "
+"eines Turniers verwendet."
+
+msgid "PNG, JPG or WEBP. For Discord, a larger landscape format works best."
+msgstr "PNG, JPG oder WEBP. Für Discord ist ein größeres Querformat sinnvoll."
+
+msgid "Internal name for the selection in the Discord tab of the tournament."
+msgstr "Interne Bezeichnung für die Auswahl im Discord-Tab des Turniers."
+
+msgid ""
+"A considerably larger image than the regular tournament logo is "
+"recommended so that the Discord forum post stands out."
+msgstr ""
+"Empfohlen ist ein deutlich größeres Motiv als das normale Turnierlogo, "
+"damit der Discord-Forum-Post visuell stark wirkt."
+
+msgid ""
+"Newly uploaded Discord forum images are also available system-wide for "
+"other parties and brands."
+msgstr ""
+"Neu hochgeladene Discord-Forum-Bilder stehen systemweit auch in anderen "
+"Partys und Brands zur Auswahl bereit."
+
+msgid ""
+"These images are available in the Discord tab of a tournament as a large "
+"forum image."
+msgstr ""
+"Diese Bilder stehen im Discord-Tab eines Turniers als großes Forum-Motiv "
+"zur Verfügung."
+
+msgid "Are you sure you want to delete this Discord forum image?"
+msgstr "Bist du sicher, dass du dieses Discord-Forum-Bild löschen willst?"
+
+msgid "No Discord forum images available."
+msgstr "Keine Discord-Forum-Bilder vorhanden."
+
+msgid "Edit Discord forum image"
+msgstr "Discord-Forum-Bild bearbeiten"
+
+msgid ""
+"Maintain the internal name and check the preview for the Discord forum "
+"thread in context."
+msgstr ""
+"Pflege die interne Bezeichnung und prüfe die Vorschau für den Discord-"
+"Forum-Thread direkt im Kontext."
+
+msgid ""
+"Maintain the internal name of the Discord forum image and check the "
+"preview in context."
+msgstr ""
+"Pflege die interne Bezeichnung des Discord-Forum-Bilds und prüfe die "
+"Vorschau direkt im Kontext."
+
+msgid "Internal name of the image for the selection in the Discord tab."
+msgstr "Interne Bezeichnung des Bilds für die Auswahl im Discord-Tab."
+
+msgid ""
+"Browser push and Discord direct messages for all tournaments of this "
+"party."
+msgstr "Browser-Push und Discord-Privatnachrichten für alle Turniere dieser Party."
+
+msgid "Browser push"
+msgstr "Browser-Push"
+
+msgid "on"
+msgstr "an"
+
+msgid "off"
+msgstr "aus"
+
+msgid "Discord direct messages"
+msgstr "Discord-Privatnachrichten"
+
+msgid ""
+"If enabled, players can subscribe to browser notifications for their "
+"tournaments and matches."
+msgstr ""
+"Wenn eingeschaltet, können Spieler Browser-Benachrichtigungen für ihre "
+"Turniere und Matches abonnieren."
+
+msgid "Turns browser push on or off for all tournaments of this party."
+msgstr "Schaltet Browser-Push für alle Turniere dieser Party ein oder aus."
+
+msgid ""
+"Credentials of the Discord bot for the whole party. Which tournaments "
+"send messages is set in the tournament under “Notifications”."
+msgstr ""
+"Zugangsdaten des Discord-Bots für die ganze Party. Welche Turniere "
+"Nachrichten verschicken, stellst du im Turnier unter „Benachrichtigungen“"
+" ein."
+
+msgid "Turns Discord direct messages on or off for this party."
+msgstr "Schaltet Discord-Privatnachrichten für diese Party ein oder aus."
+
+msgid "Discord application ID of the bot."
+msgstr "Discord Application ID des Bots."
+
+msgid "Leave empty to keep the stored token."
+msgstr "Leer lassen, um das gespeicherte Token zu behalten."
+
+#, python-format
+msgid "Stored: %(token)s"
+msgstr "Gespeichert: %(token)s"
+
+msgid "No token stored yet."
+msgstr "Noch kein Token gespeichert."
+
+msgid ""
+"Optional default events for new tournaments, e.g. tournament_live, "
+"match_ready, result_submitted."
+msgstr ""
+"Optionale Standard-Ereignisse für neue Turniere, z. B. tournament_live, "
+"match_ready, result_submitted."
+
+msgid "Save Discord settings"
+msgstr "Discord speichern"
+
+msgid "Send test message to me"
+msgstr "Testnachricht an mich senden"
+
+msgid "Coverage per tournament"
+msgstr "Abdeckung pro Turnier"
+
+msgid ""
+"How many involved players per tournament have at least one active browser"
+" subscription."
+msgstr ""
+"Wie viele beteiligte Spieler pro Turnier mindestens ein aktives Browser-"
+"Abo haben."
+
+msgid "Active browser subscriptions"
+msgstr "Aktive Browser-Abos"
+
+msgid "No tournaments available."
+msgstr "Keine Turniere vorhanden."
+
+msgid "Discord notifications"
+msgstr "Discord-Benachrichtigungen"
+
+msgid ""
+"Forum thread, tournament updates and Discord direct messages for this "
+"tournament."
+msgstr ""
+"Forum-Thread, Turnier-Updates und Discord-Privatbenachrichtigungen für "
+"dieses Turnier."
+
+msgid "Discord direct messages for the party"
+msgstr "Discord-Privatnachrichten für die Party"
+
+msgid "Forum thread"
+msgstr "Forum-Thread"
+
+msgid "none yet"
+msgstr "noch keiner"
+
+msgid ""
+"Automatically creates a Discord forum thread for this tournament and "
+"posts tournament updates there."
+msgstr ""
+"Erstellt für dieses Turnier automatisch einen Discord-Forum-Thread und "
+"postet dort Turnier-Updates."
+
+msgid ""
+"Discord forum channel ID in which the bot automatically creates the "
+"tournament thread."
+msgstr ""
+"Discord-Forum-Channel-ID, in dem der Bot den Turnier-Thread automatisch "
+"anlegt."
+
+msgid ""
+"Large Discord image for the opening post of the tournament thread. The "
+"regular tournament logo is deliberately not used."
+msgstr ""
+"Großes Discord-Bild für den Startpost des Turnier-Threads. Das normale "
+"Turnierlogo wird bewusst nicht verwendet."
+
+msgid ""
+"Comma-separated list of tag IDs that are applied automatically when the "
+"Discord forum thread is created."
+msgstr ""
+"Kommagetrennte Liste von Tag-IDs, die beim Erstellen des Discord-Forum-"
+"Threads automatisch gesetzt werden."
+
+msgid ""
+"Select the tournament events that should additionally be posted to the "
+"Discord forum thread. Without a selection, the Discord forum cannot be "
+"enabled."
+msgstr ""
+"Wähle die Turnier-Events aus, die zusätzlich in den Discord-Forum-Thread "
+"gepostet werden sollen. Ohne Auswahl lässt sich das Discord-Forum nicht "
+"aktivieren."
+
+msgid ""
+"Enables Discord direct messages for this tournament. The technical bot "
+"configuration is maintained party-wide on the notifications page."
+msgstr ""
+"Aktiviert Discord-Privatbenachrichtigungen für dieses Turnier. Die "
+"technische Bot-Konfiguration wird party-weit auf der Notifications-Seite "
+"gepflegt."
+
+msgid ""
+"Select the events that should be sent as Discord direct messages for this"
+" tournament. Without a selection, Discord direct messages cannot be "
+"enabled."
+msgstr ""
+"Wähle die Events aus, die für dieses Turnier per Discord-DM verschickt "
+"werden sollen. Ohne Auswahl lässt sich Discord-DM nicht aktivieren."
+
+msgid ""
+"Discord direct messages are disabled globally for this party. Enable them"
+" under Tournaments › Notifications."
+msgstr ""
+"Discord-DM ist für diese Party global ausgeschaltet. Einschalten unter "
+"Turniere › Benachrichtigungen."
+
+msgid ""
+"Sends a browser notification to active participants of this tournament "
+"with an enabled browser subscription."
+msgstr ""
+"Sendet eine Browser-Benachrichtigung an aktive Teilnehmer dieses Turniers"
+" mit aktivierter Browser-Subscription."
+
+msgid ""
+"Short and clear. This text appears as the title of the browser "
+"notification."
+msgstr ""
+"Kurz und klar. Dieser Text erscheint als Titel der Browser-"
+"Benachrichtigung."
+
+msgid "The actual message text. Used for the browser notification."
+msgstr ""
+"Der eigentliche Nachrichtentext. Wird für die Browser-Benachrichtigung "
+"verwendet."
+
+msgid ""
+"Optional. Relative target URL within the site that is opened when the "
+"notification is clicked. Leave empty for the tournament page."
+msgstr ""
+"Optional. Relative Ziel-URL innerhalb der Seite, die beim Klick auf die "
+"Benachrichtigung geöffnet wird. Leer lassen für die Turnierseite."
+
+msgid "Browser notifications"
+msgstr "Browser-Benachrichtigungen"
+
+msgid "Users opt in globally. This tab only shows the state for this tournament."
+msgstr ""
+"Die User-Aktivierung ist global. Dieses Tab zeigt nur den Zustand für "
+"dieses Turnier."
+
+msgid "inactive"
+msgstr "inaktiv"
+
+msgid "Active participants"
+msgstr "Aktive Teilnehmer"
+
+msgid "With browser subscription"
+msgstr "Mit Browser-Abo"
+
+msgid ""
+"Active globally. Involved users see the opt-in on the tournament overview"
+" page and then automatically receive tournament and match notifications."
+msgstr ""
+"Global aktiv. Beteiligte User sehen den Opt-in auf der "
+"Turnierübersichtsseite und erhalten danach automatisch Turnier- und "
+"Match-Notifications."
+
+msgid ""
+"Disabled globally. Users currently see no opt-in for browser "
+"notifications."
+msgstr ""
+"Global deaktiviert. User sehen derzeit keinen Opt-in für Browser-"
+"Notifications."
+
+msgid "Global settings"
+msgstr "Globale Einstellungen"
+
+msgid "Recipient status"
+msgstr "Empfängerstatus"
+
+msgid ""
+"Shows all active tournament users and whether at least one active "
+"subscription is currently stored for their browser."
+msgstr ""
+"Zeigt alle aktiven Turnier-User und ob für ihren Browser aktuell "
+"mindestens eine aktive Subscription hinterlegt ist."
+
+msgid "Show list"
+msgstr "Liste anzeigen"
+
+#, python-format
+msgid "%(count)s active"
+msgstr "%(count)s aktiv"
+
+msgid "No active tournament users found."
+msgstr "Keine aktiven Turnier-User gefunden."
+
+msgid "Latest delivery attempts"
+msgstr "Letzte Auslieferungsversuche"
+
+msgid ""
+"The latest entries of the browser push queue for this tournament. Shows "
+"at a glance whether an entry is pending, failed, sent or dead_letter."
+msgstr ""
+"Die letzten Einträge aus der Browser-Push-Queue für dieses Turnier. Hier "
+"siehst du direkt, ob etwas pending, failed, sent oder dead_letter ist."
+
+msgid "Timestamp"
+msgstr "Zeitpunkt"
+
+msgid "Attempts"
+msgstr "Versuche"
+
+msgid "Next attempt"
+msgstr "Nächster Versuch"
+
+msgid "No browser push delivery attempts yet."
+msgstr "Noch keine Browser-Push-Auslieferungsversuche vorhanden."
+
+msgid "Discord forum"
+msgstr "Discord-Forum"
+
+msgid ""
+"Optional: Create the Discord forum thread right when creating the "
+"tournament. The thread is set up immediately afterwards."
+msgstr ""
+"Optional: Lege den Discord-Forum-Thread direkt beim Erstellen des "
+"Turniers an. Der Thread wird nach dem Anlegen sofort eingerichtet."
+
+msgid ""
+"Automatically creates a Discord forum thread for this tournament right "
+"after its creation."
+msgstr ""
+"Erstellt direkt nach dem Anlegen automatisch einen Discord-Forum-Thread "
+"für dieses Turnier."
+
+msgid "Discord forum channel ID in which the bot creates the tournament thread."
+msgstr "Discord-Forum-Channel-ID, in dem der Bot den Turnier-Thread anlegt."
+
+msgid "Large Discord image for the opening post of the tournament thread."
+msgstr "Großes Discord-Bild für den Startpost des Turnier-Threads."
+
+msgid ""
+"Comma-separated list of tag IDs that are applied when the Discord forum "
+"thread is created."
+msgstr ""
+"Kommagetrennte Liste von Tag-IDs, die beim Erstellen des Discord-Forum-"
+"Threads gesetzt werden."
+
+msgid ""
+"Select the tournament events that should additionally be posted to the "
+"Discord forum thread."
+msgstr ""
+"Wähle die Turnier-Events aus, die zusätzlich in den Discord-Forum-Thread "
+"gepostet werden sollen."
+
+msgid ""
+"Optional Discord forum configuration for starting the tournament thread "
+"right away."
+msgstr ""
+"Optionale Discord-Forum-Konfiguration für den direkten Start des Turnier-"
+"Threads."
+
+msgid "Forum tag IDs"
+msgstr "Forum-Tag-IDs"
+
+msgid "This browser does not support push notifications."
+msgstr "Dieser Browser unterstützt keine Push-Benachrichtigungen."
+
+msgid "Browser notifications are blocked in the browser."
+msgstr "Browser-Benachrichtigungen sind im Browser blockiert."
+
+msgid "Browser notifications are active in this browser."
+msgstr "Browser-Benachrichtigungen sind auf diesem Browser aktiv."
+
+msgid ""
+"This browser is registered locally but could not be synchronized with the"
+" server."
+msgstr ""
+"Dieser Browser ist lokal registriert, konnte aber nicht mit dem Server "
+"synchronisiert werden."
+
+msgid ""
+"Browser notifications are only active in other browsers or on other "
+"devices."
+msgstr ""
+"Browser-Benachrichtigungen sind nur auf anderen Browsern oder Geräten "
+"aktiv."
+
+msgid "This browser has no active notification subscription yet."
+msgstr "Dieser Browser hat noch keine aktive Benachrichtigungs-Subscription."
+
+msgid "Browser notifications are not enabled yet."
+msgstr "Browser-Benachrichtigungen sind noch nicht aktiviert."
+
+msgid ""
+"Browser notifications are disabled for this browser. The browser "
+"permission remains granted."
+msgstr ""
+"Browser-Benachrichtigungen sind für diesen Browser deaktiviert. Die "
+"Browser-Berechtigung bleibt erlaubt."
+
+msgid "Discord notifications are active."
+msgstr "Discord-Benachrichtigungen sind aktiv."
+
+msgid "Browser notifications were not allowed."
+msgstr "Browser-Benachrichtigungen wurden nicht erlaubt."
+
+msgid "Browser notifications could not be enabled."
+msgstr "Browser-Benachrichtigungen konnten nicht aktiviert werden."
+
+msgid "Browser notifications could not be disabled."
+msgstr "Browser-Benachrichtigungen konnten nicht deaktiviert werden."
+
+msgid "Please connect your Discord account before enabling Discord notifications."
+msgstr ""
+"Bitte verbinde zuerst deinen Discord-Account, bevor du Discord-"
+"Benachrichtigungen aktivierst."
+
+msgid ""
+"No Discord notifications are currently available for your current "
+"tournament participations."
+msgstr ""
+"Für deine aktuellen Turnierbeteiligungen sind derzeit keine Discord-"
+"Benachrichtigungen verfügbar."
+
+msgid "Discord notifications could not be enabled."
+msgstr "Discord-Benachrichtigungen konnten nicht aktiviert werden."
+
+msgid "Discord notifications could not be disabled."
+msgstr "Discord-Benachrichtigungen konnten nicht deaktiviert werden."
+
+msgid "Discord notifications are not enabled yet."
+msgstr "Discord-Benachrichtigungen sind noch nicht aktiviert."
+
+msgid "Discord account is not connected yet."
+msgstr "Discord-Account ist noch nicht verbunden."
+
+msgid ""
+"Receive important updates about your tournaments and matches once you are"
+" involved."
+msgstr ""
+"Erhalte wichtige Updates zu deinen Turnieren und Matches, sobald du "
+"beteiligt bist."
+
+msgid "Enable Discord"
+msgstr "Discord aktivieren"
+
+msgid "Disable Discord"
+msgstr "Discord deaktivieren"
+
+msgid "Enable browser"
+msgstr "Browser aktivieren"
+
+msgid "Disable browser"
+msgstr "Browser deaktivieren"
+

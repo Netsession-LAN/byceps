@@ -1,0 +1,214 @@
+  {%- include 'admin/tournament/view/_next_step.html' %}
+  <section class="tournament-admin-overview">
+  <div class="row row--space-between row--wrap block">
+    <div class="box tournament-overview-logo-card">
+      <div class="data-label">{{ _('Logo') }}</div>
+      <div class="data-value">
+        {%- if tournament.logo_url %}
+        <span class="tournament-admin-logo-preview">
+          <img src="{{ tournament.logo_url }}" alt="">
+        </span>
+        {%- else %}
+        <span class="dimmed">{{ _('No logo') }}</span>
+        {%- endif %}
+      </div>
+    </div>
+
+    <div class="box tournament-overview-logo-card">
+      <div class="data-label">{{ _('Sponsor') }}</div>
+      <div class="data-value">
+        {%- if tournament.is_sponsored and tournament.sponsor_logo_url %}
+        <span class="tournament-admin-logo-preview tournament-admin-logo-preview--banner">
+          <img src="{{ tournament.sponsor_logo_url }}" alt="" style="max-height: 30px; max-width: 220px; border-radius: 0;">
+        </span>
+        {%- elif tournament.is_sponsored %}
+        <span class="dimmed">{{ _('active, but no logo') }}</span>
+        {%- else %}
+        <span class="dimmed">{{ _('not sponsored') }}</span>
+        {%- endif %}
+      </div>
+    </div>
+
+    <div class="box column--grow">
+      <div class="data-label">{{ _('Subtitle') }}</div>
+      <div class="data-value">{{ tournament.subtitle|fallback('-') }}</div>
+    </div>
+  </div>
+
+  <div class="grid block" style="--column-min-width: 220px;">
+    <div class="column">
+      <div class="box column-cell--grow">
+        <div class="data-label">{{ _('Team size') }}</div>
+        <div class="data-value">
+          {{ tournament.team_size|fallback('-') }}
+          {%- if tournament.registration_mode.value != 'solo' and tournament.substitute_count %}
+            (+ max. {{ tournament.substitute_count }} {{ _('Substitute') }})
+          {%- endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="column">
+      <div class="box column-cell--grow">
+        <div class="data-label">{{ _('Registration') }}</div>
+        <div class="data-value">
+          {%- if tournament.registration_open and tournament.status.value == 'draft' %}
+            {{ render_tag(_('open'), class='color-info') }}
+          {%- else %}
+            {{ render_tag(_('closed'), class='color-disabled', icon='disabled') }}
+          {%- endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="column">
+      <div class="box column-cell--grow">
+        <div class="data-label">{{ _('Mode') }}</div>
+        <div class="data-value">{{ tournament.mode|tournament_label }}</div>
+      </div>
+    </div>
+
+    <div class="column">
+      <div class="box column-cell--grow">
+        <div class="data-label">{{ _('Registration mode') }}</div>
+        <div class="data-value">{{ tournament.registration_mode|tournament_label }}</div>
+      </div>
+    </div>
+
+    <div class="column">
+      <div class="box column-cell--grow">
+        <div class="data-label">{{ _('Admins') }}</div>
+        <div class="data-value">
+          {%- if tournament_admin_users %}
+            {{ tournament_admin_users|map(attribute='screen_name')|join(', ') }}
+          {%- else -%}
+            -
+          {%- endif %}
+        </div>
+      </div>
+    </div>
+    <div class="column">
+      <div class="box column-cell--grow">
+        <div class="data-label">{{ _('Coin cost') }}</div>
+        <div class="data-value">{{ tournament.coin_cost }}</div>
+      </div>
+    </div>
+
+    <div class="column">
+      <div class="box column-cell--grow">
+        <div class="data-label">{{ _('Refund') }}</div>
+        <div class="data-value">
+          {%- if tournament.coin_refund_policy.value == 'until_end_of_round_1' -%}
+            {{ _('up to and including round 1') }}
+          {%- else -%}
+            {{ _('until the end of the tournament') }}
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+
+    <div class="column">
+      <div class="box column-cell--grow">
+        <div class="data-label">{{ _('Who pays?') }}</div>
+        <div class="data-value">
+          {%- if tournament.registration_mode.value == 'solo' -%}
+            {{ _('Each player individually') }}
+          {%- elif tournament.coin_charge_mode.value == 'all_members' -%}
+            {{ _('All team members pay') }}
+          {%- else -%}
+            {{ _('Only captain pays') }}
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row row--space-between row--wrap block">
+    <div class="box">
+      <div class="data-label">{{ _('Game') }}</div>
+      <div class="data-value">{{ tournament.game|fallback('-') }}</div>
+    </div>
+
+    <div class="box column--grow">
+      <div class="data-label">{{ _('Rule template') }}</div>
+      <div class="data-value">
+        {%- if selected_rules_template -%}
+          {{ selected_rules_template.title }} (<code>{{ selected_rules_template.slug }}</code>)
+        {%- elif tournament.rules_page_slug -%}
+          <code>{{ tournament.rules_page_slug }}</code>
+        {%- else -%}
+          -
+        {%- endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="row row--space-between block">
+    <h2 class="title">{{ _('Match results') }}</h2>
+    <span class="dimmed">{{ results_by_match_id|length }}</span>
+  </div>
+  {%- set result_namespace = namespace(has_results=false) %}
+  {%- for stage_group in matches_by_stage %}
+    {%- set stage_result_namespace = namespace(has_results=false) %}
+    {%- for match in stage_group.matches|reverse %}
+      {%- if results_by_match_id.get(match.id) %}
+        {%- set stage_result_namespace.has_results = true %}
+        {%- set result_namespace.has_results = true %}
+      {%- endif %}
+    {%- endfor %}
+    {%- if stage_result_namespace.has_results %}
+    <div class="box mb">
+      <div class="row row--space-between block">
+        <h3 class="title">{{ stage_group.stage.name if stage_group.stage else _('Without stage') }}</h3>
+      </div>
+      <table class="itemlist is-vcentered is-wide tournament-overview-results-table">
+        <thead>
+          <tr>
+            <th>{{ _('Match') }}</th>
+            <th>{{ _('Participants') }}</th>
+            <th>{{ _('Result') }}</th>
+            <th>{{ _('Winner') }}</th>
+            <th>{{ _('Scheduled for') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {%- for match in stage_group.matches|reverse %}
+            {%- set result = results_by_match_id.get(match.id) %}
+            {%- if result %}
+            {%- set slots = slots_by_match_id.get(match.id, []) %}
+            <tr>
+              <td>{{ match_labels_by_id.get(match.id, _('Match') ~ ' #' ~ match.match_no|string) }}</td>
+              <td>
+                {%- for slot in slots %}
+                  {%- set participant = participants_by_id.get(slot.participant_id) if slot.participant_id else none %}
+                  {{ participant.name if participant and participant.name else _('Bye') }}{% if not loop.last %} vs {% endif %}
+                {%- endfor %}
+              </td>
+              {%- set score_display = result.score.get('display') if result.score else none %}
+              <td class="tournament-overview-results-score">{{ score_display if score_display else _('Bye') }}</td>
+              <td>
+                {%- set winner = namespace(name=_('Bye')) %}
+                {%- for slot in slots %}
+                  {%- if slot.slot_no == result.winner_slot %}
+                    {%- set winner_participant = participants_by_id.get(slot.participant_id) if slot.participant_id else none %}
+                    {%- if winner_participant and winner_participant.name %}
+                      {%- set winner.name = winner_participant.name %}
+                    {%- endif %}
+                  {%- endif %}
+                {%- endfor %}
+                {{ winner.name }}
+              </td>
+              <td>{{ match.scheduled_at|tournament_datetime }}</td>
+            </tr>
+            {%- endif %}
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+    {%- endif %}
+  {%- endfor %}
+  {%- if not result_namespace.has_results %}
+  <div class="box no-data-message mb">{{ _('No match results exist.') }}</div>
+  {%- endif %}
+  </section>
+

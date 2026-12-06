@@ -1,0 +1,216 @@
+{% extends 'layout/base.html' %}
+{% from 'site/tournament/_tournament_header.html' import render_tournament_header %}
+{% from 'macros/user.html' import render_user_avatar %}
+{% from 'macros/icons.html' import render_icon %}
+{% set page_title = [player.name, tournament.title] %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('tournament.static', filename='style/tournament.css') }}">
+{% endblock %}
+
+{% block subnav %}
+{% endblock %}
+
+{% block body %}
+  {{ render_tournament_header(tournament, current_tournament_page, crumb_label=_('Players'), show_bracket_tab=not hide_bracket_tab, show_preliminaries_tab=show_preliminaries_tab|default(false)) }}
+
+  <section class="tournament-panel mt tournament-player-panel">
+    <div class="tournament-player-header">
+      <div class="tournament-player-avatar-wrap">
+        {{ render_user_avatar(player_user, size=96) }}
+      </div>
+      <div class="tournament-player-header-main">
+        <h2 class="tournament-player-title">{{ player.name }}</h2>
+      </div>
+    </div>
+
+    <div class="tournament-player-links">
+      <a href="{{ url_for('user_profile.view', user_id=player_user.id) }}" class="tournament-player-meta-link">
+        {{ render_icon('user') }} {{ _('Profile') }}
+      </a>
+
+      {%- if seat_data and seat_data.url %}
+      <a href="{{ seat_data.url }}" target="_blank" rel="noopener noreferrer" class="tournament-player-meta-link">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
+        {{ render_icon('seating-area') }} {{ seat_data.label }}
+      </a>
+      {%- elif seat_data %}
+      <span class="tournament-player-meta-link is-static">
+        {{ render_icon('seating-area') }} {{ seat_data.label }}
+      </span>
+      {%- endif %}
+    </div>
+  </section>
+
+  <section class="tournament-panel mt">
+    <h2>{{ _('Tournament history') }}</h2>
+    {%- if player_history %}
+    {%- if is_ffa_scoring_tournament %}
+    <div class="tournament-team-history-ffa-table-wrap">
+      <table class="itemlist is-vcentered is-wide tournament-team-history-ffa-table">
+        <thead>
+          <tr>
+            <th>{{ _('Match') }}</th>
+            <th><span class="tournament-mobile-long-label">{{ _('In-game rank') }}</span><span class="tournament-mobile-short-label">{{ _('IG rank') }}</span></th>
+            <th><span class="tournament-mobile-long-label">{{ _('Points') }}</span><span class="tournament-mobile-short-label">{{ _('Pts') }}</span></th>
+            <th><span class="tournament-mobile-long-label">{{ _('Total points') }}</span><span class="tournament-mobile-short-label">{{ _('Total') }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+        {%- for row in player_history %}
+          {%- set match_url = url_for('tournament.view_match', slug=tournament.slug, match_id=row.match.id) %}
+          <tr
+            class="tournament-team-history-row"
+            data-href="{{ match_url }}"{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
+            tabindex="0"
+            role="link"
+            aria-label="{{ row.match_label }}"
+          >
+            <td>
+              <a href="{{ match_url }}">{{ row.match_label }}</a>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
+            </td>
+            <td>
+              {{ row.placement if row.placement is not none else '-' }}
+            </td>
+            <td>
+              {{ row.points }}
+            </td>
+            <td>
+              <strong>{{ row.total_points }}</strong>
+            </td>
+          </tr>
+        {%- endfor %}
+        </tbody>
+      </table>
+      <p class="tournament-mobile-legend">
+        <strong>{{ _('Legend') }}:</strong>
+        {{ _('IG rank') }} = {{ _('In-game rank') }},
+        {{ _('Pts') }} = {{ _('Points') }},
+        {{ _('Total') }} = {{ _('Total points') }}
+      </p>
+    </div>
+    {%- elif is_flatout2_tournament %}
+    <div class="tournament-team-history-ffa-table-wrap">
+      <p class="tournament-mobile-legend">
+        <strong>{{ _('Note') }}:</strong>
+        {{ _('The top 3 of each heat qualify for the next round.') }}
+      </p>
+      <table class="itemlist is-vcentered is-wide tournament-team-history-ffa-table">
+        <thead>
+          <tr>
+            <th>{{ _('Match') }}</th>
+            <th><span class="tournament-mobile-long-label">{{ _('In-game rank') }}</span><span class="tournament-mobile-short-label">{{ _('IG rank') }}</span></th>
+            <th><span class="tournament-mobile-long-label">{{ _('Status') }}</span><span class="tournament-mobile-short-label">{{ _('Status') }}</span></th>
+            <th><span class="tournament-mobile-long-label">{{ _('Result') }}</span><span class="tournament-mobile-short-label">{{ _('Res.') }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+        {%- for row in player_history %}
+          {%- set match_url = url_for('tournament.view_match', slug=tournament.slug, match_id=row.match.id) %}
+          <tr
+            class="tournament-team-history-row"
+            data-href="{{ match_url }}"{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
+            tabindex="0"
+            role="link"
+            aria-label="{{ row.match_label }}"
+          >
+            <td>
+              <a href="{{ match_url }}">{{ row.match_label }}</a>{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
+            </td>
+            <td>
+              {{ row.placement if row.placement is not none else '-' }}
+            </td>
+            <td>
+              {%- if row.placement is not none and row.placement <= 3 %}
+              <strong>{{ _('Qualified') }}</strong>
+              {%- elif row.placement is not none %}
+              {{ _('Eliminated') }}
+              {%- else %}
+              -
+              {%- endif %}
+            </td>
+            <td>
+              <strong>{{ row.score_display }}</strong>
+            </td>
+          </tr>
+        {%- endfor %}
+        </tbody>
+      </table>
+      <p class="tournament-mobile-legend">
+        <strong>{{ _('Legend') }}:</strong>
+        {{ _('IG rank') }} = {{ _('In-game rank') }},
+        {{ _('Res.') }} = {{ _('Result') }}
+      </p>
+    </div>
+    {%- else %}
+    <table class="itemlist is-vcentered is-wide tournament-team-history-table">
+      <tbody>
+      {%- for row in player_history %}
+        {%- set match_url = url_for('tournament.view_match', slug=tournament.slug, match_id=row.match.id) %}
+        <tr
+          class="tournament-team-history-row"
+          data-href="{{ match_url }}"{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
+          tabindex="0"
+          role="link"
+          aria-label="{{ row.match_label }}"
+        >
+          <td>
+            <a href="{{ match_url }}">{# nosemgrep: generic.html-templates.security.var-in-href.var-in-href - built with url_for #}
+              {{ row.match_label }}
+            </a>
+          </td>
+          <td class="tournament-team-history-team tournament-team-history-team--left{% if row.left_is_own_team %} tournament-team-history-own{% endif %}">
+            <span{% if row.left_is_bye %} class="tournament-bye-label"{% endif %}>{{ row.left_team_name }}</span>
+          </td>
+          <td class="tournament-team-history-score-cell">
+            <span class="tournament-team-history-score tournament-team-history-score--{{ row.outcome }}">
+              {%- if row.score_left is not none and row.score_right is not none -%}
+                {{ row.score_left }} : {{ row.score_right }}
+              {%- else -%}
+                {{ row.score_display }}
+              {%- endif -%}
+            </span>
+          </td>
+          <td class="tournament-team-history-team tournament-team-history-team--right{% if row.right_is_own_team %} tournament-team-history-own{% endif %}">
+            <span{% if row.right_is_bye %} class="tournament-bye-label"{% endif %}>{{ row.right_team_name }}</span>
+          </td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+    {%- endif %}
+    {%- else %}
+    <p class="dimmed">{{ _('No matches in the tournament history yet.') }}</p>
+    {%- endif %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script>
+    (() => {
+      const rows = document.querySelectorAll('.tournament-team-history-row[data-href]');
+      const activateRow = (row) => {
+        const href = row.dataset.href;
+        if (href) {
+          window.location.href = href;
+        }
+      };
+
+      rows.forEach((row) => {
+        row.addEventListener('click', (event) => {
+          if (event.target.closest('a, button, input, textarea, select, label')) {
+            return;
+          }
+          activateRow(row);
+        });
+
+        row.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            activateRow(row);
+          }
+        });
+      });
+    })();
+  </script>
+{% endblock %}

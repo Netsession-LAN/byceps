@@ -526,3 +526,26 @@ port:
    The username to authenticate with against the SMTP server.
 
    *optional*
+
+
+Tournament Section
+==================
+
+The tournament system: tournaments with brackets, groups and free-for-all
+stages, registration, check-in and result reporting.
+
+An example that enables the tournament system:
+
+.. code-block:: toml
+
+    [tournament]
+    enabled = true
+
+
+.. confval:: tournament.enabled
+   :type: boolean
+   :default: ``false``
+
+   Enables the tournament system on the admin, site and API applications.
+
+   *required if section is defined*

@@ -1,0 +1,245 @@
+{% from 'admin/tournament/_field_macros.html' import render_admin_multiselect, render_check_field, render_field %}
+
+<div class="tournament-admin-form-shell">
+  <section class="box tournament-admin-form-section">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h2 class="tournament-admin-form-section-title">{{ _('Basis') }}</h2>
+        <p class="tournament-admin-form-section-text">{{ _('The most important master data for the tournament.') }}</p>
+      </div>
+    </div>
+
+    <div class="tournament-admin-form-grid">
+      {%- if tournament is defined %}
+      {{ render_field(form.slug, _('URL part of the tournament. Cannot be changed after creation, so that existing links (e.g. in Discord) remain valid.'), readonly='readonly') }}
+      {%- else %}
+      {{ render_field(form.slug, _('Unique URL part of the tournament, for example cs2-5on5. Cannot be changed after creation.'), autofocus='autofocus') }}
+      {%- endif %}
+      {{ render_field(form.title, _('Visible main title of the tournament.')) }}
+      {{ render_field(form.subtitle, _('Optional subtitle, for example mode, skill bracket or note.')) }}
+      {{ render_field(form.category_id, _('Category for sorting and display in the user view.')) }}
+      {{ render_field(form.game, _('Game or discipline, for example CS2, Valorant or FIFA.')) }}
+      {{ render_check_field(form.visible_on_site, _('If active, the tournament is visible and directly accessible in the user UI. If disabled, it is completely hidden from regular users.')) }}
+    </div>
+  </section>
+
+  <section class="box tournament-admin-form-section">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h2 class="tournament-admin-form-section-title">{{ _('Branding') }}</h2>
+        <p class="tournament-admin-form-section-text">{{ _('Logos, sponsoring and rules display for the frontend.') }}</p>
+      </div>
+    </div>
+
+    <div class="tournament-admin-form-grid">
+      {{ render_field(form.tournament_logo_url, _('Tournament logos are managed via Logos > Tournament logos.')) }}
+      {{ render_check_field(form.is_sponsored, _('If active, "Sponsored by" with the sponsor logo is shown below the title in the user view.')) }}
+      <div id="tournament-sponsor-logo-field">
+        {{ render_field(form.sponsor_logo_url, _('Sponsor logos are managed via Logos > Tournament sponsor logos.')) }}
+      </div>
+      {{ render_field(form.rules_template_slug, _('Optional rule template for displaying the tournament rules in the frontend.')) }}
+    </div>
+  </section>
+
+  <section class="box tournament-admin-form-section">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h2 class="tournament-admin-form-section-title">{{ _('Format') }}</h2>
+        <p class="tournament-admin-form-section-text">{{ _('Game mode, registration logic and admin responsibilities.') }}</p>
+      </div>
+    </div>
+
+    <div class="tournament-admin-form-grid">
+      {{ render_field(form.mode, _('Basic mode of the tournament: duel or FFA.')) }}
+      {{ render_field(form.registration_mode, _('Defines whether solo participation, the team captain flow or mixed registration is used.')) }}
+      <div id="tournament-team-size-field"{% if form.registration_mode.data == 'solo' %} style="display: none;"{% endif %}>
+        {{ render_field(form.team_size, _('Team size per team. For solo, 1 is set automatically, otherwise choose 1 to 20.')) }}
+      </div>
+      <div id="tournament-substitute-count-field"{% if form.registration_mode.data == 'solo' %} style="display: none;"{% endif %}>
+        {{ render_field(form.substitute_count, _('Additional substitutes per team. For solo, 0 is set automatically.')) }}
+      </div>
+      {{ render_field(form.participant_limit, _('Maximum number of participants or teams in this tournament.')) }}
+      {{ render_field(form.coin_cost, _('How many coins a single tournament registration costs. For team tournaments, the "Who pays" setting also applies.')) }}
+      {{ render_field(form.coin_refund_policy, _('Defines until when coins are refunded on deregistration. For round 1, refunds only end once all matches of the first round are completed.')) }}
+      <div id="tournament-coin-charge-mode-field"{% if form.registration_mode.data == 'solo' %} style="display: none;"{% endif %}>
+        {{ render_field(form.coin_charge_mode, _('For team tournaments: only the captain pays, or each team member separately.')) }}
+      </div>
+      {{ render_admin_multiselect(form.admin_user_ids, _('Responsible tournament admins. Only users with the matching permission are available.')) }}
+    </div>
+
+    <details class="tournament-admin-inline-note">
+      <summary>{{ _('Allowed combinations') }}</summary>
+      <div class="tournament-admin-inline-note-body">
+        <div><strong>{{ _('Duel') }}:</strong> {{ _('Single players, teams (managed by captain), complete teams only, mixed') }}</div>
+        <div><strong>{{ _('FFA') }}:</strong> {{ _('Single players, teams (managed by captain), complete teams only, mixed') }}</div>
+        <div class="mt"><strong>{{ _('Duel stage types') }}:</strong> {{ _('Single Elimination, Double Elimination, Double Elimination + Double Grand Final, Round Robin Groups, League, Swiss') }}</div>
+        <div><strong>{{ _('FFA stage types') }}:</strong> {{ _('FFA Simple, FFA Single Elimination, FlatOut 2') }}</div>
+      </div>
+    </details>
+
+    <p id="tournament-registration-mode-hint" class="tournament-admin-inline-hint"></p>
+  </section>
+
+  <section class="box tournament-admin-form-section">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h2 class="tournament-admin-form-section-title">{{ _('Timetable') }}</h2>
+        <p class="tournament-admin-form-section-text">{{ _('Start, registration, roster lock and check-in.') }}</p>
+      </div>
+    </div>
+
+    <div class="tournament-admin-form-grid">
+      {{ render_field(form.starts_at, _('Planned tournament start. Used for display and scheduling.')) }}
+      {{ render_field(form.registration_deadline, _('New registrations are allowed until this point in time.')) }}
+      {{ render_field(form.roster_lock_at, _('From this point on, team rosters can no longer be changed.')) }}
+      {{ render_field(form.checkin_open_at, _('Start of the check-in window. Checking in is possible only from then on.')) }}
+      {{ render_field(form.checkin_close_at, _('End of the check-in window. Afterwards an admin decides about missing check-ins.')) }}
+      {{ render_check_field(form.registration_open, _('If active, eligible users can register.')) }}
+    </div>
+  </section>
+</div>
+
+<script>
+  (() => {
+    const form =
+      document.currentScript?.closest('form[data-tournament-admin-tourney-form]') ||
+      document.querySelector('form[data-tournament-admin-tourney-form]');
+    if (!form) {
+      return;
+    }
+
+    const modeField = form.querySelector('select[name="mode"]');
+    const registrationModeField = form.querySelector(
+      'select[name="registration_mode"]'
+    );
+    const teamSizeField = form.querySelector('select[name="team_size"]');
+    const teamSizeWrap = form.querySelector('#tournament-team-size-field');
+    const substituteCountField = form.querySelector(
+      'select[name="substitute_count"]'
+    );
+    const substituteCountWrap = form.querySelector(
+      '#tournament-substitute-count-field'
+    );
+    const coinChargeModeField = form.querySelector('select[name="coin_charge_mode"]');
+    const coinChargeModeWrap = form.querySelector('#tournament-coin-charge-mode-field');
+    const sponsoredField = form.querySelector('input[name="is_sponsored"]');
+    const sponsorLogoField = form.querySelector('#tournament-sponsor-logo-field');
+    const hint = form.querySelector('#tournament-registration-mode-hint');
+    const adminMultiselect = form.querySelector('[data-admin-multiselect]');
+    const adminSummary = form.querySelector('[data-admin-summary]');
+    const adminTags = form.querySelector('[data-admin-tags]');
+    const adminCheckboxes = adminMultiselect
+      ? Array.from(
+          adminMultiselect.querySelectorAll('input[type="checkbox"]')
+        )
+      : [];
+
+    if (
+      !modeField ||
+      !registrationModeField ||
+      !teamSizeField ||
+      !substituteCountField
+    ) {
+      return;
+    }
+
+    const adminEmptyText = {{ _('Select admins')|tojson }};
+    const adminSingleText = {{ _('1 admin selected')|tojson }};
+    const adminMultipleSuffix = {{ _('admins selected')|tojson }};
+    const ffaHintText = {{ _('Note: For FFA, solo and team registrations are allowed. For solo, the team size is automatically fixed to 1 and substitutes to 0.')|tojson }};
+    const duelHintText = {{ _('Note: For duel, solo and team registrations are allowed. For solo, the team size is automatically fixed to 1 and substitutes to 0.')|tojson }};
+
+    const updateFormState = () => {
+      const selectedMode = modeField.value;
+      const selectedRegistrationMode = registrationModeField.value;
+
+      Array.from(teamSizeField.options).forEach((option) => {
+        option.disabled =
+          selectedRegistrationMode === 'solo' && option.value !== '1';
+      });
+
+      Array.from(substituteCountField.options).forEach((option) => {
+        option.disabled =
+          selectedRegistrationMode === 'solo' && option.value !== '0';
+      });
+
+      if (selectedRegistrationMode === 'solo') {
+        teamSizeField.value = '1';
+        substituteCountField.value = '0';
+        if (coinChargeModeField) {
+          coinChargeModeField.value = 'all_members';
+        }
+      }
+
+      if (teamSizeWrap) {
+        teamSizeWrap.style.display =
+          selectedRegistrationMode === 'solo' ? 'none' : '';
+      }
+
+      if (substituteCountWrap) {
+        substituteCountWrap.style.display =
+          selectedRegistrationMode === 'solo' ? 'none' : '';
+      }
+
+      if (coinChargeModeWrap) {
+        coinChargeModeWrap.style.display =
+          selectedRegistrationMode === 'solo' ? 'none' : '';
+      }
+
+      if (hint) {
+        hint.textContent =
+          selectedMode === 'ffa'
+            ? ffaHintText
+            : duelHintText;
+      }
+    };
+
+    const updateSponsorVisibility = () => {
+      if (!sponsoredField || !sponsorLogoField) {
+        return;
+      }
+
+      sponsorLogoField.style.display = sponsoredField.checked ? '' : 'none';
+    };
+
+    const updateAdminSummary = () => {
+      if (!adminSummary || !adminTags) {
+        return;
+      }
+
+      const selected = adminCheckboxes
+        .filter((checkbox) => checkbox.checked)
+        .map((checkbox) => checkbox.dataset.label || checkbox.value);
+
+      adminSummary.textContent =
+        selected.length === 0
+          ? adminEmptyText
+          : selected.length === 1
+            ? adminSingleText
+            : `${selected.length} ${adminMultipleSuffix}`;
+
+      adminTags.replaceChildren();
+
+      selected.forEach((label) => {
+        const tag = document.createElement('span');
+        tag.className = 'tournament-admin-selected-tag';
+        tag.textContent = label;
+        adminTags.appendChild(tag);
+      });
+    };
+
+    modeField.addEventListener('change', updateFormState);
+    registrationModeField.addEventListener('input', updateFormState);
+    registrationModeField.addEventListener('change', updateFormState);
+    if (sponsoredField) {
+      sponsoredField.addEventListener('change', updateSponsorVisibility);
+    }
+    adminCheckboxes.forEach((checkbox) =>
+      checkbox.addEventListener('change', updateAdminSummary)
+    );
+
+    updateFormState();
+    updateSponsorVisibility();
+    updateAdminSummary();
+  })();
+</script>
