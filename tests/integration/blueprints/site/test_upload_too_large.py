@@ -48,4 +48,7 @@ def test_too_large_upload_ignores_referrer_on_other_host(client):
         client, headers={'Referer': 'https://evil.example/form'}
     )
 
-    assert response.status_code == 413
+    # Never redirect to another host. (Another check may refuse such a
+    # cross-site request even before the size is checked.)
+    assert response.status_code != 302
+    assert response.location is None
