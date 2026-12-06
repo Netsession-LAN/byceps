@@ -25,10 +25,18 @@ def test_registered_collectors_are_collected():
     assert metrics == [Metric('extra_count', 3), Metric('other_count', 5)]
 
 
-def test_failing_collector_is_skipped():
-    def failing_collector():
+class _FailingCollector:
+    """Fails like a collector whose database query breaks."""
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
         raise OperationalError('SELECT 1', {}, Exception('database gone'))
-        yield  # pragma: no cover
+
+
+def test_failing_collector_is_skipped():
+    failing_collector = _FailingCollector
 
     app = Flask(__name__)
     metrics_service.register_metric_collector(app, failing_collector)
