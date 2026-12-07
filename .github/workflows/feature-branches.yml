@@ -151,3 +151,25 @@ jobs:
           done
         done
         echo "netsession is upstream plus ${#tips[@]} feature branches"
+
+    - name: Check the conflict resolutions of the merges
+      run: |
+        set -euo pipefail
+        python3 -m pip install --quiet --user babel==2.19.0
+        failed=0
+        for merge in $(git rev-list --merges "$UPSTREAM_BASE..HEAD"); do
+          conflicted="$(git merge-tree --write-tree --name-only --no-messages \
+            "$merge^1" "$merge^2" | tail -n +2 || true)"
+          for path in $conflicted; do
+            if [[ "$path" == *.mo ]]; then
+              git show "$merge:${path%.mo}.po" > /tmp/merged.po
+              git show "$merge:$path" > /tmp/merged.mo
+              python3 -c 'import io, sys; from babel.messages.mofile import write_mo; from babel.messages.pofile import read_po; out = io.BytesIO(); write_mo(out, read_po(open(sys.argv[1], "rb"))); sys.exit(out.getvalue() != open(sys.argv[2], "rb").read())' /tmp/merged.po /tmp/merged.mo \
+                || { echo "::error::$merge: $path differs from the compiled .po"; failed=1; }
+            elif git show "$merge:$path" | awk '/^(<<<<<<<|>>>>>>>|\|\|\|\|\|\|\|)( |$)/ || ($0 == "=======" && length(previous) != 7) { found = 1 } { previous = $0 } END { exit !found }'; then
+              echo "::error::$merge: $path has a conflict marker"
+              failed=1
+            fi
+          done
+        done
+        exit "$failed"
