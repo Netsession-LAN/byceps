@@ -34,6 +34,7 @@ This documentation should guide you to understand and set up BYCEPS.
 
    concepts/index
    blueprints/index
+   features/index
    installation_docker/index
    installation_native/index
    upgrading/index
