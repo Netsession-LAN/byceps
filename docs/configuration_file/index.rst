@@ -534,6 +534,8 @@ Tournament Section
 The tournament system: tournaments with brackets, groups and free-for-all
 stages, registration, check-in and result reporting.
 
+See :doc:`/features/tournament` for a guide.
+
 An example that enables the tournament system:
 
 .. code-block:: toml
