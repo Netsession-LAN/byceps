@@ -1,0 +1,102 @@
+# Tests every feature branch of this fork on its own.
+#
+# The default branch `netsession` is upstream plus all feature branches.
+# Each feature branch must work alone on upstream, so every branch is
+# checked out and tested separately: is it based on the upstream commit
+# that `netsession` is built on, is its Python code formatted, and do the
+# tests pass (same steps as upstream's `test.yml`).
+
+name: Feature branches
+
+on:
+  push:
+    branches: [ netsession ]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * *'
+
+permissions:
+  contents: read
+
+env:
+  # Upstream commit that the feature branches and `netsession` are built
+  # on; update it together with the branches after an upstream update.
+  UPSTREAM_BASE: 03103feb9c16e47c5077f2f62574cbf661567932
+  RUFF_VERSION: 0.17.6
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres@sha256:52e6ffd11fddd081ae63880b635b2a61c14008c17fc98cdc7ce5472265516dd0
+        env:
+          POSTGRES_PASSWORD: password
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+      redis:
+        image: redis@sha256:1f073813b641755b70b0200da64131bbeeb4ec5b633ca67772229b49820caafa
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+
+    strategy:
+      fail-fast: false
+      matrix:
+        branch:
+          - turnstile
+          - steam
+          - origin-check
+          - upload-limit
+          - avatar-errors
+          - metric-collectors
+          - tournament
+          - tournament-notifications
+          - profile-accounts
+          - fork-ci
+
+    steps:
+    - name: Check out the feature branch
+      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      with:
+        ref: ${{ matrix.branch }}
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Check that the branch is based on the upstream commit
+      run: git merge-base --is-ancestor "$UPSTREAM_BASE" HEAD
+
+    - name: Install uv and Python
+      uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+      with:
+        enable-cache: auto
+        cache-dependency-glob: "uv.lock"
+        python-version: "3.14"
+
+    - name: Check the formatting of the changed Python files
+      run: |
+        git diff -z --name-only --diff-filter=AMR "$UPSTREAM_BASE" HEAD -- '*.py' \
+          | xargs -0 --no-run-if-empty uvx "ruff@$RUFF_VERSION" format --check
+
+    - name: Install project
+      run: uv sync --frozen --only-group test
+
+    - name: Test with pytest
+      env:
+        POSTGRES_HOST: localhost
+        POSTGRES_USER: postgres
+        POSTGRES_PASSWORD: password
+        POSTGRES_DB: postgres
+        PYTEST_ADDOPTS: "--color=yes"
+      run: uv run pytest tests
