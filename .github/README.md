@@ -4,6 +4,11 @@
 [![Documentation][badge-docs]][docs]
 [![License: BSD-3-Clause][badge-license]](../LICENSE)
 
+> This repository is a fork of [BYCEPS][upstream] by Jochen
+> Kupperschmidt, not the original. The original lives at
+> [github.com/byceps/byceps][upstream], its documentation at
+> [byceps.readthedocs.io][upstream-docs].
+
 Saturday evening at the LAN party. Sixty players want to know who they
 play next, two teams are arguing about a result, and the bracket on the
 whiteboard is out of date again. The organizer who should sort it out
@@ -22,7 +27,10 @@ handful of additions that each live in a branch of their own. The
 additions follow the conventions of BYCEPS (Python, Flask, PostgreSQL,
 the same service and blueprint layout, the same tests and tools), they
 are switched on in the same configuration file, and every one of them
-can be used without the others. Everything is documented:
+can be used without the others. Everything is documented: the
+documentation of this fork is the [original BYCEPS
+documentation][upstream-docs] plus a "Features" section with one page
+per addition.
 
 **[Read the documentation][docs]**
 
@@ -179,6 +187,16 @@ of `netsession` with coverage.
 The documentation is built by Read the Docs from `netsession`. A
 warning, such as a broken cross-reference, fails the build.
 
+## Credits
+
+BYCEPS is the work of Jochen Kupperschmidt and its contributors.
+Thank you for building it and for publishing it as free software. This
+fork only adds the features described above; everything else is
+theirs.
+
+- The original: [github.com/byceps/byceps][upstream]
+- The official documentation: [byceps.readthedocs.io][upstream-docs]
+
 ## License
 
 BYCEPS is licensed under the [BSD 3-Clause "New" or "Revised"
@@ -186,6 +204,7 @@ License](../LICENSE). The original README is
 [`README.rst`](../README.rst).
 
 [upstream]: https://github.com/byceps/byceps
+[upstream-docs]: https://byceps.readthedocs.io/
 [ci]: https://github.com/Netsession-LAN/byceps/actions/workflows/feature-branches.yml
 [badge-ci]: https://github.com/Netsession-LAN/byceps/actions/workflows/feature-branches.yml/badge.svg?branch=netsession
 [badge-docs]: https://readthedocs.org/projects/netsession-byceps/badge/?version=latest
