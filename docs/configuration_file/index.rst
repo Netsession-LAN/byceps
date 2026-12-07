@@ -536,6 +536,8 @@ user settings (by signing in through Steam via OpenID 2.0).
 
 .. _Steam: https://store.steampowered.com/
 
+See :doc:`/features/steam` for a guide.
+
 
 .. code-block:: toml
 
