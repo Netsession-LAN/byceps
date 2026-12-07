@@ -1,5 +1,5 @@
 """Tournament detail (matches with slots and results) and standings for
-read-only API clients such as Screens."""
+read-only API clients such as info screens."""
 
 import pytest
 

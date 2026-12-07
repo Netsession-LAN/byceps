@@ -1,4 +1,4 @@
-"""Format details for Screens: double elimination brackets and labels,
+"""Format details for read-only API clients: double elimination brackets and labels,
 byes, next matches, tables of league/Swiss stages, FFA slots."""
 
 from byceps.services.tournament import match_queries, result_service
