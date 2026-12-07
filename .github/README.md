@@ -1,7 +1,12 @@
 # BYCEPS with tournaments – the Netsession fork
 
+[![Tests][badge-tests]][tests]
 [![Feature branches][badge-ci]][ci]
 [![Documentation][badge-docs]][docs]
+[![Scrutinizer coverage][badge-scrutinizer-coverage]][scrutinizer]
+[![Scrutinizer quality score][badge-scrutinizer-quality]][scrutinizer]
+[![qlty maintainability][badge-qlty-maintainability]][qlty]
+[![qlty coverage][badge-qlty-coverage]][qlty]
 [![License: BSD-3-Clause][badge-license]](../LICENSE)
 
 > **Thank you, Jochen Kupperschmidt and all contributors of BYCEPS!**
@@ -207,10 +212,18 @@ License](../LICENSE). The original README is
 
 [upstream]: https://github.com/byceps/byceps
 [upstream-docs]: https://byceps.readthedocs.io/
+[tests]: https://github.com/Netsession-LAN/byceps/actions/workflows/netsession-tests.yml
+[badge-tests]: https://github.com/Netsession-LAN/byceps/actions/workflows/netsession-tests.yml/badge.svg?branch=netsession
 [ci]: https://github.com/Netsession-LAN/byceps/actions/workflows/feature-branches.yml
 [badge-ci]: https://github.com/Netsession-LAN/byceps/actions/workflows/feature-branches.yml/badge.svg?branch=netsession
 [badge-docs]: https://readthedocs.org/projects/netsession-byceps/badge/?version=latest
 [badge-license]: https://img.shields.io/badge/license-BSD--3--Clause-blue.svg
+[scrutinizer]: https://scrutinizer-ci.com/g/Netsession-LAN/byceps/?branch=netsession
+[badge-scrutinizer-coverage]: https://scrutinizer-ci.com/g/Netsession-LAN/byceps/badges/coverage.png?b=netsession
+[badge-scrutinizer-quality]: https://scrutinizer-ci.com/g/Netsession-LAN/byceps/badges/quality-score.png?b=netsession
+[qlty]: https://qlty.sh/gh/Netsession-LAN/projects/byceps
+[badge-qlty-maintainability]: https://qlty.sh/gh/Netsession-LAN/projects/byceps/maintainability.svg
+[badge-qlty-coverage]: https://qlty.sh/gh/Netsession-LAN/projects/byceps/coverage.svg
 
 [docs]: https://netsession-byceps.readthedocs.io/en/latest/
 [docs-docker]: https://netsession-byceps.readthedocs.io/en/latest/installation_docker/index.html
