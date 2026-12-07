@@ -60,8 +60,8 @@ Run the tournaments of your party where your attendees already are.
 
 "Your match is ready" as a push notification on the player's phone or
 as a direct message on Discord, and a thread per tournament in your
-Discord forum where results appear on their own. Players choose what
-they want to receive.
+Discord forum where results appear on their own. Players choose
+whether they want browser notifications, Discord messages or both.
 
 ![The notification settings of a party][img-notifications]
 
