@@ -118,6 +118,8 @@ Protection of public forms against bots with `Cloudflare Turnstile`_.
 
 .. _Cloudflare Turnstile: https://developers.cloudflare.com/turnstile/
 
+See :doc:`/features/turnstile` for a guide.
+
 If enabled, a Turnstile widget is shown on these forms (and the
 submitted token is verified with Cloudflare):
 
