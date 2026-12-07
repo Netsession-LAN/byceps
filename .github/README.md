@@ -4,8 +4,10 @@
 [![Documentation][badge-docs]][docs]
 [![License: BSD-3-Clause][badge-license]](../LICENSE)
 
-> This repository is a fork of [BYCEPS][upstream] by Jochen
-> Kupperschmidt, not the original. The original lives at
+> **Thank you, Jochen Kupperschmidt and all contributors of BYCEPS!**
+> This repository is a fork of [BYCEPS][upstream], not the original.
+> Everything here is built on your work; this fork only adds the
+> features described below. The original lives at
 > [github.com/byceps/byceps][upstream], its documentation at
 > [byceps.readthedocs.io][upstream-docs].
 
