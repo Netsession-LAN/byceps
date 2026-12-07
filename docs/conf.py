@@ -54,7 +54,16 @@ html_theme = 'furo'
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ['_static']
 
+html_css_files = ['fork.css']
+
 html_theme_options = {
+    'announcement': (
+        'This is the documentation of the '
+        '<a href="https://github.com/Netsession-LAN/byceps">Netsession fork</a>'
+        ' of BYCEPS: the original BYCEPS documentation plus the '
+        "fork's features. The official BYCEPS documentation is at "
+        '<a href="https://byceps.readthedocs.io/">byceps.readthedocs.io</a>.'
+    ),
     'dark_css_variables': {
         'color-brand-primary': '#33aa88',
         'color-brand-content': '#33aa88',
@@ -65,7 +74,7 @@ html_theme_options = {
     },
 }
 
-html_title = 'BYCEPS'
+html_title = 'BYCEPS (Netsession fork)'
 
 html_logo = 'logo.svg'
 
