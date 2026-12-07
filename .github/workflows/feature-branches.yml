@@ -100,3 +100,54 @@ jobs:
         POSTGRES_DB: postgres
         PYTEST_ADDOPTS: "--color=yes"
       run: uv run pytest tests
+
+  netsession:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check out netsession
+      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      with:
+        ref: netsession
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Check that netsession is upstream plus the feature branches
+      env:
+        BRANCHES: >-
+          turnstile steam origin-check upload-limit avatar-errors
+          metric-collectors tournament tournament-notifications
+          profile-accounts fork-ci
+        STACKS: >-
+          tournament:metric-collectors
+          tournament-notifications:tournament
+          profile-accounts:steam
+      run: |
+        set -euo pipefail
+        git fetch --quiet --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
+        git merge-base --is-ancestor "$UPSTREAM_BASE" HEAD
+        tips=()
+        for branch in $BRANCHES; do
+          git merge-base --is-ancestor "origin/$branch" HEAD \
+            || { echo "::error::netsession lacks $branch"; exit 1; }
+          tips+=("origin/$branch")
+        done
+        for stack in $STACKS; do
+          git merge-base --is-ancestor "origin/${stack#*:}" "origin/${stack%%:*}" \
+            || { echo "::error::${stack%%:*} does not build on ${stack#*:}"; exit 1; }
+        done
+        foreign="$(git rev-list --no-merges "$UPSTREAM_BASE..HEAD" --not "${tips[@]}")"
+        if [ -n "$foreign" ]; then
+          echo "::error::commits that come from no feature branch: $foreign"
+          exit 1
+        fi
+        # A merge commit may only change what its merge left in conflict.
+        for merge in $(git rev-list --merges "$UPSTREAM_BASE..HEAD"); do
+          conflicted="$(git merge-tree --write-tree --name-only --no-messages \
+            "$merge^1" "$merge^2" | tail -n +2 || true)"
+          for path in $(git show --remerge-diff --format= --name-only "$merge"); do
+            grep -qxF "$path" <<< "$conflicted" \
+              || { echo "::error::$merge changes $path beyond its conflicts"; exit 1; }
+          done
+        done
+        echo "netsession is upstream plus ${#tips[@]} feature branches"
