@@ -9979,6 +9979,14 @@ msgstr "Besuchte Partys"
 msgid "Contact"
 msgstr "Kontakt"
 
+#: byceps/services/user_profile/blueprints/site/templates/site/user_profile/_external_accounts.html:7
+msgid "Accounts"
+msgstr "Konten"
+
+#: byceps/services/user_profile/blueprints/site/templates/site/user_profile/_external_accounts.html:34
+msgid "No accounts connected."
+msgstr "Keine Konten verknüpft."
+
 #: byceps/services/webhooks/permissions.py:17
 msgid "Administrate webhooks"
 msgstr "Webhooks verwalten"
