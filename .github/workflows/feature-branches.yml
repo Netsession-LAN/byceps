@@ -24,7 +24,7 @@ permissions:
 env:
   # Upstream commit that the feature branches and `netsession` are built
   # on; update it together with the branches after an upstream update.
-  UPSTREAM_BASE: 03103feb9c16e47c5077f2f62574cbf661567932
+  UPSTREAM_BASE: 28febcebff7f18c70eb7192612dbe48ccdda6e64
   RUFF_VERSION: 0.17.6
   # Babel version that compiled upstream's catalog (`Generated-By` of the
   # `.po` at `UPSTREAM_BASE`); the same compiled catalog is only produced
