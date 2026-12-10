@@ -132,10 +132,12 @@ jobs:
 
         po_path = sys.argv[1]
         extraction = subprocess.run(
-            [sys.executable, '-m', 'babel.messages.frontend', 'extract',
-             '-F', 'babel.cfg', '--keywords',
-             'lazy_gettext lazy_ngettext:1,2 lazy_pgettext:1c,2 lazy_npgettext:1c,2,3',
-             '-o', '/tmp/messages.pot', '.'],
+            [
+                sys.executable, '-m', 'babel.messages.frontend', 'extract',
+                '-F', 'babel.cfg', '--keywords',
+                'lazy_gettext lazy_ngettext:1,2 lazy_pgettext:1c,2 lazy_npgettext:1c,2,3',
+                '-o', '/tmp/messages.pot', '.',
+            ],
             capture_output=True,
             text=True,
         )
