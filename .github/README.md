@@ -180,7 +180,9 @@ tests and the documentation.
 push to `netsession` and once a day:
 
 - **every branch on its own:** it is based on the original, its Python
-  files are formatted, and all tests pass;
+  files are formatted, its new Python files carry their author's
+  copyright line, its German catalog lists exactly the texts of the code
+  and translates all of them, and all tests pass;
 - **`netsession` itself:** it contains every branch, the stacked
   branches build on theirs, it has no commit from anywhere else, and
   merge commits only resolve their conflicts.

@@ -4,7 +4,10 @@
 # Each feature branch must work alone on upstream, so every branch is
 # checked out and tested separately: is it based on the upstream commit
 # that `netsession` is built on, is its Python code formatted, and do the
-# tests pass (same steps as upstream's `test.yml`).
+# tests pass (same steps as upstream's `test.yml`). Also checked: new
+# Python files carry the copyright header of their author, no original
+# copyright line is changed, and the German catalog is complete and
+# compiled with the Babel version that upstream compiled it with.
 
 name: Feature branches
 
@@ -23,6 +26,11 @@ env:
   # on; update it together with the branches after an upstream update.
   UPSTREAM_BASE: 03103feb9c16e47c5077f2f62574cbf661567932
   RUFF_VERSION: 0.17.6
+  # Babel version that compiled upstream's catalog (`Generated-By` of the
+  # `.po` at `UPSTREAM_BASE`); the same compiled catalog is only produced
+  # with the same version.
+  BABEL_VERSION: 2.18.0
+  COPYRIGHT_LINE: ':Copyright: 2025-2026 Kevin Lehmann'
 
 jobs:
   test:
@@ -88,6 +96,73 @@ jobs:
       run: |
         git diff -z --name-only --diff-filter=AMR "$UPSTREAM_BASE" HEAD -- '*.py' \
           | xargs -0 --no-run-if-empty uvx "ruff@$RUFF_VERSION" format --check
+
+    - name: Check the copyright headers of the Python files
+      run: |
+        set -euo pipefail
+        failed=0
+        while IFS= read -r -d '' path; do
+          # Empty files (such as package markers) have no header.
+          [ -n "$(tr -d '[:space:]' < "$path")" ] || continue
+          lines="$(grep -c '^:Copyright: ' "$path" || true)"
+          if [ "$lines" != 1 ] || ! grep -qxF "$COPYRIGHT_LINE" "$path"; then
+            echo "::error file=$path::new file needs exactly the line '$COPYRIGHT_LINE'"
+            failed=1
+          fi
+        done < <(git diff -z --name-only --diff-filter=A "$UPSTREAM_BASE" HEAD -- '*.py')
+        changed="$(git diff -U0 --diff-filter=M "$UPSTREAM_BASE" HEAD -- '*.py' \
+          | grep -E '^[-+]:Copyright: ' || true)"
+        if [ -n "$changed" ]; then
+          echo "::error::an original copyright line is changed: $changed"
+          failed=1
+        fi
+        exit "$failed"
+
+    - name: Check the German catalog
+      run: |
+        set -euo pipefail
+        po=byceps/translations/de/LC_MESSAGES/messages.po
+        generated_by="$(git show "$UPSTREAM_BASE:$po" | grep -F 'Generated-By:')"
+        [[ "$generated_by" == *"Babel $BABEL_VERSION\n"* ]] \
+          || { echo "::error::upstream's catalog is not compiled with Babel $BABEL_VERSION"; exit 1; }
+        uv run --no-project --with "babel==$BABEL_VERSION" --with jinja2 python - "$po" <<'EOF'
+        import io, subprocess, sys
+        from babel.messages.mofile import write_mo
+        from babel.messages.pofile import read_po
+
+        po_path = sys.argv[1]
+        extraction = subprocess.run(
+            [sys.executable, '-m', 'babel.messages.frontend', 'extract',
+             '-F', 'babel.cfg', '--keywords',
+             'lazy_gettext lazy_ngettext:1,2 lazy_pgettext:1c,2 lazy_npgettext:1c,2,3',
+             '-o', '/tmp/messages.pot', '.'],
+            capture_output=True,
+            text=True,
+        )
+        if extraction.returncode:
+            sys.exit(extraction.stderr)
+        def key(message):
+            msgid = message.id if isinstance(message.id, str) else message.id[0]
+            return msgid, message.context
+        def translated(message):
+            text = message.string
+            return all(text) if isinstance(text, (list, tuple)) else bool(text)
+        template = {key(m) for m in read_po(open('/tmp/messages.pot', 'rb')) if m.id}
+        catalog = read_po(open(po_path, 'rb'))
+        entries = {key(m): m for m in catalog if m.id}
+        problems = [f'missing: {k[0]!r}' for k in template - entries.keys()]
+        problems += [f'unused: {k[0]!r}' for k in entries.keys() - template]
+        problems += [f'untranslated: {k[0]!r}' for k, m in entries.items() if not translated(m)]
+        problems += [f'fuzzy: {k[0]!r}' for k, m in entries.items() if m.fuzzy]
+        problems += [f'obsolete: {k!r}' for k in catalog.obsolete]
+        compiled = io.BytesIO()
+        write_mo(compiled, catalog)
+        if compiled.getvalue() != open(po_path[:-3] + '.mo', 'rb').read():
+            problems.append('the .mo differs from the compiled .po')
+        for problem in problems:
+            print(f'::error file={po_path}::{problem}')
+        sys.exit(bool(problems))
+        EOF
 
     - name: Install project
       run: uv sync --frozen --only-group test
@@ -155,7 +230,7 @@ jobs:
     - name: Check the conflict resolutions of the merges
       run: |
         set -euo pipefail
-        python3 -m pip install --quiet --user babel==2.19.0
+        python3 -m pip install --quiet --user "babel==$BABEL_VERSION"
         failed=0
         for merge in $(git rev-list --merges "$UPSTREAM_BASE..HEAD"); do
           conflicted="$(git merge-tree --write-tree --name-only --no-messages \
