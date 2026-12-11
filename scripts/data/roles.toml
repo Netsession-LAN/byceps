@@ -254,6 +254,14 @@ assigned_permissions = [
 ]
 
 [[roles]]
+id = 'shop_purchase_request_admin'
+title = 'Kaufanfragen entscheiden'
+assigned_permissions = [
+    'shop_purchase_request.decide',
+    'shop_purchase_request.view',
+]
+
+[[roles]]
 id = 'site_admin'
 title = 'Sites verwalten'
 assigned_permissions = [
