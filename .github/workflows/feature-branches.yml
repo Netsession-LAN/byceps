@@ -68,6 +68,8 @@ jobs:
           - origin-check
           - upload-limit
           - avatar-errors
+          - shop-purchase-approval
+          - shop-ticket-on-order
           - metric-collectors
           - tournament
           - tournament-notifications
@@ -193,6 +195,7 @@ jobs:
       env:
         BRANCHES: >-
           turnstile steam origin-check upload-limit avatar-errors
+          shop-purchase-approval shop-ticket-on-order
           metric-collectors tournament tournament-notifications
           profile-accounts fork-ci
         STACKS: >-

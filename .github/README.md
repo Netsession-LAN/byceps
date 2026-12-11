@@ -168,6 +168,8 @@ tests and the documentation.
 | `origin-check` | Refuse writing requests from other sites | the original |
 | `upload-limit` | Configurable upload size limit with a readable message | the original |
 | `avatar-errors` | Unusable avatar images lead back to the form with a message | the original |
+| `shop-purchase-approval` | Shop products that may only be bought after the organizer approved a request | the original |
+| `shop-ticket-on-order` | Optionally issue tickets when the order is placed instead of when it is paid | the original |
 | `metric-collectors` | Additions can contribute metrics | the original |
 | `tournament` | The tournament system (site, admin, API) | `metric-collectors` |
 | `tournament-notifications` | Browser and Discord notifications for tournaments | `tournament` |
