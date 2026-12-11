@@ -8,7 +8,7 @@ byceps.services.shop.order.order_event_service
 
 from byceps.services.core.events import EventParty
 from byceps.services.party import party_service
-from byceps.services.shop.order.models.order import PaidOrder
+from byceps.services.shop.order.models.order import Order, PaidOrder
 from byceps.services.ticketing import signals as ticketing_signals
 from byceps.services.ticketing.events import TicketsSoldEvent
 from byceps.services.ticketing.models.ticket import TicketCategory
@@ -16,7 +16,7 @@ from byceps.services.user.models import User
 
 
 def create_tickets_sold_event(
-    order: PaidOrder,
+    order: Order,
     initiator: User,
     category: TicketCategory,
     owner: User,
@@ -25,7 +25,9 @@ def create_tickets_sold_event(
     party = party_service.get_party(category.party_id)
 
     return TicketsSoldEvent(
-        occurred_at=order.paid_at,
+        occurred_at=(
+            order.paid_at if isinstance(order, PaidOrder) else order.created_at
+        ),
         initiator=initiator,
         party=EventParty.from_party(party),
         owner=owner,
