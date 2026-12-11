@@ -22,7 +22,7 @@ from byceps.util.framework.flash import flash_success
 from byceps.util.framework.templating import templated
 from byceps.util.views import permission_required, redirect_to
 
-from .forms import ApprovalCreateForm
+from .forms import ApprovalCreateForm, ApprovalUpdateForm
 
 
 blueprint = create_blueprint('approvals', __name__)
@@ -61,7 +61,9 @@ def create_approval(shop_id):
 
     product = product_service.get_product(UUID(form.product_id.data))
 
-    purchase_approval_service.require_approval(product)
+    purchase_approval_service.require_approval(
+        product, form.get_notification_email_addresses()
+    )
 
     flash_success(
         gettext(
@@ -73,13 +75,56 @@ def create_approval(shop_id):
     return redirect_to(REQUESTS_INDEX_ENDPOINT, shop_id=shop.id)
 
 
+@blueprint.get('/<uuid:product_id>/update')
+@permission_required('shop_product.administrate')
+@templated
+def update_approval_form(product_id, erroneous_form=None):
+    """Show a form to update the approval setting of a product."""
+    approval = _get_approval_or_404(product_id)
+    shop = shop_service.get_shop(approval.shop_id)
+
+    form = (
+        erroneous_form
+        if erroneous_form
+        else ApprovalUpdateForm(
+            notification_email_addresses='\n'.join(
+                approval.notification_email_addresses
+            )
+        )
+    )
+
+    return {
+        'shop': shop,
+        'brand': brand_service.get_brand(shop.brand_id),
+        'product': product_service.get_product(approval.product_id),
+        'form': form,
+    }
+
+
+@blueprint.post('/<uuid:product_id>')
+@permission_required('shop_product.administrate')
+def update_approval(product_id):
+    """Update the approval setting of a product."""
+    approval = _get_approval_or_404(product_id)
+
+    form = ApprovalUpdateForm(request.form)
+    if not form.validate():
+        return update_approval_form(approval.product_id, form)
+
+    purchase_approval_service.update_notification_email_addresses(
+        approval.product_id, form.get_notification_email_addresses()
+    )
+
+    flash_success(gettext('The changes have been saved.'))
+
+    return redirect_to(REQUESTS_INDEX_ENDPOINT, shop_id=approval.shop_id)
+
+
 @blueprint.post('/<uuid:product_id>/remove')
 @permission_required('shop_product.administrate')
 def remove_approval(product_id):
     """Allow to buy the product without a request again."""
-    approval = purchase_approval_service.find_approval(product_id)
-    if approval is None:
-        abort(404)
+    approval = _get_approval_or_404(product_id)
 
     purchase_approval_service.remove_approval(approval.product_id)
 
@@ -106,6 +151,15 @@ def _get_products_available_for_approval(shop_id):
         and not product.archived
         and product.id not in product_ids_requiring_approval
     ]
+
+
+def _get_approval_or_404(product_id):
+    approval = purchase_approval_service.find_approval(product_id)
+
+    if approval is None:
+        abort(404)
+
+    return approval
 
 
 def _get_shop_or_404(shop_id):

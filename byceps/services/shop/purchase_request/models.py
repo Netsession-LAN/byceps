@@ -41,6 +41,7 @@ class PurchaseApproval:
     product_id: ProductID
     shop_id: ShopID
     created_at: datetime
+    notification_email_addresses: list[str]
 
 
 @dataclass(frozen=True, kw_only=True)

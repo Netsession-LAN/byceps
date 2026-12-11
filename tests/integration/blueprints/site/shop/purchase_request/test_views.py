@@ -115,7 +115,11 @@ def test_create_with_missing_fields(site_app, product, requester):
     assert _find_request(requester, product) is None
 
 
-def test_create_and_withdraw(site_app, product, requester):
+@patch(
+    'byceps.services.shop.purchase_request.blueprints.site.views'
+    '.purchase_request_notification_service'
+)
+def test_create_and_withdraw(notification_mock, site_app, product, requester):
     form_data = {
         'full_name': 'Jane Doe',
         'reference': 'ACME Club',
@@ -129,6 +133,9 @@ def test_create_and_withdraw(site_app, product, requester):
     assert request is not None
     assert request.state == PurchaseRequestState.open
     assert request.reference == 'ACME Club'
+    notification_mock.send_email_for_new_request.assert_called_once_with(
+        request
+    )
 
     response = _get(site_app, requester, _url(product))
     assert 'Anfrage zurückziehen' in response.get_data(as_text=True)

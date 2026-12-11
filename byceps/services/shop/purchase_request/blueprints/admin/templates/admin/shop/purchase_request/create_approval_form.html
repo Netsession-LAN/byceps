@@ -18,6 +18,7 @@
   <form action="{{ url_for('.create_approval', shop_id=shop.id) }}" method="post">
     <div class="box">
       {{ form_field(form.product_id, caption=_('Only products that require a separate order are listed, so that the product is not offered in the list of products.')) }}
+      {{ form_field(form.notification_email_addresses, caption=_('One address per line. Without addresses, no notification is sent.'), style='height: 6rem;') }}
     </div>
 
     {{ form_buttons(_('Save')) }}

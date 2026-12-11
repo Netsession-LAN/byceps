@@ -14,6 +14,7 @@ from byceps.services.shop.product import product_service
 from byceps.services.shop.product.models import Product
 from byceps.services.shop.purchase_request import (
     purchase_approval_service,
+    purchase_request_notification_service,
     purchase_request_service,
 )
 from byceps.services.shop.storefront import storefront_service
@@ -73,7 +74,10 @@ def create(product_id):
     match purchase_request_service.create_request(
         product.id, g.user.id, g.site.id, form.get_details()
     ):
-        case Ok(_):
+        case Ok(purchase_request):
+            purchase_request_notification_service.send_email_for_new_request(
+                purchase_request
+            )
             flash_success(gettext('Your request has been submitted.'))
         case Err(_):
             flash_error(gettext('You have already made a request.'))

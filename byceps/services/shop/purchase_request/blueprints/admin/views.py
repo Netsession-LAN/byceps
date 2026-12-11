@@ -14,6 +14,7 @@ from byceps.services.shop.product import product_service
 from byceps.services.shop.purchase_request import (
     purchase_approval_summary_service,
     purchase_request_decision_service,
+    purchase_request_email_service,
     purchase_request_service,
 )
 from byceps.services.shop.purchase_request.errors import AlreadyOrderedError
@@ -104,7 +105,10 @@ def accept(request_id):
     match purchase_request_decision_service.accept_request(
         purchase_request.id, g.user
     ):
-        case Ok(_):
+        case Ok(accepted_request):
+            purchase_request_email_service.send_email_for_accepted_request(
+                accepted_request
+            )
             flash_success(gettext('The request has been accepted.'))
         case Err(_):
             flash_error(gettext('The request cannot be accepted.'))
@@ -145,7 +149,10 @@ def deny(request_id):
     match purchase_request_decision_service.deny_request(
         purchase_request.id, g.user, note
     ):
-        case Ok(_):
+        case Ok(denied_request):
+            purchase_request_email_service.send_email_for_denied_request(
+                denied_request
+            )
             flash_success(gettext('The request has been denied.'))
         case Err(e):
             _flash_decision_error(e)
