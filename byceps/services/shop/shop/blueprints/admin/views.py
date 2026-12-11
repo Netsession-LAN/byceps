@@ -21,6 +21,7 @@ from byceps.services.shop.order.blueprints.admin.service import (
 from byceps.services.shop.order.log import order_log_service
 from byceps.services.shop.order.log.models import OrderLogEntryData
 from byceps.services.shop.order.models.order import PaymentState
+from byceps.services.shop.purchase_request import purchase_request_service
 from byceps.services.shop.shop import shop_service
 from byceps.services.shop.shop.models import ShopID
 from byceps.util.framework.blueprint import create_blueprint
@@ -52,6 +53,10 @@ def dashboard(shop_id):
         cancellation_request_service.get_request_quantities_by_state(shop.id)
     )
 
+    purchase_request_quantities_by_state = (
+        purchase_request_service.find_request_quantities_by_state(shop.id)
+    )
+
     log_entries = _get_latest_log_entries(shop.id)
 
     return {
@@ -59,6 +64,7 @@ def dashboard(shop_id):
         'brand': brand,
         'order_counts_by_payment_state': order_counts_by_payment_state,
         'cancellation_request_quantities_by_state': cancellation_request_quantities_by_state,
+        'purchase_request_quantities_by_state': purchase_request_quantities_by_state,
         'PaymentState': PaymentState,
         'log_entries': log_entries,
         'render_order_payment_method': order_service.find_payment_method_label,

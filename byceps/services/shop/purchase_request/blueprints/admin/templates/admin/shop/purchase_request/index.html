@@ -1,0 +1,152 @@
+{% extends 'layout/admin/base.html' %}
+{% from 'macros/admin.html' import render_extra_in_heading %}
+{% from 'macros/admin/user.html' import render_user_avatar_and_admin_link %}
+{% from 'macros/icons.html' import render_icon %}
+{% from 'macros/misc.html' import render_notification, render_tag %}
+{% from 'macros/pagination.html' import render_pagination_nav %}
+{% set current_page = 'shop_purchase_request_admin' %}
+{% set current_page_brand = brand %}
+{% set current_page_shop = shop %}
+{% set page_title = _('Purchase requests') %}
+{% set may_decide = g.user.has_permission('shop_purchase_request.decide') %}
+{% set may_administrate_products = g.user.has_permission('shop_product.administrate') %}
+
+{% macro render_state(state) -%}
+  {%- if state.name == 'open' %}
+  {{ render_tag(_('open'), class='color-info') }}
+  {%- elif state.name == 'accepted' %}
+  {{ render_tag(_('accepted'), class='color-success') }}
+  {%- elif state.name == 'denied' %}
+  {{ render_tag(_('denied'), class='color-danger') }}
+  {%- elif state.name == 'withdrawn' %}
+  {{ render_tag(_('withdrawn')) }}
+  {%- endif %}
+{%- endmacro %}
+
+{% block body %}
+
+  <h1 class="title">{{ page_title }} {{ render_extra_in_heading(requests.total) }}</h1>
+
+  <h2>{{ _('Products that require approval') }}</h2>
+  {%- if summaries %}
+  <table class="itemlist is-vcentered is-wide">
+    <thead>
+      <tr>
+        <th>{{ _('Product') }}</th>
+        <th class="number">{{ _('open') }}</th>
+        <th class="number">{{ _('accepted') }}</th>
+        <th class="number">{{ _('ordered') }}</th>
+        <th class="number">{{ _('available') }}</th>
+        {%- if may_administrate_products %}
+        <th></th>
+        {%- endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {%- for summary in summaries %}
+      <tr>
+        <td>
+          <a href="{{ url_for('.index', shop_id=shop.id, product_id=summary.product.id) }}">{{ summary.product.name }}</a><br>
+          <span class="monospace">{{ summary.product.item_number }}</span>
+          {%- if summary.accepted_exceeds_available %}
+          <div>{{ render_tag(_('More requests have been accepted than items are available.'), class='color-warning', icon='warning') }}</div>
+          {%- endif %}
+        </td>
+        <td class="number">{{ summary.open }}</td>
+        <td class="number">{{ summary.accepted }}</td>
+        <td class="number">{{ summary.ordered }}</td>
+        <td class="number">{{ summary.available }}</td>
+        {%- if may_administrate_products %}
+        <td>
+          <form action="{{ url_for('.approvals.remove_approval', product_id=summary.product.id) }}" method="post">
+            <button type="submit" class="button is-compact">{{ _('No approval required') }}</button>
+          </form>
+        </td>
+        {%- endif %}
+      </tr>
+      {%- endfor %}
+    </tbody>
+  </table>
+  {%- else %}
+  <div class="box no-data-message">{{ _('No product requires approval.') }}</div>
+  {%- endif %}
+  {%- if may_administrate_products %}
+  <div class="button-row is-right-aligned">
+    <a class="button" href="{{ url_for('.approvals.create_approval_form', shop_id=shop.id) }}">{{ render_icon('add') }} <span>{{ _('Require approval for a product') }}</span></a>
+  </div>
+  {%- endif %}
+
+  <h2>{{ _('Requests') }}</h2>
+
+  <form action="{{ url_for('.index', shop_id=shop.id) }}" class="row row--wrap mb">
+    <div>
+      <select name="state" class="form-control" aria-label="{{ _('Status') }}">
+        <option value="">{{ _('all states') }}</option>
+        {%- for state in states %}
+        <option value="{{ state.name }}"{% if state == only_state %} selected{% endif %}>{{ render_state(state)|striptags }}</option>
+        {%- endfor %}
+      </select>
+    </div>
+    <div>
+      <select name="product_id" class="form-control" aria-label="{{ _('Product') }}">
+        <option value="">{{ _('all products') }}</option>
+        {%- for summary in summaries %}
+        <option value="{{ summary.product.id }}"{% if summary.product.id == only_product_id %} selected{% endif %}>{{ summary.product.name }}</option>
+        {%- endfor %}
+      </select>
+    </div>
+    <div>
+      <button type="submit" class="button">{{ _('Filter') }}</button>
+    </div>
+  </form>
+
+  {%- if requests.items %}
+  <table class="itemlist is-vcentered is-wide purchase-requests">
+    <thead>
+      <tr>
+        <th>{{ _('Received') }}</th>
+        <th>{{ _('User') }}</th>
+        <th>{{ _('Name') }}<br>{{ _('Reference') }}</th>
+        <th>{{ _('Message') }}</th>
+        <th>{{ _('Product') }}</th>
+        <th>{{ _('Status') }}</th>
+        {%- if may_decide %}
+        <th></th>
+        {%- endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {%- for purchase_request in requests.items %}
+      <tr>
+        <td class="nowrap">{{ purchase_request.created_at|datetimeformat('short') }}</td>
+        <td>{{ render_user_avatar_and_admin_link(users_by_id[purchase_request.user_id], size=20) }}</td>
+        <td>{{ purchase_request.full_name }}<br><span class="dimmed">{{ purchase_request.reference }}</span></td>
+        <td style="white-space: pre-line;">{{ purchase_request.message }}</td>
+        <td>{{ products_by_id[purchase_request.product_id].name }}</td>
+        <td>
+          {{ render_state(purchase_request.state) }}
+          {%- if purchase_request.decision_note %}
+          <div class="dimmed" style="white-space: pre-line;">{{ purchase_request.decision_note }}</div>
+          {%- endif %}
+        </td>
+        {%- if may_decide %}
+        <td>
+{% include 'admin/shop/purchase_request/_actions.html' %}
+        </td>
+        {%- endif %}
+      </tr>
+      {%- endfor %}
+    </tbody>
+  </table>
+  {%- else %}
+  <div class="box no-data-message">{{ _('No purchase requests.') }}</div>
+  {%- endif %}
+
+{{ render_pagination_nav(requests, '.index', {
+  'shop_id': shop.id,
+  'state': only_state.name if only_state else none,
+  'product_id': only_product_id,
+  'per_page': per_page,
+}) }}
+
+{%- endblock %}

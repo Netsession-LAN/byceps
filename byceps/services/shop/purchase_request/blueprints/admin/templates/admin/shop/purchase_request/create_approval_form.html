@@ -1,0 +1,29 @@
+{% extends 'layout/admin/base.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'macros/forms.html' import form_buttons, form_field %}
+{% set current_page = 'shop_purchase_request_admin' %}
+{% set current_page_brand = brand %}
+{% set current_page_shop = shop %}
+{% set page_title = _('Require approval for a product') %}
+
+{% block before_body %}
+{{ render_backlink(url_for('shop_purchase_request_admin.index', shop_id=shop.id), _('Purchase requests')) }}
+{%- endblock %}
+
+{% block body %}
+
+  <h1 class="title">{{ page_title }}</h1>
+
+  {%- if form.product_id.choices %}
+  <form action="{{ url_for('.create_approval', shop_id=shop.id) }}" method="post">
+    <div class="box">
+      {{ form_field(form.product_id, caption=_('Only products that require a separate order are listed, so that the product is not offered in the list of products.')) }}
+    </div>
+
+    {{ form_buttons(_('Save')) }}
+  </form>
+  {%- else %}
+  <div class="box no-data-message">{{ _('No product requires a separate order.') }}</div>
+  {%- endif %}
+
+{%- endblock %}

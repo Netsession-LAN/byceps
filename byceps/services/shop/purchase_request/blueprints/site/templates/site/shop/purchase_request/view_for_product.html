@@ -1,0 +1,66 @@
+{% extends 'layout/base.html' %}
+{% from 'macros/forms.html' import form_buttons, form_field %}
+{% from 'macros/misc.html' import render_notification %}
+{% from 'macros/subnav.html' import render_subnav_for_menu_id %}
+{% set simple_layout = true %}
+{% set current_page = 'shop_order' %}
+{% set page_title = [_('Purchase request'), product.name] %}
+
+{% block subnav %}
+  {%- if subnav_menu_id|default %}
+{{ render_subnav_for_menu_id(subnav_menu_id, current_page) }}
+  {%- endif %}
+{% endblock %}
+
+{% block body %}
+
+  <h1 class="title">{{ _('Purchase request') }}</h1>
+
+  <div class="main-body-box purchase-request-product">
+    <div class="row row--space-between row--wrap">
+      <div>
+        <div class="data-label">{{ pgettext('product', 'Name') }}</div>
+        <div class="data-value">{{ product.name }}</div>
+      </div>
+      <div>
+        <div class="data-label">{{ _('Unit price') }}</div>
+        <div class="data-value">{{ product.price|moneyformat }}</div>
+      </div>
+    </div>
+  </div>
+
+  {%- with state = purchase_request.state.name if purchase_request else none %}
+  {%- if state == 'open' %}
+{{ render_notification(_('Your request from %(date)s is waiting for a decision.', date=purchase_request.created_at|dateformat), category='info', icon='pending') }}
+{% include 'site/shop/purchase_request/_request_details.html' %}
+  <form action="{{ url_for('.withdraw', product_id=product.id) }}" method="post">
+    <button type="submit" class="button">{{ _('Withdraw request') }}</button>
+  </form>
+  {%- elif state == 'accepted' %}
+    {%- if has_ordered %}
+{{ render_notification(_('Your request has been accepted, and you have ordered the product.'), category='success', icon='success') }}
+  <a class="button" href="{{ url_for('shop_orders.index') }}">{{ _('Your orders') }}</a>
+    {%- else %}
+{{ render_notification(_('Your request has been accepted. You can buy the product now.'), category='success', icon='success') }}
+  <a class="button color-primary" href="{{ url_for('shop_order.order_single_form', product_id=product.id) }}">{{ _('Buy now') }}</a>
+    {%- endif %}
+  {%- elif state == 'denied' %}
+{{ render_notification(_('Unfortunately, your request has been denied.'), category='danger', icon='warning') }}
+    {%- if purchase_request.decision_note %}
+  <div class="main-body-box purchase-request-note">{{ purchase_request.decision_note }}</div>
+    {%- endif %}
+  {%- else %}
+  <div class="block">{{ _('This product can only be bought after your request has been accepted. Please tell us who you are.') }}</div>
+
+  <form action="{{ url_for('.create', product_id=product.id) }}" method="post" class="disable-submit-button-on-submit">
+    <div class="main-body-box">
+      {{ form_field(form.full_name, maxlength=80, autofocus='autofocus') }}
+      {{ form_field(form.reference, maxlength=200, caption=_('for example a club, a team or a person who can vouch for you')) }}
+      {{ form_field(form.message, maxlength=2000, rows=5) }}
+    </div>
+    {{ form_buttons(_('Submit request')) }}
+  </form>
+  {%- endif %}
+  {%- endwith %}
+
+{%- endblock %}
