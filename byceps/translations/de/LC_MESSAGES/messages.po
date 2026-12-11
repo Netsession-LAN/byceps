@@ -271,6 +271,8 @@ msgstr "Neueste enthaltene Party"
 #: byceps/services/ticketing/checkin/blueprints/admin/templates/admin/ticketing/checkin/_ticket_list.html:21
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_team.html:196
 #: byceps/services/tournament/forms/coin.py:61
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:63
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:100
 #: byceps/services/user_badge/blueprints/admin/templates/admin/user_badge/award_form.html:19
 #: byceps/services/whereabouts/blueprints/admin/templates/admin/whereabouts/user_sound_index.html:28
 msgid "User"
@@ -540,6 +542,7 @@ msgstr "Hinzufügen"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_prizes.html:31
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_stages.html:157
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_stages.html:217
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:80
 #: byceps/services/user/blueprints/admin/templates/admin/user/_view_account_actions.html:28
 #: byceps/services/user/blueprints/admin/templates/admin/user/delete_account_form.html:22
 #: byceps/services/webhooks/blueprints/admin/templates/admin/webhooks/index.html:40
@@ -817,6 +820,8 @@ msgstr "Anfordern"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/stage/update_form.html:71
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/update_form.html:37
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_team.html:135
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_update_form.html:46
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:39
 #: byceps/services/tourney/category/blueprints/admin/templates/admin/tourney/category/update_form.html:21
 #: byceps/services/tourney/tourney/blueprints/admin/templates/admin/tourney/tourney/update_form.html:26
 #: byceps/services/user/blueprints/admin/templates/admin/user/change_details_form.html:40
@@ -1225,6 +1230,7 @@ msgstr "Slug"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/rule_template/index.html:24
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/wizard/review.html:114
 #: byceps/services/tournament/forms/_common.py:24
+#: byceps/services/tournament/notifications/forms.py:104
 #: byceps/services/tourney/category/blueprints/admin/forms.py:18
 #: byceps/services/tourney/category/blueprints/admin/templates/admin/tourney/category/index.html:28
 #: byceps/services/tourney/tourney/blueprints/admin/forms.py:20
@@ -1468,6 +1474,7 @@ msgstr "versteckt"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_prizes.html:29
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_stages.html:136
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_stages.html:201
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:77
 #: byceps/services/tourney/category/blueprints/admin/templates/admin/tourney/category/index.html:42
 #: byceps/services/tourney/tourney/blueprints/admin/templates/admin/tourney/tourney/view.html:22
 #: byceps/services/user_badge/blueprints/admin/templates/admin/user_badge/view.html:54
@@ -2293,6 +2300,7 @@ msgstr "Marke erstellen"
 #: byceps/services/tournament/forms/logo.py:47
 #: byceps/services/tournament/forms/logo.py:58
 #: byceps/services/tournament/forms/stage.py:59
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:55
 #: byceps/services/user/settings/blueprints/site/templates/site/user/settings/_details_personal.html:11
 #: byceps/services/user_group/blueprints/site/templates/site/user_group/index.html:26
 #: byceps/services/whereabouts/blueprints/admin/forms.py:22
@@ -2621,6 +2629,7 @@ msgid "More"
 msgstr "Mehr"
 
 #: byceps/services/core/blueprints/admin/templates/layout/admin/_header_nav_global.html:4
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:28
 msgid "Global"
 msgstr "Global"
 
@@ -2830,6 +2839,7 @@ msgstr "Upload zu groß"
 #: byceps/services/page/blueprints/admin/templates/admin/page/view_version_preview.html:20
 #: byceps/services/page/blueprints/site/templates/site/page/error.html:3
 #: byceps/services/snippet/blueprints/admin/templates/admin/snippet/view_version_preview.html:17
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:105
 msgid "Error"
 msgstr "Fehler"
 
@@ -2852,6 +2862,7 @@ msgstr "Fehler"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/wizard/format.html:78
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_match.html:314
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_team.html:141
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_update_form.html:47
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -3315,6 +3326,9 @@ msgstr "Betrag"
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_team.html:39
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_team.html:348
 #: byceps/services/tournament/forms/participant.py:49
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:80
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:102
+#: byceps/services/tournament/notifications/discord_dm_payloads.py:167
 #: byceps/services/tourney/tourney/blueprints/admin/templates/admin/tourney/tourney/index.html:33
 #: byceps/services/user/blueprints/admin/templates/admin/user/_user_list.html:8
 #: byceps/services/user/blueprints/admin/templates/admin/user/_view_newsletter.html:10
@@ -3521,6 +3535,7 @@ msgstr "gefunden"
 
 #: byceps/services/gallery/blueprints/admin/templates/admin/gallery/scan_images.html:27
 #: byceps/services/shop/order/blueprints/site/templates/site/shop/order/_order_form_products.html:25
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_update_form.html:31
 #: byceps/services/user_badge/blueprints/admin/templates/admin/user_badge/index.html:28
 msgid "Image"
 msgstr "Bild"
@@ -3532,6 +3547,7 @@ msgstr "Bild"
 #: byceps/services/snippet/blueprints/admin/templates/admin/snippet/view_version.html:64
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/logo/sponsor_index.html:55
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/logo/tournament_index.html:52
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:54
 msgid "Preview"
 msgstr "Vorschau"
 
@@ -3548,6 +3564,7 @@ msgid "exists"
 msgstr "vorhanden"
 
 #: byceps/services/gallery/blueprints/admin/templates/admin/gallery/scan_images.html:58
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:75
 msgid "missing"
 msgstr "fehlt"
 
@@ -4153,6 +4170,10 @@ msgstr "Zeitplan"
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/index.html:5
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/index.html:80
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_overview.html:6
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:6
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:14
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:23
+#: byceps/services/tournament/notifications/notification_sender.py:71
 msgid "Tournaments"
 msgstr "Turniere"
 
@@ -4223,6 +4244,7 @@ msgstr "Bildunterschrift"
 
 #: byceps/services/news/blueprints/admin/forms.py:70
 #: byceps/services/news/blueprints/admin/templates/admin/news/item_view_version.html:155
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:56
 msgid "Source"
 msgstr "Bildquelle"
 
@@ -7443,6 +7465,7 @@ msgstr "Produktnummer-Sequenz erstellen"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/stage/update_form.html:42
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_participants.html:56
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_stages.html:42
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:101
 msgid "Type"
 msgstr "Typ"
 
@@ -7539,6 +7562,7 @@ msgstr "Nur indirekt bestellbar"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/wizard/review.html:135
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/wizard/review.html:175
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/wizard/review.html:179
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/wizard/_review_extension.html:12
 #: byceps/services/user_badge/blueprints/admin/templates/admin/user_badge/view.html:85
 msgid "yes"
 msgstr "ja"
@@ -7554,6 +7578,7 @@ msgstr "ja"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/wizard/review.html:135
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/wizard/review.html:175
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/wizard/review.html:179
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/wizard/_review_extension.html:12
 #: byceps/services/user_badge/blueprints/admin/templates/admin/user_badge/view.html:85
 msgid "no"
 msgstr "nein"
@@ -7710,6 +7735,7 @@ msgstr "Referenz"
 #: byceps/services/shop/purchase_request/purchase_request_notification_service.py:81
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_match.html:304
 #: byceps/services/tournament/forms/match.py:71
+#: byceps/services/tournament/notifications/forms.py:108
 msgid "Message"
 msgstr "Nachricht"
 
@@ -7995,6 +8021,7 @@ msgid "Recent Events"
 msgstr "Letzte Ereignisse"
 
 #: byceps/services/shop/shop/blueprints/admin/templates/admin/shop/shop/view.html:33
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:29
 #: byceps/services/user/blueprints/admin/templates/admin/user/index.html:31
 msgid "active"
 msgstr "aktiv"
@@ -9318,6 +9345,9 @@ msgstr ""
 #: byceps/services/tournament/match_chat_service.py:223
 #: byceps/services/tournament/match_dispute.py:75
 #: byceps/services/tournament/match_schedule.py:141
+#: byceps/services/tournament/notifications/browser_push_outbox_rows.py:50
+#: byceps/services/tournament/notifications/discord_service_configuration.py:54
+#: byceps/services/tournament/notifications/notification_manual.py:83
 #: byceps/services/tournament/participant_admin_addition.py:68
 #: byceps/services/tournament/participant_admin_service.py:211
 #: byceps/services/tournament/participant_admin_service.py:251
@@ -10603,6 +10633,8 @@ msgstr "Allgemein"
 msgid "Please enter a title for the category."
 msgstr "Bitte einen Titel für die Kategorie angeben."
 
+#: byceps/services/tournament/notifications/browser_push_config.py:80
+#: byceps/services/tournament/notifications/discord_dm_config.py:62
 #: byceps/services/tournament/tournament_category_service.py:46
 #: byceps/services/tournament/tournament_category_service.py:171
 #: byceps/services/tournament/tournament_rule_template_service.py:54
@@ -10957,6 +10989,7 @@ msgstr "Regeltemplate \"%(title)s\" wurde aktualisiert."
 
 #: byceps/services/tournament/blueprints/admin/routes_overview_sponsor_logos.py:77
 #: byceps/services/tournament/blueprints/admin/routes_overview_tournament_logos.py:68
+#: byceps/services/tournament/notifications/blueprints/admin/routes_forum_images.py:78
 msgid "Please select a file."
 msgstr "Bitte eine Datei auswählen."
 
@@ -11143,6 +11176,7 @@ msgstr "Turnier wurde abgeschlossen."
 
 #: byceps/services/tournament/blueprints/admin/routes_tournament_actions.py:156
 #: byceps/services/tournament/blueprints/site/common.py:210
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:33
 msgid "Tournament has been canceled."
 msgstr "Turnier wurde abgesagt."
 
@@ -12257,6 +12291,11 @@ msgstr[1] "%(num)s Runden"
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/open_matches.html:28
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/timetable.html:42
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/timetable.html:76
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:79
+#: byceps/services/tournament/notifications/discord_dm_payloads.py:157
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:100
+#: byceps/services/tournament/notifications/discord_payloads.py:305
+#: byceps/services/tournament/notifications/discord_payloads_forum.py:103
 msgid "Tournament"
 msgstr "Turnier"
 
@@ -12267,6 +12306,7 @@ msgstr "Turnier"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_matches_filter.html:25
 #: byceps/services/tournament/blueprints/site/open_match_rows.py:180
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/timetable.html:43
+#: byceps/services/tournament/notifications/discord_result_summaries_completed.py:101
 msgid "Stage"
 msgstr "Phase"
 
@@ -12291,6 +12331,7 @@ msgstr "Phase"
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_matches.html:45
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_matches.html:209
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_preliminaries.html:44
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:139
 msgid "Round"
 msgstr "Runde"
 
@@ -12667,6 +12708,8 @@ msgstr "Turnier-Sponsor-Logos"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/logo/tournament_index.html:8
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/logo/tournament_index.html:11
 #: byceps/services/tournament/blueprints/admin/templates/layout/admin/tournament.html:28
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:8
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:11
 msgid "Logos"
 msgstr "Logos"
 
@@ -12717,6 +12760,7 @@ msgstr ""
 
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/logo/sponsor_index.html:36
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/logo/tournament_index.html:33
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:35
 #: byceps/services/user/avatar/blueprints/site/templates/site/user/avatar/update_form.html:25
 #: byceps/services/user/settings/blueprints/site/templates/site/user/settings/_account.html:20
 msgid "Upload"
@@ -12734,16 +12778,19 @@ msgstr ""
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/logo/tournament_index.html:55
 #: byceps/services/tournament/forms/logo.py:25
 #: byceps/services/tournament/forms/logo.py:43
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:57
 msgid "File"
 msgstr "Datei"
 
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/logo/sponsor_index.html:79
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/logo/tournament_index.html:68
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:70
 msgid "this party"
 msgstr "diese Party"
 
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/logo/sponsor_index.html:79
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/logo/tournament_index.html:68
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:70
 msgid "all parties"
 msgstr "alle Partys"
 
@@ -14290,6 +14337,9 @@ msgstr "Rennen in dieser Phase"
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_team.html:298
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_team.html:346
 #: byceps/services/tournament/blueprints/site/user_state_overview_rows.py:101
+#: byceps/services/tournament/notifications/discord_dm_payloads.py:162
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:109
+#: byceps/services/tournament/notifications/discord_result_summaries_completed.py:104
 msgid "Match"
 msgstr "Match"
 
@@ -15010,6 +15060,7 @@ msgstr "Nur Captain zahlt"
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/index.html:87
 #: byceps/services/tournament/forms/tournament.py:79
 #: byceps/services/tournament/forms/wizard.py:176
+#: byceps/services/tournament/notifications/discord_payloads_forum.py:111
 msgid "Game"
 msgstr "Spiel"
 
@@ -15030,6 +15081,7 @@ msgstr "Match-Ergebnisse"
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_player.html:141
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_team.html:349
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_team.html:387
+#: byceps/services/tournament/notifications/discord_result_summaries_completed.py:119
 msgid "Result"
 msgstr "Ergebnis"
 
@@ -15441,10 +15493,12 @@ msgid "%(main_stage_label)s + preliminary rounds"
 msgstr "%(main_stage_label)s + Vorrunden"
 
 #: byceps/services/tournament/blueprints/site/common.py:208
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:31
 msgid "Tournament is now live."
 msgstr "Turnier ist jetzt live."
 
 #: byceps/services/tournament/blueprints/site/common.py:209
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:32
 msgid "Tournament has finished."
 msgstr "Turnier wurde beendet."
 
@@ -16705,6 +16759,1204 @@ msgstr "Coin-Kosten"
 #: byceps/services/tournament/forms/wizard.py:120
 msgid "Captain pays"
 msgstr "Captain zahlt"
+
+#: byceps/services/tournament/notifications/browser_push_config.py:89
+#: byceps/services/tournament/notifications/browser_push_subscriptions.py:89
+msgid "The tables for browser notifications are still missing."
+msgstr "Die Tabellen für Browser-Benachrichtigungen fehlen noch."
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:36
+msgid "Check-in is open – check in now (for teams: the captain)."
+msgstr "Der Check-in ist offen – jetzt einchecken (bei Teams der Captain)."
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:44
+#, python-format
+msgid "%(match_label)s is ready."
+msgstr "%(match_label)s ist spielbereit."
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:45
+msgid "Your match is ready."
+msgstr "Dein Match ist spielbereit."
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:48
+#, python-format
+msgid "%(match_label)s: A result has been submitted."
+msgstr "%(match_label)s: Ergebnis wurde übermittelt."
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:49
+msgid "A result has been submitted for your match."
+msgstr "Für dein Match wurde ein Ergebnis übermittelt."
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:52
+#, python-format
+msgid "%(match_label)s: The match time has been changed."
+msgstr "%(match_label)s: Matchzeit wurde geändert."
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:53
+msgid "The match time has been changed."
+msgstr "Die Matchzeit wurde geändert."
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:56
+#, python-format
+msgid "%(match_label)s: A dispute has been opened."
+msgstr "%(match_label)s: Streitfall wurde geöffnet."
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:57
+msgid "A dispute has been opened for your match."
+msgstr "Für dein Match wurde ein Streitfall geöffnet."
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:61
+#: byceps/services/tournament/notifications/discord_dm_payloads.py:96
+msgid "There is a new update."
+msgstr "Es gibt ein neues Update."
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:144
+#: byceps/services/tournament/notifications/discord_payloads.py:132
+msgid "There is a new tournament update."
+msgstr "Es gibt ein neues Turnier-Update."
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:154
+#, python-format
+msgid "You have been selected as host for %(match_label)s."
+msgstr "Du wurdest als Host für %(match_label)s ausgewählt."
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:158
+msgid "You have been selected as host for a match."
+msgstr "Du wurdest als Host für ein Match ausgewählt."
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:174
+#, python-format
+msgid "%(match_label)s: New message - %(body_preview)s"
+msgstr "%(match_label)s: Neue Nachricht - %(body_preview)s"
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:180
+#, python-format
+msgid "New match message: %(body_preview)s"
+msgstr "Neue Match-Nachricht: %(body_preview)s"
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:188
+#, python-format
+msgid "%(match_label)s: New match message."
+msgstr "%(match_label)s: Neue Match-Nachricht."
+
+#: byceps/services/tournament/notifications/browser_push_outbox_message.py:192
+msgid "New match message."
+msgstr "Neue Match-Nachricht."
+
+#: byceps/services/tournament/notifications/browser_push_subscriptions.py:40
+msgid "Browser notifications are disabled."
+msgstr "Browser-Benachrichtigungen sind ausgeschaltet."
+
+#: byceps/services/tournament/notifications/discord_dm_api.py:33
+msgid "Discord application ID is missing."
+msgstr "Discord Application ID fehlt."
+
+#: byceps/services/tournament/notifications/discord_dm_api.py:54
+msgid "Discord DM channel could not be created."
+msgstr "Discord-DM-Kanal konnte nicht erstellt werden."
+
+#: byceps/services/tournament/notifications/discord_dm_config.py:69
+#: byceps/services/tournament/notifications/discord_dm_service.py:94
+msgid "The Discord DM tables are not installed yet."
+msgstr "Discord-DM-Tabellen sind noch nicht installiert."
+
+#: byceps/services/tournament/notifications/discord_dm_config.py:100
+msgid "A bot token is required."
+msgstr "Ein Bot-Token ist erforderlich."
+
+#: byceps/services/tournament/notifications/discord_dm_config.py:140
+msgid "An application ID is required."
+msgstr "Eine Application ID ist erforderlich."
+
+#: byceps/services/tournament/notifications/discord_dm_config.py:144
+msgid "The application ID must consist of 17 to 20 digits."
+msgstr "Die Application ID muss aus 17 bis 20 Ziffern bestehen."
+
+#: byceps/services/tournament/notifications/discord_dm_outbox.py:113
+#: byceps/services/tournament/notifications/discord_dm_outbox.py:226
+msgid "The Discord DM configuration is incomplete."
+msgstr "Discord-DM-Konfiguration ist unvollständig."
+
+#: byceps/services/tournament/notifications/discord_dm_outbox.py:120
+#: byceps/services/tournament/notifications/discord_dm_outbox.py:244
+msgid "No valid Discord bot token configured."
+msgstr "Kein gültiges Discord-Bot-Token konfiguriert."
+
+#: byceps/services/tournament/notifications/discord_dm_outbox.py:128
+msgid "The recipient has no connected Discord account."
+msgstr "Empfänger hat keinen verbundenen Discord-Account."
+
+#: byceps/services/tournament/notifications/discord_dm_outbox.py:182
+#: byceps/services/tournament/notifications/discord_dm_outbox.py:260
+#, python-format
+msgid "Discord DM request failed: %(error)s"
+msgstr "Discord-DM-Anfrage fehlgeschlagen: %(error)s"
+
+#: byceps/services/tournament/notifications/discord_dm_outbox.py:223
+msgid "Discord direct messages are not enabled."
+msgstr "Discord-Privatbenachrichtigungen sind nicht aktiviert."
+
+#: byceps/services/tournament/notifications/discord_dm_outbox.py:239
+msgid "Your user account has no connected Discord account."
+msgstr "Dein Benutzerkonto hat keinen verbundenen Discord-Account."
+
+#: byceps/services/tournament/notifications/discord_dm_outbox.py:290
+#, python-format
+msgid "Delivery failed repeatedly. Last error: %(reason)s"
+msgstr "Zustellung wiederholt fehlgeschlagen. Letzter Fehler: %(reason)s"
+
+#: byceps/services/tournament/notifications/discord_dm_payloads.py:119
+msgid "Upper bracket • Match #2 is now ready."
+msgstr "Upper Bracket • Spiel #2 ist jetzt spielbereit."
+
+#: byceps/services/tournament/notifications/discord_dm_payloads.py:122
+msgid "This is how future tournament and match notifications look as a card."
+msgstr "So sehen künftige Turnier- und Match-Benachrichtigungen als Karte aus."
+
+#: byceps/services/tournament/notifications/discord_dm_payloads.py:127
+msgid "Discord test message"
+msgstr "Discord-Testnachricht"
+
+#: byceps/services/tournament/notifications/discord_dm_payloads.py:137
+msgid "Open tournament overview"
+msgstr "Turnierübersicht öffnen"
+
+#: byceps/services/tournament/notifications/discord_dm_payloads.py:140
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:122
+#: byceps/services/tournament/notifications/discord_payloads.py:315
+msgid "Open link"
+msgstr "Oeffnen"
+
+#: byceps/services/tournament/notifications/discord_dm_payloads.py:152
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:95
+#: byceps/services/tournament/notifications/discord_payloads.py:309
+msgid "Event"
+msgstr "Ereignis"
+
+#: byceps/services/tournament/notifications/blueprints/admin/event_choices.py:21
+#: byceps/services/tournament/notifications/discord_dm_payloads.py:153
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:45
+msgid "Match ready"
+msgstr "Match spielbereit"
+
+#: byceps/services/tournament/notifications/discord_dm_payloads.py:168
+msgid "Discord DM delivery active"
+msgstr "Discord-DM-Zustellung aktiv"
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:251
+#: byceps/services/tournament/notifications/discord_dm_service.py:75
+msgid "Discord notifications are disabled."
+msgstr "Discord-Benachrichtigungen sind deaktiviert."
+
+#: byceps/services/tournament/notifications/discord_dm_service.py:81
+msgid "Please connect your Discord account first."
+msgstr "Bitte verbinde zuerst deinen Discord-Account."
+
+#: byceps/services/tournament/notifications/discord_forum_api.py:60
+msgid "Discord forum thread could not be created."
+msgstr "Discord-Forum-Thread konnte nicht erstellt werden."
+
+#: byceps/services/tournament/notifications/blueprints/admin/event_choices.py:18
+#: byceps/services/tournament/notifications/blueprints/admin/event_choices.py:31
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:30
+#: byceps/services/tournament/notifications/discord_payloads.py:255
+msgid "Tournament live"
+msgstr "Turnier live"
+
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:31
+msgid "Tournament is now live"
+msgstr "Turnier ist jetzt live"
+
+#: byceps/services/tournament/notifications/blueprints/admin/event_choices.py:19
+#: byceps/services/tournament/notifications/blueprints/admin/event_choices.py:29
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:35
+#: byceps/services/tournament/notifications/discord_payloads.py:239
+msgid "Tournament canceled"
+msgstr "Turnier abgesagt"
+
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:36
+msgid "Tournament has been canceled"
+msgstr "Turnier wurde abgesagt"
+
+#: byceps/services/tournament/notifications/blueprints/admin/event_choices.py:20
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:40
+msgid "Check-in open"
+msgstr "Check-in offen"
+
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:41
+msgid "Check-in is open – check in now"
+msgstr "Der Check-in ist offen – jetzt einchecken"
+
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:46
+msgid "Match is ready"
+msgstr "Match ist spielbereit"
+
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:50
+msgid "Host assigned"
+msgstr "Host ausgewählt"
+
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:51
+msgid "You are the host of the next race"
+msgstr "Du bist Host für das nächste Rennen"
+
+#: byceps/services/tournament/notifications/blueprints/admin/event_choices.py:23
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:55
+msgid "Result submitted"
+msgstr "Ergebnis übermittelt"
+
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:56
+msgid "A result has been submitted"
+msgstr "Ergebnis wurde übermittelt"
+
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:63
+msgid "Notification"
+msgstr "Benachrichtigung"
+
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:64
+msgid "New update"
+msgstr "Neues Update"
+
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:119
+msgid "Go to page"
+msgstr "Direkt zur Seite"
+
+#: byceps/services/tournament/notifications/discord_parts_dm_embed.py:148
+msgid "Race setup"
+msgstr "Rennen-Setup"
+
+#: byceps/services/tournament/notifications/blueprints/admin/event_choices.py:27
+#: byceps/services/tournament/notifications/discord_payloads.py:175
+msgid "Match finished"
+msgstr "Match beendet"
+
+#: byceps/services/tournament/notifications/discord_payloads.py:204
+#, python-format
+msgid "%(stage_name)s has started."
+msgstr "%(stage_name)s ist gestartet."
+
+#: byceps/services/tournament/notifications/discord_payloads.py:206
+msgid "A new stage has started."
+msgstr "Eine neue Phase ist gestartet."
+
+#: byceps/services/tournament/notifications/blueprints/admin/event_choices.py:28
+#: byceps/services/tournament/notifications/discord_payloads.py:210
+msgid "Stage started"
+msgstr "Phase gestartet"
+
+#: byceps/services/tournament/notifications/blueprints/admin/event_choices.py:30
+#: byceps/services/tournament/notifications/discord_payloads.py:226
+msgid "Tournament finished"
+msgstr "Turnier beendet"
+
+#: byceps/services/tournament/notifications/discord_payloads.py:242
+msgid "The tournament was canceled."
+msgstr "Das Turnier wurde abgesagt."
+
+#: byceps/services/tournament/notifications/discord_payloads.py:258
+msgid "The tournament is now live."
+msgstr "Das Turnier ist jetzt live."
+
+#: byceps/services/tournament/notifications/discord_payloads.py:312
+#: byceps/services/tournament/notifications/discord_payloads_forum.py:127
+msgid "Open tournament page"
+msgstr "Turnierseite öffnen"
+
+#: byceps/services/tournament/notifications/discord_payloads.py:328
+msgid "Tournament update"
+msgstr "Turnier-Update"
+
+#: byceps/services/tournament/notifications/discord_payloads_forum.py:93
+msgid "The Discord thread for this tournament has been set up."
+msgstr "Der Discord-Thread für dieses Turnier wurde eingerichtet."
+
+#: byceps/services/tournament/notifications/discord_result_summaries.py:102
+#: byceps/services/tournament/notifications/discord_result_summaries.py:110
+msgid "The tournament has finished."
+msgstr "Das Turnier wurde beendet."
+
+#: byceps/services/tournament/notifications/discord_result_summaries.py:117
+#: byceps/services/tournament/notifications/discord_result_summaries_completed.py:62
+#, python-format
+msgid "**%(winner_name)s** has won."
+msgstr "Gewonnen hat **%(winner_name)s**."
+
+#: byceps/services/tournament/notifications/discord_result_summaries.py:122
+#, python-format
+msgid "Ranked by the final stage **%(stage_name)s**."
+msgstr "Gewertet wurde die Abschlussphase **%(stage_name)s**."
+
+#: byceps/services/tournament/notifications/discord_result_summaries.py:142
+msgid "Final stage"
+msgstr "Abschlussphase"
+
+#: byceps/services/tournament/notifications/discord_result_summaries.py:155
+msgid "Other places"
+msgstr "Weitere Plaetze"
+
+#: byceps/services/tournament/notifications/discord_result_summaries_completed.py:73
+#, python-format
+msgid "%(stage_name)s - %(match_label)s has been completed."
+msgstr "%(stage_name)s - %(match_label)s ist abgeschlossen."
+
+#: byceps/services/tournament/notifications/discord_result_summaries_completed.py:79
+#, python-format
+msgid "%(match_label)s has been completed."
+msgstr "%(match_label)s ist abgeschlossen."
+
+#: byceps/services/tournament/notifications/discord_result_summaries_completed.py:81
+msgid "A match has been completed."
+msgstr "Ein Match ist abgeschlossen."
+
+#: byceps/services/tournament/notifications/discord_result_summaries_completed.py:138
+#, python-format
+msgid "%(points)s pts"
+msgstr "%(points)s Pkt."
+
+#: byceps/services/tournament/notifications/discord_service.py:171
+msgid "No valid Discord bot configuration active."
+msgstr "Keine gültige Discord-Bot-Konfiguration aktiv."
+
+#: byceps/services/tournament/notifications/discord_service.py:179
+msgid "Discord forum thread could not be created yet."
+msgstr "Discord-Forum-Thread konnte noch nicht erstellt werden."
+
+#: byceps/services/tournament/notifications/discord_service.py:257
+msgid "Discord forum is not enabled for this tournament."
+msgstr "Discord-Forum ist für dieses Turnier nicht aktiviert."
+
+#: byceps/services/tournament/notifications/discord_service.py:259
+msgid "No Discord forum channel ID configured."
+msgstr "Keine Discord-Forum-Channel-ID konfiguriert."
+
+#: byceps/services/tournament/notifications/discord_service.py:267
+#, python-format
+msgid "Discord forum request failed: %(error)s"
+msgstr "Discord-Forum-Anfrage fehlgeschlagen: %(error)s"
+
+#: byceps/services/tournament/notifications/discord_service_validation.py:57
+msgid "A Discord forum channel ID is required."
+msgstr "Eine Discord-Forum-Channel-ID ist erforderlich."
+
+#: byceps/services/tournament/notifications/blueprints/admin/wizard_discord.py:111
+#: byceps/services/tournament/notifications/discord_service_validation.py:62
+msgid "The Discord forum channel ID must consist of 17 to 20 digits."
+msgstr "Die Discord-Forum-Channel-ID muss aus 17 bis 20 Ziffern bestehen."
+
+#: byceps/services/tournament/notifications/discord_service_validation.py:75
+#, python-format
+msgid "Unknown Discord forum events: %(events)s"
+msgstr "Unbekannte Discord-Forum-Events: %(events)s"
+
+#: byceps/services/tournament/notifications/discord_service_validation.py:79
+msgid "At least one Discord forum event must be selected."
+msgstr "Mindestens ein Discord-Forum-Event muss ausgewählt werden."
+
+#: byceps/services/tournament/notifications/discord_service_validation.py:93
+#, python-format
+msgid "Unknown Discord DM events: %(events)s"
+msgstr "Unbekannte Discord-DM-Ereignisse: %(events)s"
+
+#: byceps/services/tournament/notifications/discord_service_validation.py:99
+msgid "At least one Discord DM event must be selected."
+msgstr "Mindestens ein Discord-DM-Event muss ausgewählt werden."
+
+#: byceps/services/tournament/notifications/discord_service_validation.py:106
+msgid "Discord tag IDs must consist of 17 to 20 digits."
+msgstr "Discord-Tag-IDs müssen aus 17 bis 20 Ziffern bestehen."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/wizard/_review_extension.html:11
+#: byceps/services/tournament/notifications/forms.py:26
+#: byceps/services/tournament/notifications/forms.py:55
+msgid "Discord forum enabled"
+msgstr "Discord-Forum aktiviert"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/wizard/_review_extension.html:15
+#: byceps/services/tournament/notifications/forms.py:28
+#: byceps/services/tournament/notifications/forms.py:57
+msgid "Forum channel ID"
+msgstr "Forum-Channel-ID"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/wizard/_review_extension.html:19
+#: byceps/services/tournament/notifications/forms.py:32
+#: byceps/services/tournament/notifications/forms.py:61
+msgid "Discord forum image"
+msgstr "Discord-Forum-Bild"
+
+#: byceps/services/tournament/notifications/forms.py:37
+#: byceps/services/tournament/notifications/forms.py:66
+msgid "Forum tag IDs (comma-separated)"
+msgstr "Forum-Tag-IDs (kommagetrennt)"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/wizard/_review_extension.html:39
+#: byceps/services/tournament/notifications/forms.py:41
+#: byceps/services/tournament/notifications/forms.py:70
+msgid "Discord forum events"
+msgstr "Discord-Forum-Events"
+
+#: byceps/services/tournament/notifications/forms.py:74
+msgid "Discord DMs enabled"
+msgstr "Discord-DMs aktiviert"
+
+#: byceps/services/tournament/notifications/forms.py:76
+msgid "Discord DM events"
+msgstr "Discord-DM-Events"
+
+#: byceps/services/tournament/notifications/forms.py:83
+msgid "Browser notifications enabled"
+msgstr "Browser-Benachrichtigungen aktiviert"
+
+#: byceps/services/tournament/notifications/forms.py:87
+msgid "Discord direct messages enabled"
+msgstr "Discord-Privatbenachrichtigungen aktiviert"
+
+#: byceps/services/tournament/notifications/forms.py:89
+msgid "Application ID"
+msgstr "Application ID"
+
+#: byceps/services/tournament/notifications/forms.py:93
+msgid "Bot Token"
+msgstr "Bot-Token"
+
+#: byceps/services/tournament/notifications/forms.py:96
+msgid "Default Discord DM events"
+msgstr "Standard-Discord-DM-Events"
+
+#: byceps/services/tournament/notifications/forms.py:112
+msgid "Target URL"
+msgstr "Ziel-URL"
+
+#: byceps/services/tournament/notifications/logo_discord_forum_images.py:124
+#: byceps/services/tournament/notifications/logo_discord_forum_images.py:156
+msgid "Unknown Discord forum image."
+msgstr "Unbekanntes Discord-Forum-Bild."
+
+#: byceps/services/tournament/notifications/logo_discord_forum_images.py:128
+msgid "Image name must not be empty."
+msgstr "Bildname darf nicht leer sein."
+
+#: byceps/services/tournament/notifications/logo_discord_forum_images.py:171
+#, python-format
+msgid "Image is used by %(usage_count)s tournament(s) and cannot be deleted."
+msgstr ""
+"Bild wird von %(usage_count)s Turnier(en) verwendet und kann nicht "
+"gelöscht werden."
+
+#: byceps/services/tournament/notifications/notification_manual.py:94
+msgid ""
+"Neither browser notifications nor the Discord forum are available for "
+"this tournament."
+msgstr ""
+"Für dieses Turnier sind weder Browser-Benachrichtigungen noch das "
+"Discord-Forum verfügbar."
+
+#: byceps/services/tournament/notifications/notification_manual.py:221
+msgid "Please enter a title."
+msgstr "Bitte einen Titel angeben."
+
+#: byceps/services/tournament/notifications/notification_manual.py:223
+msgid "Please enter a message."
+msgstr "Bitte eine Nachricht angeben."
+
+#: byceps/services/tournament/notifications/notification_manual.py:225
+msgid "The target address must be relative and start with /."
+msgstr "Die Ziel-Adresse muss relativ sein und mit / beginnen."
+
+#: byceps/services/tournament/notifications/outbox_processing.py:61
+#, python-format
+msgid "Unexpected error: %(error)s"
+msgstr "Unerwarteter Fehler: %(error)s"
+
+#: byceps/services/tournament/notifications/blueprints/admin/discord_form.py:35
+msgid "No Discord forum image selected"
+msgstr "Kein Discord-Forum-Bild ausgewählt"
+
+#: byceps/services/tournament/notifications/blueprints/admin/event_choices.py:22
+msgid "FlatOut 2 host assigned"
+msgstr "FlatOut 2 Host ausgewählt"
+
+#: byceps/services/tournament/notifications/blueprints/admin/event_choices.py:26
+msgid "Manual tournament announcement"
+msgstr "Manuelle Turniermeldung"
+
+#: byceps/services/tournament/notifications/blueprints/admin/registration.py:46
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:6
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:15
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:18
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_extension_tab_links.html:1
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_top.html:23
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
+#: byceps/services/tournament/notifications/blueprints/admin/routes_forum_images.py:89
+msgid "Discord forum image has been uploaded."
+msgstr "Discord-Forum-Bild wurde hochgeladen."
+
+#: byceps/services/tournament/notifications/blueprints/admin/routes_forum_images.py:125
+msgid "Discord forum image has been renamed."
+msgstr "Discord-Forum-Bild wurde umbenannt."
+
+#: byceps/services/tournament/notifications/blueprints/admin/routes_forum_images.py:140
+msgid "Discord forum image has been deleted."
+msgstr "Discord-Forum-Bild wurde gelöscht."
+
+#: byceps/services/tournament/notifications/blueprints/admin/routes_party.py:110
+msgid "Browser notification settings could not be saved."
+msgstr "Browser-Benachrichtigungen konnten nicht gespeichert werden."
+
+#: byceps/services/tournament/notifications/blueprints/admin/routes_party.py:122
+msgid "Browser notification settings have been saved."
+msgstr "Browser-Benachrichtigungen wurden gespeichert."
+
+#: byceps/services/tournament/notifications/blueprints/admin/routes_party.py:134
+msgid "Discord direct message settings could not be saved."
+msgstr "Discord-Privatbenachrichtigungen konnten nicht gespeichert werden."
+
+#: byceps/services/tournament/notifications/blueprints/admin/routes_party.py:151
+msgid "Discord direct message settings have been saved."
+msgstr "Discord-Privatbenachrichtigungen wurden gespeichert."
+
+#: byceps/services/tournament/notifications/blueprints/admin/routes_party.py:165
+msgid "Discord test message has been sent."
+msgstr "Discord-Testnachricht wurde gesendet."
+
+#: byceps/services/tournament/notifications/blueprints/admin/routes_tournament.py:84
+#, python-format
+msgid ""
+"Notification has been sent to %(user_count)s participants with "
+"%(subscription_count)s active browser subscriptions."
+msgstr ""
+"Benachrichtigung wurde an %(user_count)s Teilnehmer mit "
+"%(subscription_count)s aktiven Browser-Subscriptions gesendet."
+
+#: byceps/services/tournament/notifications/blueprints/admin/routes_tournament.py:92
+msgid "Notification has been queued for the Discord forum thread."
+msgstr "Benachrichtigung wurde für den Discord-Forum-Thread eingereiht."
+
+#: byceps/services/tournament/notifications/blueprints/admin/routes_tournament.py:130
+msgid "Discord configuration has been updated."
+msgstr "Discord-Konfiguration wurde aktualisiert."
+
+#: byceps/services/tournament/notifications/blueprints/admin/routes_tournament.py:145
+msgid "Notification could not be sent."
+msgstr "Benachrichtigung konnte nicht gesendet werden."
+
+#: byceps/services/tournament/notifications/blueprints/admin/routes_tournament.py:161
+msgid "Discord configuration is invalid."
+msgstr "Discord-Konfiguration ist ungültig."
+
+#: byceps/services/tournament/notifications/blueprints/admin/routes_tournament.py:168
+#: byceps/services/tournament/notifications/blueprints/admin/wizard_discord.py:78
+msgid "The selected Discord forum image is invalid."
+msgstr "Das ausgewählte Discord-Forum-Bild ist ungültig."
+
+#: byceps/services/tournament/notifications/blueprints/admin/wizard_discord.py:104
+msgid "Please enter a Discord forum channel ID."
+msgstr "Bitte eine Discord-Forum-Channel-ID angeben."
+
+#: byceps/services/tournament/notifications/blueprints/admin/wizard_discord.py:106
+msgid "Please select at least one Discord forum event."
+msgstr "Bitte mindestens ein Discord-Forum-Event auswählen."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/_extension_subtabs.html:3
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/_extension_subtabs.html:5
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:8
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:45
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_update_form.html:11
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_update_form.html:17
+msgid "Discord forum images"
+msgstr "Discord-Forum-Bilder"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:20
+msgid "Upload Discord forum image"
+msgstr "Discord-Forum-Bild hochladen"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:21
+msgid ""
+"This image is used for the automatically created Discord forum thread of "
+"a tournament."
+msgstr ""
+"Dieses Bild wird für den automatisch erstellten Discord-Forum-Thread "
+"eines Turniers verwendet."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:26
+msgid "PNG, JPG or WEBP. For Discord, a larger landscape format works best."
+msgstr "PNG, JPG oder WEBP. Für Discord ist ein größeres Querformat sinnvoll."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:27
+msgid "Internal name for the selection in the Discord tab of the tournament."
+msgstr "Interne Bezeichnung für die Auswahl im Discord-Tab des Turniers."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:30
+msgid ""
+"A considerably larger image than the regular tournament logo is "
+"recommended so that the Discord forum post stands out."
+msgstr ""
+"Empfohlen ist ein deutlich größeres Motiv als das normale Turnierlogo, "
+"damit der Discord-Forum-Post visuell stark wirkt."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:32
+msgid ""
+"Newly uploaded Discord forum images are also available system-wide for "
+"other parties and brands."
+msgstr ""
+"Neu hochgeladene Discord-Forum-Bilder stehen systemweit auch in anderen "
+"Partys und Brands zur Auswahl bereit."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:46
+msgid ""
+"These images are available in the Discord tab of a tournament as a large "
+"forum image."
+msgstr ""
+"Diese Bilder stehen im Discord-Tab eines Turniers als großes Forum-Motiv "
+"zur Verfügung."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:79
+msgid "Are you sure you want to delete this Discord forum image?"
+msgstr "Bist du sicher, dass du dieses Discord-Forum-Bild löschen willst?"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_index.html:92
+msgid "No Discord forum images available."
+msgstr "Keine Discord-Forum-Bilder vorhanden."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_update_form.html:8
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_update_form.html:18
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_update_form.html:21
+msgid "Edit Discord forum image"
+msgstr "Discord-Forum-Bild bearbeiten"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_update_form.html:22
+msgid ""
+"Maintain the internal name and check the preview for the Discord forum "
+"thread in context."
+msgstr ""
+"Pflege die interne Bezeichnung und prüfe die Vorschau für den Discord-"
+"Forum-Thread direkt im Kontext."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_update_form.html:32
+msgid ""
+"Maintain the internal name of the Discord forum image and check the "
+"preview in context."
+msgstr ""
+"Pflege die interne Bezeichnung des Discord-Forum-Bilds und prüfe die "
+"Vorschau direkt im Kontext."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_update_form.html:40
+msgid "Internal name of the image for the selection in the Discord tab."
+msgstr "Interne Bezeichnung des Bilds für die Auswahl im Discord-Tab."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:19
+msgid ""
+"Browser push and Discord direct messages for all tournaments of this "
+"party."
+msgstr "Browser-Push und Discord-Privatnachrichten für alle Turniere dieser Party."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:21
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:32
+msgid "Browser push"
+msgstr "Browser-Push"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:21
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:22
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:8
+msgid "on"
+msgstr "an"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:21
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:22
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:8
+msgid "off"
+msgstr "aus"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:22
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:47
+msgid "Discord direct messages"
+msgstr "Discord-Privatnachrichten"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:33
+msgid ""
+"If enabled, players can subscribe to browser notifications for their "
+"tournaments and matches."
+msgstr ""
+"Wenn eingeschaltet, können Spieler Browser-Benachrichtigungen für ihre "
+"Turniere und Matches abonnieren."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:37
+msgid "Turns browser push on or off for all tournaments of this party."
+msgstr "Schaltet Browser-Push für alle Turniere dieser Party ein oder aus."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:48
+msgid ""
+"Credentials of the Discord bot for the whole party. Which tournaments "
+"send messages is set in the tournament under “Notifications”."
+msgstr ""
+"Zugangsdaten des Discord-Bots für die ganze Party. Welche Turniere "
+"Nachrichten verschicken, stellst du im Turnier unter „Benachrichtigungen“"
+" ein."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:52
+msgid "Turns Discord direct messages on or off for this party."
+msgstr "Schaltet Discord-Privatnachrichten für diese Party ein oder aus."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:54
+msgid "Discord application ID of the bot."
+msgstr "Discord Application ID des Bots."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:55
+msgid "Leave empty to keep the stored token."
+msgstr "Leer lassen, um das gespeicherte Token zu behalten."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:55
+#, python-format
+msgid "Stored: %(token)s"
+msgstr "Gespeichert: %(token)s"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:55
+msgid "No token stored yet."
+msgstr "Noch kein Token gespeichert."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:58
+msgid ""
+"Preselected as the direct message events of tournaments without a "
+"selection of their own. Direct messages stay off until they are enabled "
+"in the tournament."
+msgstr ""
+"Vorauswahl der DM-Events für Turniere ohne eigene Auswahl. Discord-DMs "
+"bleiben aus, bis sie im Turnier aktiviert werden."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:61
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:25
+msgid "Save Discord settings"
+msgstr "Discord speichern"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:62
+msgid "Send test message to me"
+msgstr "Testnachricht an mich senden"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:71
+msgid "Coverage per tournament"
+msgstr "Abdeckung pro Turnier"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:72
+msgid ""
+"How many involved players per tournament have at least one active browser"
+" subscription."
+msgstr ""
+"Wie viele beteiligte Spieler pro Turnier mindestens ein aktives Browser-"
+"Abo haben."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:81
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:64
+msgid "Active browser subscriptions"
+msgstr "Aktive Browser-Abos"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:95
+msgid "No tournaments available."
+msgstr "Keine Turniere vorhanden."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:4
+msgid "Discord notifications"
+msgstr "Discord-Benachrichtigungen"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:5
+msgid ""
+"Forum thread, tournament updates and Discord direct messages for this "
+"tournament."
+msgstr ""
+"Forum-Thread, Turnier-Updates und Discord-Privatbenachrichtigungen für "
+"dieses Turnier."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:8
+msgid "Discord direct messages for the party"
+msgstr "Discord-Privatnachrichten für die Party"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:8
+msgid "Forum thread"
+msgstr "Forum-Thread"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:8
+msgid "none yet"
+msgstr "noch keiner"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:10
+msgid ""
+"Automatically creates a Discord forum thread for this tournament and "
+"posts tournament updates there."
+msgstr ""
+"Erstellt für dieses Turnier automatisch einen Discord-Forum-Thread und "
+"postet dort Turnier-Updates."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:12
+msgid ""
+"Discord forum channel ID in which the bot automatically creates the "
+"tournament thread."
+msgstr ""
+"Discord-Forum-Channel-ID, in dem der Bot den Turnier-Thread automatisch "
+"anlegt."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:13
+msgid ""
+"Large Discord image for the opening post of the tournament thread. The "
+"regular tournament logo is deliberately not used."
+msgstr ""
+"Großes Discord-Bild für den Startpost des Turnier-Threads. Das normale "
+"Turnierlogo wird bewusst nicht verwendet."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:14
+msgid ""
+"Comma-separated list of tag IDs that are applied automatically when the "
+"Discord forum thread is created."
+msgstr ""
+"Kommagetrennte Liste von Tag-IDs, die beim Erstellen des Discord-Forum-"
+"Threads automatisch gesetzt werden."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:15
+msgid ""
+"Select the tournament events that should additionally be posted to the "
+"Discord forum thread. Without a selection, the Discord forum cannot be "
+"enabled."
+msgstr ""
+"Wähle die Turnier-Events aus, die zusätzlich in den Discord-Forum-Thread "
+"gepostet werden sollen. Ohne Auswahl lässt sich das Discord-Forum nicht "
+"aktivieren."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:18
+msgid ""
+"Enables Discord direct messages for this tournament. The technical bot "
+"configuration is maintained party-wide on the notifications page."
+msgstr ""
+"Aktiviert Discord-Privatbenachrichtigungen für dieses Turnier. Die "
+"technische Bot-Konfiguration wird party-weit auf der Notifications-Seite "
+"gepflegt."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:19
+msgid ""
+"Select the events that should be sent as Discord direct messages for this"
+" tournament. Without a selection, Discord direct messages cannot be "
+"enabled."
+msgstr ""
+"Wähle die Events aus, die für dieses Turnier per Discord-DM verschickt "
+"werden sollen. Ohne Auswahl lässt sich Discord-DM nicht aktivieren."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:21
+msgid ""
+"Discord direct messages are disabled globally for this party. Enable them"
+" under Tournaments › Notifications."
+msgstr ""
+"Discord-DM ist für diese Party global ausgeschaltet. Einschalten unter "
+"Turniere › Benachrichtigungen."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:5
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:14
+#: byceps/services/user_message/blueprints/site/templates/site/user_message/create_form.html:6
+#: byceps/services/user_message/blueprints/site/templates/site/user_message/create_form.html:10
+#: byceps/services/user_profile/blueprints/site/templates/site/user_profile/_contact.html:8
+msgid "Send message"
+msgstr "Mitteilung senden"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:6
+msgid ""
+"Sends a browser notification to active participants of this tournament "
+"with an enabled browser subscription, and posts the message to the "
+"Discord forum thread if the forum event “Manual tournament announcement” "
+"is selected."
+msgstr ""
+"Sendet eine Browser-Benachrichtigung an aktive Teilnehmer dieses Turniers"
+" mit aktivierter Browser-Subscription und postet die Nachricht im "
+"Discord-Forum-Thread, wenn das Forum-Ereignis „Manuelle "
+"Turnierankündigung“ ausgewählt ist."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:10
+msgid ""
+"Short and clear. Used as the title of the browser notification and of the"
+" forum post."
+msgstr "Kurz und klar. Titel der Browser-Benachrichtigung und des Forum-Posts."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:11
+msgid "The actual message text of the browser notification and of the forum post."
+msgstr ""
+"Der eigentliche Nachrichtentext der Browser-Benachrichtigung und des "
+"Forum-Posts."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:12
+msgid ""
+"Optional. Relative target URL within the site that is opened when the "
+"notification is clicked. Leave empty for the tournament page."
+msgstr ""
+"Optional. Relative Ziel-URL innerhalb der Seite, die beim Klick auf die "
+"Benachrichtigung geöffnet wird. Leer lassen für die Turnierseite."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:22
+msgid "Browser notifications"
+msgstr "Browser-Benachrichtigungen"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:23
+msgid "Users opt in globally. This tab only shows the state for this tournament."
+msgstr ""
+"Die User-Aktivierung ist global. Dieses Tab zeigt nur den Zustand für "
+"dieses Turnier."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:29
+msgid "inactive"
+msgstr "inaktiv"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:32
+msgid "Active participants"
+msgstr "Aktive Teilnehmer"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:36
+msgid "With browser subscription"
+msgstr "Mit Browser-Abo"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:42
+msgid ""
+"Active globally. Involved users see the opt-in on the tournament overview"
+" page and then automatically receive tournament and match notifications."
+msgstr ""
+"Global aktiv. Beteiligte User sehen den Opt-in auf der "
+"Turnierübersichtsseite und erhalten danach automatisch Turnier- und "
+"Match-Notifications."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:44
+msgid ""
+"Disabled globally. Users currently see no opt-in for browser "
+"notifications."
+msgstr ""
+"Global deaktiviert. User sehen derzeit keinen Opt-in für Browser-"
+"Notifications."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:48
+msgid "Global settings"
+msgstr "Globale Einstellungen"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:54
+msgid "Recipient status"
+msgstr "Empfängerstatus"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:55
+msgid ""
+"Shows all active tournament users and whether at least one active "
+"subscription is currently stored for their browser."
+msgstr ""
+"Zeigt alle aktiven Turnier-User und ob für ihren Browser aktuell "
+"mindestens eine aktive Subscription hinterlegt ist."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:59
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:95
+msgid "Show list"
+msgstr "Liste anzeigen"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:73
+#, python-format
+msgid "%(count)s active"
+msgstr "%(count)s aktiv"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:84
+msgid "No active tournament users found."
+msgstr "Keine aktiven Turnier-User gefunden."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:90
+msgid "Latest delivery attempts"
+msgstr "Letzte Auslieferungsversuche"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:91
+msgid ""
+"The latest entries of the browser push queue for this tournament. Shows "
+"at a glance whether an entry is pending, failed, sent or dead_letter."
+msgstr ""
+"Die letzten Einträge aus der Browser-Push-Queue für dieses Turnier. Hier "
+"siehst du direkt, ob etwas pending, failed, sent oder dead_letter ist."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:99
+msgid "Timestamp"
+msgstr "Zeitpunkt"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:103
+msgid "Attempts"
+msgstr "Versuche"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:104
+msgid "Next attempt"
+msgstr "Nächster Versuch"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:134
+msgid "No browser push delivery attempts yet."
+msgstr "Noch keine Browser-Push-Auslieferungsversuche vorhanden."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/wizard/_details_extension.html:4
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/wizard/_review_extension.html:4
+msgid "Discord forum"
+msgstr "Discord-Forum"
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/wizard/_details_extension.html:5
+msgid ""
+"Optional: Create the Discord forum thread right when creating the "
+"tournament. The thread is set up immediately afterwards."
+msgstr ""
+"Optional: Lege den Discord-Forum-Thread direkt beim Erstellen des "
+"Turniers an. Der Thread wird nach dem Anlegen sofort eingerichtet."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/wizard/_details_extension.html:10
+msgid ""
+"Automatically creates a Discord forum thread for this tournament right "
+"after its creation."
+msgstr ""
+"Erstellt direkt nach dem Anlegen automatisch einen Discord-Forum-Thread "
+"für dieses Turnier."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/wizard/_details_extension.html:13
+msgid "Discord forum channel ID in which the bot creates the tournament thread."
+msgstr "Discord-Forum-Channel-ID, in dem der Bot den Turnier-Thread anlegt."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/wizard/_details_extension.html:14
+msgid "Large Discord image for the opening post of the tournament thread."
+msgstr "Großes Discord-Bild für den Startpost des Turnier-Threads."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/wizard/_details_extension.html:15
+msgid ""
+"Comma-separated list of tag IDs that are applied when the Discord forum "
+"thread is created."
+msgstr ""
+"Kommagetrennte Liste von Tag-IDs, die beim Erstellen des Discord-Forum-"
+"Threads gesetzt werden."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/wizard/_details_extension.html:16
+msgid ""
+"Select the tournament events that should additionally be posted to the "
+"Discord forum thread."
+msgstr ""
+"Wähle die Turnier-Events aus, die zusätzlich in den Discord-Forum-Thread "
+"gepostet werden sollen."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/wizard/_review_extension.html:5
+msgid ""
+"Optional Discord forum configuration for starting the tournament thread "
+"right away."
+msgstr ""
+"Optionale Discord-Forum-Konfiguration für den direkten Start des Turnier-"
+"Threads."
+
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/wizard/_review_extension.html:29
+msgid "Forum tag IDs"
+msgstr "Forum-Tag-IDs"
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:114
+msgid "This browser does not support push notifications."
+msgstr "Dieser Browser unterstützt keine Push-Benachrichtigungen."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:123
+msgid "Browser notifications are blocked in the browser."
+msgstr "Browser-Benachrichtigungen sind im Browser blockiert."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:137
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:177
+msgid "Browser notifications are active in this browser."
+msgstr "Browser-Benachrichtigungen sind auf diesem Browser aktiv."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:142
+msgid ""
+"This browser is registered locally but could not be synchronized with the"
+" server."
+msgstr ""
+"Dieser Browser ist lokal registriert, konnte aber nicht mit dem Server "
+"synchronisiert werden."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:152
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:158
+msgid ""
+"Browser notifications are only active in other browsers or on other "
+"devices."
+msgstr ""
+"Browser-Benachrichtigungen sind nur auf anderen Browsern oder Geräten "
+"aktiv."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:153
+msgid "This browser has no active notification subscription yet."
+msgstr "Dieser Browser hat noch keine aktive Benachrichtigungs-Subscription."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:159
+msgid "Browser notifications are not enabled yet."
+msgstr "Browser-Benachrichtigungen sind noch nicht aktiviert."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:185
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:193
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:218
+msgid ""
+"Browser notifications are disabled for this browser. The browser "
+"permission remains granted."
+msgstr ""
+"Browser-Benachrichtigungen sind für diesen Browser deaktiviert. Die "
+"Browser-Berechtigung bleibt erlaubt."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:236
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:308
+msgid "Discord notifications are active."
+msgstr "Discord-Benachrichtigungen sind aktiv."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:260
+msgid "Browser notifications were not allowed."
+msgstr "Browser-Benachrichtigungen wurden nicht erlaubt."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:267
+msgid "Browser notifications could not be enabled."
+msgstr "Browser-Benachrichtigungen konnten nicht aktiviert werden."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:276
+msgid "Browser notifications could not be disabled."
+msgstr "Browser-Benachrichtigungen konnten nicht deaktiviert werden."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:286
+msgid "Please connect your Discord account before enabling Discord notifications."
+msgstr ""
+"Bitte verbinde zuerst deinen Discord-Account, bevor du Discord-"
+"Benachrichtigungen aktivierst."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:288
+msgid ""
+"No Discord notifications are currently available for your current "
+"tournament participations."
+msgstr ""
+"Für deine aktuellen Turnierbeteiligungen sind derzeit keine Discord-"
+"Benachrichtigungen verfügbar."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:290
+msgid "Discord notifications could not be enabled."
+msgstr "Discord-Benachrichtigungen konnten nicht aktiviert werden."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:300
+msgid "Discord notifications could not be disabled."
+msgstr "Discord-Benachrichtigungen konnten nicht deaktiviert werden."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:310
+msgid "Discord notifications are not enabled yet."
+msgstr "Discord-Benachrichtigungen sind noch nicht aktiviert."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_scripts.html:311
+msgid "Discord account is not connected yet."
+msgstr "Discord-Account ist noch nicht verbunden."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_top.html:25
+msgid ""
+"Receive important updates about your tournaments and matches once you are"
+" involved."
+msgstr ""
+"Erhalte wichtige Updates zu deinen Turnieren und Matches, sobald du "
+"beteiligt bist."
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_top.html:30
+msgid "Enable Discord"
+msgstr "Discord aktivieren"
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_top.html:33
+msgid "Disable Discord"
+msgstr "Discord deaktivieren"
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_top.html:36
+msgid "Enable browser"
+msgstr "Browser aktivieren"
+
+#: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_top.html:39
+msgid "Disable browser"
+msgstr "Browser deaktivieren"
 
 #: byceps/services/tourney/announcing.py:48
 #, python-format
@@ -17990,12 +19242,6 @@ msgstr "Bei Fragen kontaktiere uns bitte per E-Mail an: %(email_address)s"
 #, python-format
 msgid "Your message to %(screen_name)s has been sent."
 msgstr "Deine Nachricht an %(screen_name)s wurde versendet."
-
-#: byceps/services/user_message/blueprints/site/templates/site/user_message/create_form.html:6
-#: byceps/services/user_message/blueprints/site/templates/site/user_message/create_form.html:10
-#: byceps/services/user_profile/blueprints/site/templates/site/user_profile/_contact.html:8
-msgid "Send message"
-msgstr "Mitteilung senden"
 
 #: byceps/services/user_message/blueprints/site/templates/site/user_message/create_form.html:12
 msgid "You can send a message to the person using this form."

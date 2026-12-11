@@ -1,0 +1,136 @@
+  {%- if g.user.has_permission('tournament.manage') %}
+  <section class="box tournament-admin-form-section mb">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h2 class="tournament-admin-form-section-title">{{ _('Send message') }}</h2>
+        <p class="tournament-admin-form-section-text">{{ _('Sends a browser notification to active participants of this tournament with an enabled browser subscription, and posts the message to the Discord forum thread if the forum event “Manual tournament announcement” is selected.') }}</p>
+      </div>
+    </div>
+    <form action="{{ url_for('.tournament_notification_send', party_id=party.id, tournament_id=tournament.id) }}" method="post" class="tournament-admin-form-shell">
+      {{ render_admin_field(notification_send_form.title, _('Short and clear. Used as the title of the browser notification and of the forum post.')) }}
+      {{ render_admin_field(notification_send_form.body, _('The actual message text of the browser notification and of the forum post.'), class='tournament-admin-compact-textarea') }}
+      {{ render_admin_field(notification_send_form.target_url, _('Optional. Relative target URL within the site that is opened when the notification is clicked. Leave empty for the tournament page.')) }}
+      <div class="tournament-admin-form-actions">
+        <button type="submit" class="button color-primary">{{ _('Send message') }}</button>
+      </div>
+    </form>
+  </section>
+  {%- endif %}
+  <section class="box tournament-admin-form-section mb">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h2 class="tournament-admin-form-section-title">{{ _('Browser notifications') }}</h2>
+        <p class="tournament-admin-form-section-text">{{ _('Users opt in globally. This tab only shows the state for this tournament.') }}</p>
+      </div>
+    </div>
+    <div class="tournament-admin-page-hero-summary mb">
+      <div class="tournament-admin-page-hero-item">
+        <span class="tournament-admin-page-hero-label">{{ _('Global') }}</span>
+        <strong>{{ _('active') if browser_push_config.enabled else _('inactive') }}</strong>
+      </div>
+      <div class="tournament-admin-page-hero-item">
+        <span class="tournament-admin-page-hero-label">{{ _('Active participants') }}</span>
+        <strong>{{ active_participant_count }}</strong>
+      </div>
+      <div class="tournament-admin-page-hero-item">
+        <span class="tournament-admin-page-hero-label">{{ _('With browser subscription') }}</span>
+        <strong>{{ browser_push_subscribed_participant_count }}</strong>
+      </div>
+    </div>
+    <div class="tournament-admin-form-callout mb">
+      {%- if browser_push_config.enabled %}
+      {{ _('Active globally. Involved users see the opt-in on the tournament overview page and then automatically receive tournament and match notifications.') }}
+      {%- else %}
+      {{ _('Disabled globally. Users currently see no opt-in for browser notifications.') }}
+      {%- endif %}
+    </div>
+    <div class="tournament-admin-form-actions">
+      <a class="button is-outlined" href="{{ url_for('.notifications_index', party_id=party.id) }}">{{ _('Global settings') }}</a>
+    </div>
+  </section>
+  <section class="box tournament-admin-form-section mb">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h2 class="tournament-admin-form-section-title">{{ _('Recipient status') }}</h2>
+        <p class="tournament-admin-form-section-text">{{ _('Shows all active tournament users and whether at least one active subscription is currently stored for their browser.') }}</p>
+      </div>
+    </div>
+    {%- if browser_push_recipient_rows %}
+    <details><summary>{{ _('Show list') }} ({{ browser_push_recipient_rows|length }})</summary>
+    <table class="itemlist is-vcentered is-wide">
+      <thead>
+        <tr>
+          <th>{{ _('User') }}</th>
+          <th>{{ _('Active browser subscriptions') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {%- for row in browser_push_recipient_rows %}
+        <tr>
+          <td><strong>{{ row.screen_name }}</strong></td>
+          <td>
+            {%- if row.subscription_count > 0 %}
+            {{ render_tag(_('%(count)s active', count=row.subscription_count), class='color-success') }}
+            {%- else %}
+            {{ render_tag(_('missing'), class='color-disabled') }}
+            {%- endif %}
+          </td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+    </details>
+    {%- else %}
+    <div class="tournament-admin-form-callout">{{ _('No active tournament users found.') }}</div>
+    {%- endif %}
+  </section>
+  <section class="box tournament-admin-form-section mb">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h2 class="tournament-admin-form-section-title">{{ _('Latest delivery attempts') }}</h2>
+        <p class="tournament-admin-form-section-text">{{ _('The latest entries of the browser push queue for this tournament. Shows at a glance whether an entry is pending, failed, sent or dead_letter.') }}</p>
+      </div>
+    </div>
+    {%- if browser_push_outbox_entries %}
+    <details><summary>{{ _('Show list') }} ({{ browser_push_outbox_entries|length }})</summary>
+    <table class="itemlist is-vcentered is-wide">
+      <thead>
+        <tr>
+          <th>{{ _('Timestamp') }}</th>
+          <th>{{ _('User') }}</th>
+          <th>{{ _('Type') }}</th>
+          <th>{{ _('Status') }}</th>
+          <th>{{ _('Attempts') }}</th>
+          <th>{{ _('Next attempt') }}</th>
+          <th>{{ _('Error') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {%- for entry in browser_push_outbox_entries %}
+        {%- set outbox_user = browser_push_outbox_users_by_id.get(entry.user_id) if entry.user_id else none %}
+        <tr>
+          <td>{{ entry.created_at|tournament_datetime }}</td>
+          <td>{{ outbox_user.screen_name if outbox_user else entry.user_id }}</td>
+          <td>
+            <strong>{{ entry.kind }}</strong>
+            {%- if entry.title %}
+            <div class="dimmed">{{ entry.title }}</div>
+            {%- endif %}
+          </td>
+          <td>
+            <span class="tournament-admin-delivery-status-badge status-{{ entry.status }}">
+              {{ entry.status|replace('_', ' ') }}
+            </span>
+          </td>
+          <td>{{ entry.attempt_count }}</td>
+          <td>{{ entry.next_attempt_at|tournament_datetime }}</td>
+          <td>{{ entry.last_error|fallback('-') }}</td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+    </details>
+    {%- else %}
+    <div class="tournament-admin-form-callout">{{ _('No browser push delivery attempts yet.') }}</div>
+    {%- endif %}
+  </section>
