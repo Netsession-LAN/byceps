@@ -1,0 +1,54 @@
+  <div class="row row--space-between block">
+    <h2 class="title">{{ _('Matches') }}</h2>
+    <span class="dimmed">{{ matches|length }}</span>
+  </div>
+
+  {%- if matches_by_stage %}
+  {%- include 'admin/tournament/view/_matches_filter.html' %}
+  {%- for stage_group in matches_by_stage %}
+  {%- set stage_item = stage_group.stage %}
+  <div class="box mb" data-match-group>
+    <div class="row row--space-between block">
+      <h3 class="title">{{ stage_item.name if stage_item else _('Without stage') }}</h3>
+      <span class="dimmed">{{ stage_group.matches|length }} {{ ngettext('match', 'matches', stage_group.matches|length) }}</span>
+    </div>
+    <table class="itemlist is-vcentered is-wide">
+    <thead>
+      <tr>
+        <th>{{ _('Match') }}</th>
+        <th>{{ _('Status') }}</th>
+        <th>{{ _('Scheduled for') }}</th>
+        <th>{{ _('Participants') }}</th>
+        <th>{{ _('Actions') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {%- for match in stage_group.matches %}
+      {%- set slots = slots_by_match_id.get(match.id, []) %}
+      {%- set names = namespace(text='') %}{% for slot in slots if participants_by_id.get(slot.participant_id) %}{% set names.text = names.text ~ ' ' ~ participants_by_id.get(slot.participant_id).name %}{% endfor %}
+      <tr data-match-row data-state="{{ match.state.value }}" data-stage="{{ match.stage_id }}" data-search="{{ (match_labels_by_id.get(match.id, '') ~ names.text)|lower }}">
+        <td>
+          <a href="{{ url_for('.match_view', party_id=party.id, tournament_id=tournament.id, match_id=match.id, return_to='matches') }}" class="disguised">
+            <strong>{{ match_labels_by_id.get(match.id, _('Match') ~ ' #' ~ match.match_no|string) }}</strong>
+          </a>
+        </td>
+        <td><span class="tag {{ match.state|tournament_status_class }}">{{ match.state|tournament_label }}</span></td>
+        <td>{{ match.scheduled_at|tournament_datetime }}</td>
+        <td>
+          {%- for slot in slots %}
+            {%- set participant = participants_by_id.get(slot.participant_id) if slot.participant_id else none %}
+            {{ participant.name if participant else (_('Bye') if match.state.value == 'completed' else _('open')) }}{% if not loop.last %} vs {% endif %}
+          {%- endfor %}
+        </td>
+        <td>
+          <a href="{{ url_for('.match_view', party_id=party.id, tournament_id=tournament.id, match_id=match.id, return_to='matches') }}" class="button is-compact is-outlined">{{ _('Edit') }}</a>
+        </td>
+      </tr>
+    {%- endfor %}
+    </tbody>
+    </table>
+  </div>
+  {%- endfor %}
+  {%- else %}
+  <div class="box no-data-message mb">{{ _('No matches exist.') }}</div>
+  {%- endif %}

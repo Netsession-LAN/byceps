@@ -1,0 +1,138 @@
+﻿{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_field_macros.html' import render_check_field, render_field %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Tournaments'), tournament.title, _('Stage builder'), _('Preliminary round')] %}
+
+{% block before_body %}
+  {{ render_backlink(url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages'), _('Back to stages')) }}
+  {{ super() }}
+{% endblock %}
+
+{% block body %}
+  {% set is_ffa_builder = tournament.mode.value == 'ffa' %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': tournament.title, 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='overview')},
+      {'label': _('Stages'), 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages')},
+      {'label': _('Stage builder'), 'url': none},
+    ],
+    tournament.title,
+    _('Stage builder'),
+    _('Step 2 of 4: Define whether and how a preliminary round is added beforehand if needed.') if not is_ffa_builder else _('Step 2 of 4: Define whether an FFA preliminary round should be played before the main stage.'),
+    '2/4',
+    'status-draft',
+    [
+      {'label': _('Formats'), 'value': _('Round Robin Groups or Swiss') if not is_ffa_builder else _('FFA Single Elimination or FlatOut 2')},
+    ]
+  ) }}
+  {% include 'admin/tournament/stage_builder/_steps.html' %}
+
+  <form action="{{ url_for('.stage_builder_wizard_preliminary_submit', party_id=party.id, tournament_id=tournament.id) }}" method="post" data-tournament-stage-builder-preliminary-form>
+    <div class="tournament-admin-form-shell">
+      <section class="box tournament-admin-form-section">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <h2 class="tournament-admin-form-section-title">{{ _('Preliminary round') }}</h2>
+            <p class="tournament-admin-form-section-text">
+              {%- if not is_ffa_builder -%}
+              {{ _('Round robin groups qualify evenly per group, Swiss via the overall standings into the main stage.') }}
+              {%- else -%}
+              {{ _('The FFA preliminary round first reduces the ready participants to the chosen target size of the main stage. Afterwards, exactly that many participants qualify for the main stage.') }}
+              {%- endif -%}
+            </p>
+          </div>
+        </div>
+
+        <div class="tournament-admin-form-grid">
+          {{ render_check_field(form.use_preliminary, _('If disabled, the stage builder plans only the main stage.') if not is_ffa_builder else _('If disabled, the FFA tournament starts directly with the main stage.')) }}
+          <div data-preliminary-field>
+            {{ render_field(form.preliminary_type, _('Choose the preliminary round format that is to be built later from the ready participants.') if not is_ffa_builder else _('For FFA, this defines the stage family of the preliminary round. The heat size stays identical to the main stage.')) }}
+          </div>
+          {%- if not is_ffa_builder %}
+          <div data-round-robin-field>
+            {{ render_field(form.round_robin_builder_mode, _('Default: as close as possible to common esports formats. Use the expert option only if you deliberately want to deviate from this default.')) }}
+          </div>
+          <div data-round-robin-expert-field>
+            {{ render_field(form.round_robin_group_count, _('Expert option: Define the group count directly. The qualification per group is calculated automatically from it.')) }}
+          </div>
+          <div data-swiss-field>
+            {{ render_field(form.swiss_threshold, _('Only for Swiss preliminary rounds. 2/3/4 means: that many wins qualify, that many losses eliminate. The round count is derived automatically.')) }}
+          </div>
+          {%- endif %}
+        </div>
+        {%- if is_ffa_builder %}
+        <div class="tournament-admin-inline-note-body">
+          <div>{{ _('The target size of the main stage comes from step 1. Exactly this number qualifies from the preliminary round.') }}</div>
+          <div>{{ _('For FlatOut 2, the "top 3 per heat" rule also stays active in the preliminary round.') }}</div>
+        </div>
+        {%- endif %}
+      </section>
+    </div>
+
+    <div class="tournament-admin-form-actions">
+      <a href="{{ url_for('.stage_builder_wizard_main', party_id=party.id, tournament_id=tournament.id) }}" class="button is-outlined">{{ _('Back') }}</a>
+      <button type="submit" class="button color-primary">{{ _('Next') }}</button>
+    </div>
+  </form>
+
+  <script>
+    (() => {
+      const form = document.querySelector('[data-tournament-stage-builder-preliminary-form]');
+      if (!form) {
+        return;
+      }
+
+      const usePreliminaryField = form.querySelector('input[name="use_preliminary"]');
+      const preliminaryTypeField = form.querySelector('select[name="preliminary_type"]');
+      const roundRobinModeField = form.querySelector('select[name="round_robin_builder_mode"]');
+      const preliminaryFields = Array.from(form.querySelectorAll('[data-preliminary-field]'));
+      const roundRobinFields = Array.from(form.querySelectorAll('[data-round-robin-field]'));
+      const roundRobinExpertFields = Array.from(form.querySelectorAll('[data-round-robin-expert-field]'));
+      const swissFields = Array.from(form.querySelectorAll('[data-swiss-field]'));
+
+      const updateVisibility = () => {
+        const usePreliminary = !!usePreliminaryField?.checked;
+        preliminaryFields.forEach((element) => {
+          element.style.display = usePreliminary ? '' : 'none';
+          element.querySelectorAll('input, select, textarea').forEach((field) => {
+            field.disabled = !usePreliminary;
+          });
+        });
+
+        const useRoundRobin = usePreliminary && preliminaryTypeField?.value === 'round_robin_groups';
+        roundRobinFields.forEach((element) => {
+          element.style.display = useRoundRobin ? '' : 'none';
+          element.querySelectorAll('input, select, textarea').forEach((field) => {
+            field.disabled = !useRoundRobin;
+          });
+        });
+
+        const useRoundRobinExpert = useRoundRobin && roundRobinModeField?.value === 'manual_group_count';
+        roundRobinExpertFields.forEach((element) => {
+          element.style.display = useRoundRobinExpert ? '' : 'none';
+          element.querySelectorAll('input, select, textarea').forEach((field) => {
+            field.disabled = !useRoundRobinExpert;
+          });
+        });
+
+        const useSwiss = usePreliminary && preliminaryTypeField?.value === 'swiss';
+        swissFields.forEach((element) => {
+          element.style.display = useSwiss ? '' : 'none';
+          element.querySelectorAll('input, select, textarea').forEach((field) => {
+            field.disabled = !useSwiss;
+          });
+        });
+      };
+
+      usePreliminaryField?.addEventListener('change', updateVisibility);
+      preliminaryTypeField?.addEventListener('change', updateVisibility);
+      roundRobinModeField?.addEventListener('change', updateVisibility);
+      updateVisibility();
+    })();
+  </script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_field_macros.html' import render_check_field, render_field %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Create tournament'), _('Times')] %}
+
+{% block before_body %}
+  {{ render_backlink(url_for('.index', party_id=party.id), _('Tournaments')) }}
+  {{ super() }}
+{% endblock %}
+
+{% block body %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': _('Create tournament'), 'url': none},
+      {'label': _('Times'), 'url': none},
+    ],
+    party.title,
+    _('Create tournament'),
+    _('Step 3 of 4: Define registration, start time, roster lock and check-in.'),
+    '3/4',
+    'status-draft',
+    [
+    ]
+  ) }}
+  {% include 'admin/tournament/wizard/_steps.html' %}
+
+  <form action="{{ url_for('.create_wizard_schedule_submit', party_id=party.id) }}" method="post">
+    <div class="tournament-admin-form-shell">
+      <section class="box tournament-admin-form-section">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <h2 class="tournament-admin-form-section-title">{{ _('Times') }}</h2>
+            <p class="tournament-admin-form-section-text">{{ _('These values control when registration, roster changes and check-in are possible.') }}</p>
+          </div>
+        </div>
+
+        <div class="tournament-admin-form-grid">
+          {{ render_field(form.starts_at, _('Planned tournament start. Used for display and scheduling.')) }}
+          {{ render_check_field(form.visible_on_site, _('If active, the tournament is visible and directly accessible in the user UI. If disabled, it is completely hidden from regular users.')) }}
+          {{ render_check_field(form.registration_open, _('If active, eligible users can register.')) }}
+          {{ render_field(form.registration_deadline, _('New registrations are allowed until this point in time.')) }}
+          {{ render_field(form.roster_lock_at, _('From this point on, players can no longer change team rosters. The captain can still withdraw the whole team.')) }}
+          {{ render_field(form.checkin_open_at, _('Start of the check-in window. Checking in is possible only from then on.')) }}
+          {{ render_field(form.checkin_close_at, _('End of the check-in window. Afterwards an admin decides about missing check-ins.')) }}
+        </div>
+      </section>
+    </div>
+
+    <div class="tournament-admin-form-actions">
+      <a href="{{ url_for('.create_wizard_details', party_id=party.id) }}" class="button is-outlined">{{ _('Back') }}</a>
+      <button type="submit" class="button color-primary">{{ _('Next') }}</button>
+    </div>
+  </form>
+{% endblock %}

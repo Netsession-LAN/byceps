@@ -1,0 +1,271 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'macros/forms.html' import form_datalist %}
+{% from 'admin/tournament/_field_macros.html' import render_admin_multiselect, render_field as render_admin_field, render_check_field as render_admin_check_field %}
+{% from 'macros/icons.html' import render_icon %}
+{% from 'macros/misc.html' import render_tag %}
+{% set current_page_party = party %}
+{% set coin_names = tournament_coin_names(party.id) %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Tournaments'), tournament.title] %}
+{% set tournament_icons_url = url_for('tournament_admin.static', filename='style/tournament_icons.svg') %}
+
+{% block head %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('tournament_admin.static', filename='style/tournament.css', v=tournament_asset_version) }}">
+  <style>
+    .tournament-admin-overview .box {
+      padding: 0.7rem 0.9rem;
+    }
+
+    .tournament-admin-overview .data-label {
+      margin-bottom: 0.25rem;
+    }
+
+    .tournament-admin-overview .data-value {
+      line-height: 1.25;
+    }
+
+    .tournament-overview-logo-card {
+      min-width: 8.5rem;
+      text-align: center;
+    }
+
+    .tournament-overview-logo-card img {
+      border-radius: 8px;
+      max-height: 70px;
+      max-width: 120px;
+    }
+
+    .tournament-overview-results-table td,
+    .tournament-overview-results-table th {
+      vertical-align: middle;
+    }
+
+    .tournament-overview-results-score {
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .tournament-admin-prize-table td,
+    .tournament-admin-prize-table th {
+      vertical-align: top;
+    }
+
+    .tournament-admin-prize-label {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tournament-admin-prize-body {
+      max-width: 48rem;
+      line-height: 1.4;
+      white-space: pre-line;
+    }
+
+    .tournament-admin-stage-bracket-view {
+      --bg: #eceff3;
+      --panel: #f4f6f8;
+      --fg: #1f2a3a;
+      --line: #9aa6b2;
+    }
+
+    .tournament-admin-stage-bracket-view .tournament-bracket-match-label,
+    .tournament-admin-stage-bracket-view .tournament-bracket-match-state {
+      background: var(--bg);
+      border-radius: 4px;
+    }
+
+    .tournament-admin-stage-bracket-view .tournament-bracket-match-meta,
+    .tournament-admin-stage-bracket-view .tournament-bracket-match-label,
+    .tournament-admin-stage-bracket-view .tournament-bracket-match-state {
+      pointer-events: none;
+    }
+
+    .tournament-admin-stage-bracket-view .tournament-bracket-match-card:hover,
+    .tournament-admin-stage-bracket-view .tournament-bracket-match-card:focus-visible {
+      border-color: #333333;
+      box-shadow: none;
+    }
+
+    .tournament-admin-stage-bracket-view .tournament-bracket-round-title,
+    .tournament-admin-stage-bracket-view .tournament-bracket-round-meta {
+      color: color-mix(in srgb, var(--fg), #ffffff 14%);
+      opacity: 1;
+    }
+
+    .tournament-admin-stage-bracket-view .tournament-bracket-round-head {
+      background: color-mix(in srgb, var(--panel), var(--fg) 16%);
+    }
+
+    .tournament-admin-stage-bracket-view.is-expanded {
+      background: var(--bg);
+    }
+
+    .tournament-admin-stage-bracket-view.is-expanded .tournament-bracket {
+      background: var(--bg);
+    }
+
+    body.tournament-bracket-expanded .page-header,
+    body.tournament-bracket-expanded .page-header-nav,
+    body.tournament-bracket-expanded .page-footer {
+      display: none;
+    }
+
+    .tournament-admin-stages-table tr.tournament-admin-stage-row--builder-container > td {
+      background: #f5f7fb;
+      border-bottom: 1px solid #dbe3ec;
+      border-top: 1px solid #dbe3ec;
+    }
+
+    .tournament-admin-stages-table tr.tournament-admin-stage-row--builder-child > td {
+      background: #fbfcfe;
+    }
+
+    .tournament-admin-stages-table tr.tournament-admin-stage-row--builder-child td:nth-child(2) {
+      padding-left: 2rem;
+      position: relative;
+    }
+
+    .tournament-admin-stages-table tr.tournament-admin-stage-row--builder-child td:nth-child(2)::before {
+      background: #d9e1ea;
+      border-radius: 999px;
+      bottom: 0.55rem;
+      content: '';
+      left: 0.9rem;
+      position: absolute;
+      top: 0.55rem;
+      width: 3px;
+    }
+  </style>
+{% endblock %}
+
+{% block before_body %}
+  {{ render_backlink(url_for('.index', party_id=party.id), _('Tournaments')) }}
+  {{ super() }}
+{% endblock %}
+
+{% block body %}
+  <div class="tournament-admin-page-toolbar block">
+    <p class="dimmed mb tournament-admin-breadcrumbs">
+      <a href="{{ url_for('.index', party_id=party.id) }}">{{ _('Tournaments') }}</a>
+      <span>&rsaquo;</span>
+      <span>{{ tournament.title }}</span>
+    </p>
+
+    {%- if current_subtab == 'overview' and g.user.has_permission('tournament.manage') %}
+    <div class="tournament-admin-form-actions tournament-admin-page-hero-action-group">
+      <a class="button is-outlined" href="{{ url_for('.update_form', party_id=party.id, tournament_id=tournament.id) }}">{{ render_icon('edit') }} <span>{{ _('Edit') }}</span></a>
+      {%- if tournament.status.value == 'draft' %}
+      <form action="{{ url_for('.publish', party_id=party.id, tournament_id=tournament.id) }}" method="post">
+        <button type="submit" class="button color-primary">{{ _('Go live') }}</button>
+      </form>
+      <form
+        action="{{ url_for('.cancel', party_id=party.id, tournament_id=tournament.id) }}"
+        method="post"
+        onsubmit="return confirm({{ _('Cancel the tournament? All participants get their %(coins)s back. This cannot be undone.', **coin_names)|tojson|forceescape }});"
+      >
+        <button type="submit" class="button is-outlined color-danger">{{ _('Cancel tournament') }}</button>
+      </form>
+      {%- elif tournament.status.value == 'live' %}
+      <form action="{{ url_for('.unpublish', party_id=party.id, tournament_id=tournament.id) }}" method="post">
+        <button type="submit" class="button">{{ _('Back to draft') }}</button>
+      </form>
+      {%- set unfinished = matches|selectattr('state.value', 'in', ['ready', 'in_progress', 'pending_confirmation', 'needs_admin_review', 'disputed'])|list|length %}{#- as tournament_closing.OPEN_MATCH_STATES #}
+      <form action="{{ url_for('.close', party_id=party.id, tournament_id=tournament.id) }}" method="post" data-confirm-message="{{ _('Complete the tournament? Afterwards, players can no longer report results. Admins can still correct results.') }}">
+        <button type="submit" class="button"{% if unfinished %} disabled title="{{ ngettext('%(num)s match still open.', '%(num)s matches still open.', unfinished) }}"{% endif %}>{{ _('Complete') }}</button>
+      </form>
+      <form
+        action="{{ url_for('.cancel', party_id=party.id, tournament_id=tournament.id) }}"
+        method="post"
+        onsubmit="return confirm({{ _('Cancel the tournament? All participants get their %(coins)s back. This cannot be undone.', **coin_names)|tojson|forceescape }});"
+      >
+        <button type="submit" class="button is-outlined color-danger">{{ _('Cancel tournament') }}</button>
+      </form>
+      {%- endif %}
+      {%- if tournament.status.name in ('draft', 'canceled') %}<form
+        action="{{ url_for('.delete', party_id=party.id, tournament_id=tournament.id) }}"
+        method="post"
+        onsubmit="return confirm({{ _('Delete the tournament permanently? Stages, participants, matches and results will be lost.')|tojson|forceescape }});"
+      >
+        <button type="submit" class="button is-outlined color-danger">{{ _('Delete') }}</button>
+      </form>{%- endif %}
+    </div>
+    {%- endif %}
+  </div>
+
+  <section class="box tournament-admin-page-hero block">
+    <div class="tournament-admin-page-hero-header">
+      <div class="tournament-admin-page-hero-title-block">
+        <div class="tournament-admin-page-hero-eyebrow">{{ party.title }}</div>
+        <h1 class="title">{{ tournament.title }}</h1>
+        {%- if tournament.subtitle %}
+        <p class="tournament-admin-page-hero-text">{{ tournament.subtitle }}</p>
+        {%- endif %}
+      </div>
+
+      <div class="tournament-admin-page-hero-actions">
+        <span class="tag {{ tournament.status|tournament_status_class }}">{{ tournament.status|tournament_label }}</span>
+      </div>
+    </div>
+
+    <div class="tournament-admin-page-hero-summary">
+      <div class="tournament-admin-page-hero-item">
+        <span class="tournament-admin-page-hero-label">{{ _('Category') }}</span>
+        <strong>{{ category.title if category else '-' }}</strong>
+      </div>
+      <div class="tournament-admin-page-hero-item">
+        <span class="tournament-admin-page-hero-label">{{ _('Participants') }}</span>
+        <strong>
+          {{ active_participant_count }}
+          {%- if tournament.participant_limit %}
+            / {{ tournament.participant_limit }}
+          {%- endif %}
+        </strong>
+      </div>
+      <div class="tournament-admin-page-hero-item">
+        <span class="tournament-admin-page-hero-label">{{ _('Start') }}</span>
+        <strong>{{ tournament.starts_at|tournament_datetime }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <ol class="tabs mb">
+    <li>{% if current_subtab == 'overview' %}<span class="tabs-tab tabs-tab--current">{{ _('Overview') }}</span>{% else %}<a class="tabs-tab" href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='overview') }}">{{ _('Overview') }}</a>{% endif %}</li>
+    <li>{% if current_subtab == 'participants' %}<span class="tabs-tab tabs-tab--current">{{ _('Participants') }} ({{ active_participant_count }})</span>{% else %}<a class="tabs-tab" href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='participants') }}">{{ _('Participants') }} ({{ active_participant_count }})</a>{% endif %}</li>
+    <li>{% if current_subtab == 'stages' %}<span class="tabs-tab tabs-tab--current">{{ _('Stages') }}</span>{% else %}<a class="tabs-tab" href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages') }}">{{ _('Stages') }}</a>{% endif %}</li>
+    <li>{% if current_subtab == 'matches' %}<span class="tabs-tab tabs-tab--current">{{ _('Matches') }} ({{ matches|length }})</span>{% else %}<a class="tabs-tab" href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='matches') }}">{{ _('Matches') }} ({{ matches|length }})</a>{% endif %}</li>
+    <li>{% if current_subtab == 'prizes' %}<span class="tabs-tab tabs-tab--current">{{ _('Prizes') }}</span>{% else %}<a class="tabs-tab" href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='prizes') }}">{{ _('Prizes') }}</a>{% endif %}</li>
+    {%- include 'admin/tournament/view/_extension_tab_links.html' ignore missing %}
+  </ol>
+
+  {%- if current_subtab == 'overview' %}
+  {%- include 'admin/tournament/view/_tab_overview.html' %}
+  {%- endif %}
+
+  {%- if current_subtab == 'stages' %}
+  {%- include 'admin/tournament/view/_tab_stages.html' %}
+  {%- endif %}
+  {%- if current_subtab == 'participants' %}
+  {%- include 'admin/tournament/view/_tab_participants.html' %}
+  {%- endif %}
+  {%- if current_subtab == 'matches' %}
+  {%- include 'admin/tournament/view/_tab_matches.html' %}
+  {%- endif %}
+  {%- if current_subtab == 'prizes' %}
+  {%- include 'admin/tournament/view/_tab_prizes.html' %}
+  {%- endif %}
+  {%- include 'admin/tournament/view/_extension_tabs.html' ignore missing %}
+
+  <script src="{{ url_for('tournament_admin.assets.static', filename='bracket_canvas_cards.js', v=tournament_asset_version) }}"></script>
+  <script src="{{ url_for('tournament_admin.assets.static', filename='bracket_canvas_connections.js', v=tournament_asset_version) }}"></script>
+  <script src="{{ url_for('tournament_admin.assets.static', filename='bracket_canvas_positions.js', v=tournament_asset_version) }}"></script>
+  <script src="{{ url_for('tournament_admin.assets.static', filename='bracket_canvas_layout.js', v=tournament_asset_version) }}"></script>
+  <script src="{{ url_for('tournament_admin.assets.static', filename='bracket_canvas.js', v=tournament_asset_version) }}"></script>
+  <script src="{{ url_for('tournament_admin.assets.static', filename='bracket.js', v=tournament_asset_version) }}"></script>
+
+  {%- include 'admin/tournament/view/_script_swiss_boards.html' %}
+
+{% endblock %}

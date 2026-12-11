@@ -1,0 +1,219 @@
+{% extends 'layout/admin/base.html' %}
+{% from 'macros/admin.html' import render_main_tabs %}
+{% set current_page = 'tournament_admin' %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('tournament_admin.static', filename='style/tournament.css', v=tournament_asset_version) }}">
+  <link rel="stylesheet" href="{{ url_for('tournament_admin.static', filename='style/admin_patterns.css', v=tournament_asset_version) }}">
+{% endblock %}
+
+{% block before_body %}
+  {%- if not hide_main_tabs|default(false) %}
+  {%- with party = current_page_party %}
+{{
+  render_main_tabs(
+    tournament_add_extension_nav_items(Navigation()
+      .add_item(
+        url_for('tournament_admin.index', party_id=party.id),
+        _('Tournaments'),
+        id='tournaments',
+        required_permission='tournament.view')
+      .add_item(
+        url_for('tournament_admin.category_index', party_id=party.id),
+        _('Categories'),
+        id='categories',
+        required_permission='tournament.view')
+      .add_item(
+        url_for('tournament_admin.tournament_logo_index', party_id=party.id),
+        _('Logos'),
+        id='logos',
+        required_permission='tournament.view')
+      .add_item(
+        url_for('tournament_admin.rule_template_index', party_id=party.id),
+        _('Rules'),
+        id='rules',
+        required_permission='tournament.view')
+      .add_item(
+        url_for('tournament_admin.timetable', party_id=party.id),
+        _('Timetable'),
+        id='timetable',
+        required_permission='tournament.view'), party.id)
+      .add_item(
+        url_for('tournament_admin.coins_index', party_id=party.id),
+        tournament_coin_names(party.id).coins_title,
+        id='coins',
+        required_permission='tournament.view')
+    , current_tab
+  )
+}}
+  {%- endwith %}
+  {%- endif %}
+{%- endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script>
+    (() => {
+      const helpDetails = Array.from(document.querySelectorAll('.tournament-admin-help'));
+      if (helpDetails.length === 0) {
+        return;
+      }
+
+      const closeOtherHelpDetails = (currentDetail) => {
+        helpDetails.forEach((detail) => {
+          if (detail !== currentDetail) {
+            detail.removeAttribute('open');
+          }
+        });
+      };
+
+      document.addEventListener(
+        'toggle',
+        (event) => {
+          const detail = event.target;
+          if (
+            !(detail instanceof HTMLDetailsElement) ||
+            !detail.classList.contains('tournament-admin-help')
+          ) {
+            return;
+          }
+
+          if (detail.open) {
+            closeOtherHelpDetails(detail);
+          }
+        },
+        true
+      );
+
+      document.addEventListener('click', (event) => {
+        helpDetails.forEach((detail) => {
+          if (!detail.open || detail.contains(event.target)) {
+            return;
+          }
+
+          detail.removeAttribute('open');
+        });
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') {
+          return;
+        }
+
+        helpDetails.forEach((detail) => detail.removeAttribute('open'));
+      });
+    })();
+
+    (() => {
+      document
+        .querySelectorAll('textarea.tournament-admin-compact-textarea')
+        .forEach((textarea) => {
+          textarea.style.height = '40px';
+        });
+    })();
+
+    (() => {
+      const defaultMessage = {{ _('Are you sure you want to perform this action?')|tojson }};
+      const actionMessages = [
+        {
+          pattern: /\/publish$/,
+          message: {{ _('Are you sure you want to put this tournament live?')|tojson }},
+        },
+        {
+          pattern: /\/unpublish$/,
+          message: {{ _('Are you sure you want to set this tournament back to draft?')|tojson }},
+        },
+        {
+          pattern: /\/close$/,
+          message: {{ _('Are you sure you want to close this tournament?')|tojson }},
+        },
+        {
+          pattern: /\/cancel$/,
+          message: {{ _('Are you sure you want to cancel this tournament?')|tojson }},
+        },
+        {
+          pattern: /\/delete$/,
+          message: {{ _('Are you sure you want to delete this entry?')|tojson }},
+        },
+        {
+          pattern: /\/disqualify$/,
+          message: {{ _('Are you sure you want to disqualify this participant?')|tojson }},
+        },
+        {
+          pattern: /\/walkover$/,
+          message: {{ _('Are you sure you want to apply this walkover?')|tojson }},
+        },
+        {
+          pattern: /\/remove$/,
+          message: {{ _('Are you sure you want to remove this entry?')|tojson }},
+        },
+        {
+          pattern: /\/delete-result$/,
+          message: {{ _('Are you sure you want to delete this result?')|tojson }},
+        },
+      ];
+
+      const hasInlineConfirmation = (form) => {
+        const onsubmit = form.getAttribute('onsubmit') || '';
+        return onsubmit.includes('confirm(');
+      };
+
+      const getConfirmationMessage = (form) => {
+        if (form.dataset.confirmMessage) {
+          return form.dataset.confirmMessage;
+        }
+
+        const action = form.getAttribute('action') || '';
+        const matchedRule = actionMessages.find((rule) =>
+          rule.pattern.test(action)
+        );
+        if (matchedRule) {
+          return matchedRule.message;
+        }
+
+        const dangerButton = form.querySelector(
+          'button.color-danger, input.color-danger'
+        );
+        if (dangerButton) {
+          return defaultMessage;
+        }
+
+        return null;
+      };
+
+      document.addEventListener(
+        'submit',
+        (event) => {
+          const form = event.target;
+          if (!(form instanceof HTMLFormElement)) {
+            return;
+          }
+
+          if (hasInlineConfirmation(form)) {
+            return;
+          }
+
+          const message = getConfirmationMessage(form);
+          if (!message) {
+            return;
+          }
+
+          if (!window.confirm(message)) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        },
+        true
+      );
+
+      // lock the buttons of a submitted form against double submits
+      document.addEventListener('submit', (event) => {
+        if (event.defaultPrevented) {
+          return;
+        }
+        const buttons = event.target.querySelectorAll('button[type=submit], input[type=submit]');
+        setTimeout(() => buttons.forEach((button) => { button.disabled = true; }), 0);
+      });
+    })();
+  </script>
+{% endblock %}

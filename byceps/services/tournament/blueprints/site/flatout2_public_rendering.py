@@ -1,0 +1,210 @@
+"""
+byceps.services.tournament.blueprints.site.flatout2_public_rendering
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+:Copyright: 2025-2026 Kevin Lehmann
+:License: Revised BSD (see `LICENSE` file for details)
+"""
+
+from __future__ import annotations
+
+from flask_babel import gettext
+
+from .bracket_helpers import collect_source_match_ids
+from .flatout2_public_match_parts import (
+    _build_flatout2_match_participants,
+    _find_host_participant_name,
+    get_flatout2_round_races_for_stage_round,
+)
+from .flatout2_round_helpers import (
+    get_flatout2_expected_round_summaries,
+    merge_flatout2_missing_bracket_rounds,
+    merge_flatout2_missing_match_rounds,
+)
+from .match_render_data import FfaBracketRenderData, MatchRenderData
+from .presentation_helpers import _build_round_time_range_label
+from .round_based_public_rendering import _get_score_display
+from .stage_render_grouping import group_matches_by_round
+
+
+def _build_round_titles_by_round_no(stage) -> dict[int, str]:
+    return {
+        int(summary['round_no']): str(summary['display_title'])
+        for summary in get_flatout2_expected_round_summaries(stage)
+    }
+
+
+def _build_default_match_label(match) -> str:
+    return f'{gettext("Match")} #{match.match_no}'
+
+
+def _has_winner(result) -> bool:
+    return result is not None and result.winner_slot is not None
+
+
+def _build_flatout2_match_row(
+    stage, round_no, match, data: MatchRenderData
+) -> dict:
+    current_host_participant_id = get_flatout2_host_participant_id(match)
+    slots = sorted(
+        data.slots_by_match_id.get(match.id, []),
+        key=lambda slot: slot.slot_no,
+    )
+    result = data.results_by_match_id.get(match.id)
+    participants = _build_flatout2_match_participants(
+        slots, result, data, current_host_participant_id
+    )
+    return {
+        'match': match,
+        'match_label': data.match_labels_by_id.get(
+            match.id,
+            _build_default_match_label(match),
+        ),
+        'participants': participants,
+        'score_display': _get_score_display(result),
+        'has_result': _has_winner(result),
+        'is_struck': match.id in data.skipped_match_ids,
+        'show_kills': False,
+        'host_participant_id': current_host_participant_id,
+        'host_name': _find_host_participant_name(participants),
+        'round_races': get_flatout2_round_races_for_stage_round(
+            stage,
+            round_no,
+        ),
+    }
+
+
+def _build_stage_section(stage, rounds) -> dict:
+    return {
+        'key': str(stage.id),
+        'title': stage.name if stage is not None else None,
+        'presentation': 'ffa',
+        'rounds': rounds,
+    }
+
+
+def build_flatout2_match_section(stage, stage_matches, data: MatchRenderData):
+    grouped_rounds = group_matches_by_round(stage_matches)
+    round_titles_by_round_no = _build_round_titles_by_round_no(stage)
+
+    rounds = []
+    for round_data in grouped_rounds:
+        matches_in_round = sorted(
+            round_data['matches'],
+            key=lambda match: match.match_no,
+        )
+        rows = [
+            _build_flatout2_match_row(
+                stage, round_data['round_no'], match, data
+            )
+            for match in matches_in_round
+        ]
+
+        rounds.append(
+            {
+                'round_no': round_data['round_no'],
+                'display_round_no': round_data['round_no'],
+                'display_title': round_titles_by_round_no.get(
+                    round_data['round_no']
+                ),
+                'time_range_label': _build_round_time_range_label(
+                    matches_in_round,
+                    data.stage_duration_minutes_by_id,
+                ),
+                'rows': rows,
+            }
+        )
+
+    return _build_stage_section(
+        stage, merge_flatout2_missing_match_rounds(stage, rounds)
+    )
+
+
+def _is_host_slot_participant(slot, current_host_participant_id: str) -> bool:
+    return (
+        getattr(slot, 'participant', None) is not None
+        and str(slot.participant.id) == current_host_participant_id
+    )
+
+
+def _find_host_slot_participant_name(
+    slots, current_host_participant_id: str
+) -> str | None:
+    return next(
+        (
+            getattr(slot.participant, 'name', None)
+            for slot in slots
+            if _is_host_slot_participant(slot, current_host_participant_id)
+        ),
+        None,
+    )
+
+
+def _build_flatout2_bracket_item(
+    index: int, match, data: FfaBracketRenderData
+) -> dict:
+    slots = sorted(
+        data.slots_by_match_id.get(match.id, []),
+        key=lambda slot: slot.slot_no,
+    )
+    result = data.results_by_match_id.get(match.id)
+    current_host_participant_id = get_flatout2_host_participant_id(match)
+    source_match_ids = collect_source_match_ids(
+        slots, data.source_match_id_by_slot_id
+    )
+
+    return {
+        'match': match,
+        'match_label': data.match_labels_by_id.get(
+            match.id,
+            _build_default_match_label(match),
+        ),
+        'participant_count': len(
+            [slot for slot in slots if slot.participant_id is not None]
+        ),
+        'slot_capacity': len(slots),
+        'source_match_ids': source_match_ids,
+        'has_result': _has_winner(result),
+        'score_display': _get_score_display(result),
+        'round_match_index': index,
+        'host_name': _find_host_slot_participant_name(
+            slots, current_host_participant_id
+        ),
+    }
+
+
+def build_flatout2_bracket_section(
+    stage, stage_matches, data: FfaBracketRenderData
+):
+    grouped_rounds = group_matches_by_round(stage_matches)
+    round_titles_by_round_no = _build_round_titles_by_round_no(stage)
+
+    rounds = []
+    for round_data in grouped_rounds:
+        items = [
+            _build_flatout2_bracket_item(index, match, data)
+            for index, match in enumerate(
+                sorted(round_data['matches'], key=lambda item: item.match_no)
+            )
+        ]
+
+        rounds.append(
+            {
+                'round_no': round_data['round_no'],
+                'display_round_no': round_data.get(
+                    'display_round_no', round_data['round_no']
+                ),
+                'display_title': round_titles_by_round_no.get(
+                    round_data['round_no']
+                ),
+                'matches': items,
+            }
+        )
+
+    return _build_stage_section(
+        stage, merge_flatout2_missing_bracket_rounds(stage, rounds)
+    )
+
+
+def get_flatout2_host_participant_id(match) -> str:
+    return str((match.settings or {}).get('host_participant_id') or '').strip()

@@ -1,0 +1,188 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'admin/tournament/_field_macros.html' import render_field, render_check_field %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% from 'macros/forms.html' import form_datalist %}
+{% set current_page_party = party %}
+{% set current_tab = 'coins' %}
+{% set coin_names = tournament_coin_names(party.id) %}
+{% set page_title = [coin_names.coins_title, _('Tournaments')] %}
+
+{% block body %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': coin_names.coins_title, 'url': none},
+    ],
+    party.title,
+    coin_names.coins_title,
+    _('Global %(coin)s settings, ticket category values and manual corrections per user.', **coin_names),
+    _('Active') if settings.enabled else _('Off'),
+    'status-live' if settings.enabled else 'status-closed',
+    [
+      {'label': _('Starting balance per ticket'), 'value': settings.default_coin_amount},
+      {'label': _('Ticket categories with their own value'), 'value': category_amounts_by_id|length},
+    ]
+  ) }}
+
+  <div class="tournament-admin-form-shell">
+    <section class="box tournament-admin-form-section">
+      <div class="tournament-admin-form-section-head">
+        <div>
+          <h2 class="tournament-admin-form-section-title">{{ _('Basic rules') }}</h2>
+          <p class="tournament-admin-form-section-text">{{ _('Enables %(coins)s globally and defines how many %(coins)s a ticket grants by default. Category values override the default. Multiple tickets do not stack.', **coin_names) }}</p>
+        </div>
+      </div>
+
+      <form action="{{ url_for('.coins_update', party_id=party.id) }}" method="post">
+        {{ render_check_field(settings_form.enabled, _('If disabled, %(coins)s are invisible to admins and players and are not checked on registration.', **coin_names), label=_('%(coins_title)s enabled', **coin_names)) }}
+        <div class="tournament-admin-form-grid mt">
+          {{ render_field(settings_form.default_coin_amount, _('Applies to every ticket whose category has no value of its own below.')) }}
+          {{ render_field(settings_form.coin_name_singular, _('Name of one coin as players see it, e.g. "token". Leave both names empty to use the default name.'), maxlength=40) }}
+          {{ render_field(settings_form.coin_name_plural, _('Name of several coins as players see it, e.g. "tokens". Leave both names empty to use the default name.'), maxlength=40) }}
+        </div>
+
+        <div class="tournament-admin-coin-category-list">
+          {%- for category in ticket_categories %}
+          <div class="tournament-admin-coin-category-row">
+            <div class="tournament-admin-coin-category-main">
+              <strong>{{ category.title }}</strong>
+              <small class="dimmed">{{ _('Ticket category') }}</small>
+            </div>
+            <label class="tournament-admin-coin-category-input">
+              <span>{{ coin_names.coins_title }}</span>
+              <input
+                type="number"
+                min="0"
+                class="form-control tournament-admin-number-input"
+                name="category_coin_{{ category.id }}"
+                value="{{ category_amounts_by_id.get(category.id, settings.default_coin_amount) }}"
+              >
+            </label>
+          </div>
+          {%- else %}
+          <p class="dimmed">{{ _('No ticket categories exist.') }}</p>
+          {%- endfor %}
+        </div>
+
+        <div class="tournament-admin-form-actions mt">
+          <button type="submit" class="button color-primary">{{ _('Save') }}</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="box tournament-admin-form-section">
+      <div class="tournament-admin-form-section-head">
+        <div>
+          <h2 class="tournament-admin-form-section-title">{{ _('Correction for user') }}</h2>
+          <p class="tournament-admin-form-section-text">{{ _('Search for a user and correct their %(coin)s account manually. The basis from tickets remains separate.', **coin_names) }}</p>
+        </div>
+      </div>
+
+      <form action="{{ url_for('.coins_index', party_id=party.id) }}" method="get" class="tournament-admin-coin-search-form">
+        <div class="tournament-admin-form-grid">
+          <div class="form-control-block">
+            <div class="tournament-admin-field-head">
+              <label class="form-label tournament-admin-form-label" for="screen_name">{{ _('Search user') }}</label>
+            </div>
+            <input
+              type="text"
+              id="screen_name"
+              name="screen_name"
+              list="tournament-admin-coin-screen-names"
+              class="form-control"
+              value="{{ searched_screen_name }}"
+              placeholder="{{ _('Enter screen name') }}" aria-label="{{ _('Enter screen name') }}"
+            >
+          </div>
+        </div>
+        <div class="tournament-admin-form-actions tournament-admin-coin-search-actions">
+          <button type="submit" class="button">{{ _('Search') }}</button>
+        </div>
+      </form>
+      {{ form_datalist('tournament-admin-coin-screen-names', suggested_screen_names) }}
+
+      {%- if searched_screen_name and selected_user is none %}
+      <p class="dimmed">{{ _('No matching user found.') }}</p>
+      {%- endif %}
+
+      {%- if selected_user and selected_user_balance %}
+      <div class="tournament-admin-coin-user-panel">
+        <div class="tournament-admin-coin-user-summary">
+          <div class="tournament-admin-coin-user-main">
+            <strong>{{ selected_user.screen_name }}</strong>
+            <small class="dimmed">{{ selected_user.id }}</small>
+          </div>
+          <div class="tournament-admin-coin-balance-grid">
+            <div>
+              <span class="data-label">{{ _('Ticket basis') }}</span>
+              <strong>{{ selected_user_balance.ticket_coin_amount }}</strong>
+            </div>
+            <div>
+              <span class="data-label">{{ _('Manual') }}</span>
+              <strong>{{ selected_user_balance.manual_adjustment_amount }}</strong>
+            </div>
+            <div>
+              <span class="data-label">{{ _('Tournaments') }}</span>
+              <strong>{{ selected_user_balance.registration_delta_amount }}</strong>
+            </div>
+            <div>
+              <span class="data-label">{{ _('Available') }}</span>
+              <strong>{{ selected_user_balance.available_coins }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <form action="{{ url_for('.coins_adjust', party_id=party.id) }}" method="post" class="tournament-admin-coin-adjust-form">
+          <input type="hidden" name="screen_name" value="{{ selected_user.screen_name }}">
+          <div class="tournament-admin-form-grid tournament-admin-coin-adjust-grid">
+            {{ render_field(adjustment_form.plus_amount, _('Credit %(coins)s manually. Use only one of the two fields.', **coin_names), label=_('Plus %(coins)s', **coin_names)) }}
+            {{ render_field(adjustment_form.minus_amount, _('Deduct %(coins)s manually. Use only one of the two fields.', **coin_names), label=_('Minus %(coins)s', **coin_names)) }}
+            {{ render_field(adjustment_form.note, _('Optional short reason for the manual correction.')) }}
+          </div>
+          <div class="tournament-admin-form-actions tournament-admin-coin-adjust-actions">
+            <button type="submit" class="button color-primary">{{ _('Adjust %(coins)s', **coin_names) }}</button>
+          </div>
+        </form>
+
+        {%- if recent_coin_entries %}
+        <div class="tournament-admin-coin-ledger">
+          <h3>{{ _('Recent transactions') }}</h3>
+          <div class="tournament-admin-table-wrap">
+            <table class="itemlist is-vcentered is-wide tournament-admin-coin-ledger-table">
+              <thead>
+                <tr>
+                  <th>{{ _('Time') }}</th>
+                  <th>{{ _('Kind') }}</th>
+                  <th>{{ _('Amount') }}</th>
+                  <th>{{ _('Remark') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {%- for entry in recent_coin_entries %}
+                <tr>
+                  <td>{{ entry.created_at|tournament_datetime }}</td>
+                  <td>
+                    {%- if entry.kind.value == 'admin_adjustment' -%}
+                      {{ _('Manual correction') }}
+                    {%- elif entry.kind.value == 'tournament_registration_charge' -%}
+                      {{ _('Tournament registration') }}
+                    {%- elif entry.kind.value == 'tournament_registration_refund' -%}
+                      {{ _('Refund') }}
+                    {%- else -%}
+                      {{ entry.kind|tournament_label }}
+                    {%- endif -%}
+                  </td>
+                  <td class="tournament-admin-coin-ledger-amount">{{ '%+d'|format(entry.amount_delta) }}</td>
+                  <td>{{ entry.note if entry.note else '-' }}</td>
+                </tr>
+                {%- endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {%- endif %}
+      </div>
+      {%- endif %}
+    </section>
+  </div>
+{% endblock %}
