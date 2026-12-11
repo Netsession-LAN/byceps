@@ -1,0 +1,14 @@
+      <div class="box column-cell--grow">
+        <div class="data-label">{{ _('Tickets are issued') }}</div>
+        <div class="data-value">
+          {%- with issued_on_order = product.type_params.get('issue_tickets_on_order') %}
+          {{ _('when the order is placed') if issued_on_order else _('when the order is paid') }}
+          {%- if g.user.has_permission('shop_product.administrate') %}
+          <form action="{{ url_for('.update_ticket_issuance', product_id=product.id) }}" method="post" class="mt">
+            <label class="form-check-label"><input type="checkbox" name="issue_tickets_on_order" value="y"{% if issued_on_order %} checked{% endif %}> <span>{{ _('Issue tickets as soon as the order is placed') }}</span></label>
+            <div class="mt"><button type="submit" class="button is-compact">{{ _('Save') }}</button></div>
+          </form>
+          {%- endif %}
+          {%- endwith %}
+        </div>
+      </div>

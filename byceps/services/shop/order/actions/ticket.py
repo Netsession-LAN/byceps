@@ -29,7 +29,10 @@ from byceps.services.shop.order.models.order import (
     OrderID,
     PaidOrder,
 )
-from byceps.services.shop.product import product_service
+from byceps.services.shop.product import (
+    product_service,
+    product_ticket_issuance_service,
+)
 from byceps.services.ticketing import (
     ticket_category_service,
     ticket_creation_service,
@@ -46,11 +49,46 @@ from byceps.services.user.models import User
 from byceps.util.result import Ok, Result
 
 
+# Marks a line item whose tickets have been issued when the order was
+# placed (rather than when it was paid).
+_ISSUED_ON_PLACEMENT_KEY = 'tickets_issued_on'
+_ISSUED_ON_PLACEMENT_VALUE = 'placement'
+
+
 def get_action_procedure() -> ActionProcedure:
     return ActionProcedure(
+        on_placement=on_placement,
         on_payment=on_payment,
+        on_cancellation_before_payment=on_cancellation_before_payment,
         on_cancellation_after_payment=on_cancellation_after_payment,
     )
+
+
+def on_placement(
+    order: Order,
+    line_item: LineItem,
+    initiator: User,
+    parameters: ActionParameters,
+) -> Result[None, OrderActionFailedError]:
+    """Create tickets if the product is set to issue them as soon as
+    the order is placed.
+    """
+    if parameters:
+        return Ok(None)
+
+    product = product_service.get_product(line_item.product_id)
+    if not product_ticket_issuance_service.are_tickets_issued_on_order(product):
+        return Ok(None)
+
+    ticket_category = ticket_category_service.get_category(
+        product.type_params['ticket_category_id']
+    )
+
+    _create_tickets(
+        order, line_item, ticket_category, initiator, on_placement=True
+    )
+
+    return Ok(None)
 
 
 def on_payment(
@@ -59,7 +97,12 @@ def on_payment(
     initiator: User,
     parameters: ActionParameters,
 ) -> Result[None, OrderActionFailedError]:
-    """Create tickets."""
+    """Create tickets (unless already issued when the order was
+    placed).
+    """
+    if not parameters and _were_tickets_issued_on_placement(line_item):
+        return Ok(None)
+
     if parameters:
         ticket_category_id = parameters['ticket_category_id']
     else:
@@ -69,6 +112,19 @@ def on_payment(
     ticket_category = ticket_category_service.get_category(ticket_category_id)
 
     _create_tickets(order, line_item, ticket_category, initiator)
+
+    return Ok(None)
+
+
+def on_cancellation_before_payment(
+    order: Order,
+    line_item: LineItem,
+    initiator: User,
+    parameters: ActionParameters,
+) -> Result[None, OrderActionFailedError]:
+    """Revoke the tickets issued when the order was placed."""
+    if not parameters and _were_tickets_issued_on_placement(line_item):
+        _revoke_tickets(order, line_item, initiator)
 
     return Ok(None)
 
@@ -85,11 +141,21 @@ def on_cancellation_after_payment(
     return Ok(None)
 
 
+def _were_tickets_issued_on_placement(line_item: LineItem) -> bool:
+    processing_result = line_item.processing_result or {}
+    return (
+        processing_result.get(_ISSUED_ON_PLACEMENT_KEY)
+        == _ISSUED_ON_PLACEMENT_VALUE
+    )
+
+
 def _create_tickets(
-    order: PaidOrder,
+    order: Order,
     line_item: LineItem,
     ticket_category: TicketCategory,
     initiator: User,
+    *,
+    on_placement: bool = False,
 ) -> None:
     """Create tickets."""
     owner = order.placed_by
@@ -109,6 +175,8 @@ def _create_tickets(
     data: dict[str, Any] = {
         'ticket_ids': list(sorted(str(ticket.id) for ticket in tickets))
     }
+    if on_placement:
+        data[_ISSUED_ON_PLACEMENT_KEY] = _ISSUED_ON_PLACEMENT_VALUE
     order_command_service.update_line_item_processing_result(line_item.id, data)
 
     tickets_sold_event = order_event_service.create_tickets_sold_event(
