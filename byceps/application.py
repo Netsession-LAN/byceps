@@ -180,8 +180,6 @@ def _assemble_configuration(
         'PERMANENT_SESSION_LIFETIME': timedelta(14),
         'SESSION_COOKIE_SAMESITE': 'Lax',
         'SESSION_COOKIE_SECURE': True,
-        # Limit incoming request content.
-        'MAX_CONTENT_LENGTH': 4000000,
     }
 
     data.update(convert_config(byceps_config))

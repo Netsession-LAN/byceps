@@ -22,6 +22,7 @@ from byceps.config.models import (
 def test_convert_config():
     expected = {
         'LOCALE': 'de',
+        'MAX_CONTENT_LENGTH': 10485760,
         'PROPAGATE_EXCEPTIONS': True,
         'REDIS_URL': 'redis://127.0.0.1:6379/0',
         'SECRET_KEY': '<RANDOM-BYTES>',
@@ -34,6 +35,7 @@ def test_convert_config():
     config = BycepsConfig(
         data_path=Path('./data'),
         locale='de',
+        max_content_length=10485760,
         propagate_exceptions=True,
         secret_key='<RANDOM-BYTES>',
         testing=True,

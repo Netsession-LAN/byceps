@@ -36,6 +36,7 @@ def test_parse_config():
             BycepsConfig(
                 data_path=Path('./data'),
                 locale='de',
+                max_content_length=10485760,
                 propagate_exceptions=True,
                 secret_key='<RANDOM-BYTES>',
                 testing=False,
@@ -126,6 +127,7 @@ def test_parse_config():
 
     toml = """\
     locale = "de"
+    max_content_length = 10485760
     propagate_exceptions = true
     secret_key = "<RANDOM-BYTES>"
     timezone = "Europe/Berlin"
@@ -208,6 +210,7 @@ def test_parse_config_defaults():
             BycepsConfig(
                 data_path=Path('./data'),
                 locale='en',
+                max_content_length=4_000_000,
                 propagate_exceptions=None,
                 secret_key='<RANDOM-BYTES>',
                 testing=False,
