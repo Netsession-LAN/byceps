@@ -1,0 +1,255 @@
+# Tests every feature branch of this fork on its own.
+#
+# The default branch `netsession` is upstream plus all feature branches.
+# Each feature branch must work alone on upstream, so every branch is
+# checked out and tested separately: is it based on the upstream commit
+# that `netsession` is built on, is its Python code formatted, and do the
+# tests pass (same steps as upstream's `test.yml`). Also checked: new
+# Python files carry the copyright header of their author, no original
+# copyright line is changed, and the German catalog is complete and
+# compiled with the Babel version that upstream compiled it with.
+
+name: Feature branches
+
+on:
+  push:
+    branches: [ netsession ]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * *'
+
+permissions:
+  contents: read
+
+env:
+  # Upstream commit that the feature branches and `netsession` are built
+  # on; update it together with the branches after an upstream update.
+  UPSTREAM_BASE: 28febcebff7f18c70eb7192612dbe48ccdda6e64
+  RUFF_VERSION: 0.17.6
+  # Babel version that compiled upstream's catalog (`Generated-By` of the
+  # `.po` at `UPSTREAM_BASE`); the same compiled catalog is only produced
+  # with the same version.
+  BABEL_VERSION: 2.18.0
+  COPYRIGHT_LINE: ':Copyright: 2025-2026 Kevin Lehmann'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres@sha256:52e6ffd11fddd081ae63880b635b2a61c14008c17fc98cdc7ce5472265516dd0
+        env:
+          POSTGRES_PASSWORD: password
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+      redis:
+        image: redis@sha256:1f073813b641755b70b0200da64131bbeeb4ec5b633ca67772229b49820caafa
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+
+    strategy:
+      fail-fast: false
+      matrix:
+        branch:
+          - turnstile
+          - steam
+          - origin-check
+          - upload-limit
+          - avatar-errors
+          - shop-purchase-approval
+          - shop-ticket-on-order
+          - metric-collectors
+          - tournament
+          - tournament-notifications
+          - profile-accounts
+          - fork-ci
+
+    steps:
+    - name: Check out the feature branch
+      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      with:
+        ref: ${{ matrix.branch }}
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Check that the branch is based on the upstream commit
+      run: git merge-base --is-ancestor "$UPSTREAM_BASE" HEAD
+
+    - name: Install uv and Python
+      uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+      with:
+        enable-cache: auto
+        cache-dependency-glob: "uv.lock"
+        python-version: "3.14"
+
+    - name: Check the formatting of the changed Python files
+      run: |
+        git diff -z --name-only --diff-filter=AMR "$UPSTREAM_BASE" HEAD -- '*.py' \
+          | xargs -0 --no-run-if-empty uvx "ruff@$RUFF_VERSION" format --check
+
+    - name: Check the copyright headers of the Python files
+      run: |
+        set -euo pipefail
+        failed=0
+        while IFS= read -r -d '' path; do
+          # Empty files (such as package markers) have no header.
+          [ -n "$(tr -d '[:space:]' < "$path")" ] || continue
+          lines="$(grep -c '^:Copyright: ' "$path" || true)"
+          if [ "$lines" != 1 ] || ! grep -qxF "$COPYRIGHT_LINE" "$path"; then
+            echo "::error file=$path::new file needs exactly the line '$COPYRIGHT_LINE'"
+            failed=1
+          fi
+        done < <(git diff -z --name-only --diff-filter=A "$UPSTREAM_BASE" HEAD -- '*.py')
+        changed="$(git diff -U0 --diff-filter=M "$UPSTREAM_BASE" HEAD -- '*.py' \
+          | grep -E '^[-+]:Copyright: ' || true)"
+        if [ -n "$changed" ]; then
+          echo "::error::an original copyright line is changed: $changed"
+          failed=1
+        fi
+        exit "$failed"
+
+    - name: Check the German catalog
+      run: |
+        set -euo pipefail
+        po=byceps/translations/de/LC_MESSAGES/messages.po
+        generated_by="$(git show "$UPSTREAM_BASE:$po" | grep -F 'Generated-By:')"
+        [[ "$generated_by" == *"Babel $BABEL_VERSION\n"* ]] \
+          || { echo "::error::upstream's catalog is not compiled with Babel $BABEL_VERSION"; exit 1; }
+        uv run --no-project --with "babel==$BABEL_VERSION" --with jinja2 python - "$po" <<'EOF'
+        import io, subprocess, sys
+        from babel.messages.mofile import write_mo
+        from babel.messages.pofile import read_po
+
+        po_path = sys.argv[1]
+        extraction = subprocess.run(
+            [
+                sys.executable, '-m', 'babel.messages.frontend', 'extract',
+                '-F', 'babel.cfg', '--keywords',
+                'lazy_gettext lazy_ngettext:1,2 lazy_pgettext:1c,2 lazy_npgettext:1c,2,3',
+                '-o', '/tmp/messages.pot', '.',
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if extraction.returncode:
+            sys.exit(extraction.stderr)
+        def key(message):
+            msgid = message.id if isinstance(message.id, str) else message.id[0]
+            return msgid, message.context
+        def translated(message):
+            text = message.string
+            return all(text) if isinstance(text, (list, tuple)) else bool(text)
+        template = {key(m) for m in read_po(open('/tmp/messages.pot', 'rb')) if m.id}
+        catalog = read_po(open(po_path, 'rb'))
+        entries = {key(m): m for m in catalog if m.id}
+        problems = [f'missing: {k[0]!r}' for k in template - entries.keys()]
+        problems += [f'unused: {k[0]!r}' for k in entries.keys() - template]
+        problems += [f'untranslated: {k[0]!r}' for k, m in entries.items() if not translated(m)]
+        problems += [f'fuzzy: {k[0]!r}' for k, m in entries.items() if m.fuzzy]
+        problems += [f'obsolete: {k!r}' for k in catalog.obsolete]
+        compiled = io.BytesIO()
+        write_mo(compiled, catalog)
+        if compiled.getvalue() != open(po_path[:-3] + '.mo', 'rb').read():
+            problems.append('the .mo differs from the compiled .po')
+        for problem in problems:
+            print(f'::error file={po_path}::{problem}')
+        sys.exit(bool(problems))
+        EOF
+
+    - name: Install project
+      run: uv sync --frozen --only-group test
+
+    - name: Test with pytest
+      env:
+        POSTGRES_HOST: localhost
+        POSTGRES_USER: postgres
+        POSTGRES_PASSWORD: password
+        POSTGRES_DB: postgres
+        PYTEST_ADDOPTS: "--color=yes"
+      run: uv run pytest tests
+
+  netsession:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check out netsession
+      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      with:
+        ref: netsession
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Check that netsession is upstream plus the feature branches
+      env:
+        BRANCHES: >-
+          turnstile steam origin-check upload-limit avatar-errors
+          shop-purchase-approval shop-ticket-on-order
+          metric-collectors tournament tournament-notifications
+          profile-accounts fork-ci
+        STACKS: >-
+          tournament:metric-collectors
+          tournament-notifications:tournament
+          profile-accounts:steam
+      run: |
+        set -euo pipefail
+        git fetch --quiet --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
+        git merge-base --is-ancestor "$UPSTREAM_BASE" HEAD
+        tips=()
+        for branch in $BRANCHES; do
+          git merge-base --is-ancestor "origin/$branch" HEAD \
+            || { echo "::error::netsession lacks $branch"; exit 1; }
+          tips+=("origin/$branch")
+        done
+        for stack in $STACKS; do
+          git merge-base --is-ancestor "origin/${stack#*:}" "origin/${stack%%:*}" \
+            || { echo "::error::${stack%%:*} does not build on ${stack#*:}"; exit 1; }
+        done
+        foreign="$(git rev-list --no-merges "$UPSTREAM_BASE..HEAD" --not "${tips[@]}")"
+        if [ -n "$foreign" ]; then
+          echo "::error::commits that come from no feature branch: $foreign"
+          exit 1
+        fi
+        # A merge commit may only change what its merge left in conflict.
+        for merge in $(git rev-list --merges "$UPSTREAM_BASE..HEAD"); do
+          conflicted="$(git merge-tree --write-tree --name-only --no-messages \
+            "$merge^1" "$merge^2" | tail -n +2 || true)"
+          for path in $(git show --remerge-diff --format= --name-only "$merge"); do
+            grep -qxF "$path" <<< "$conflicted" \
+              || { echo "::error::$merge changes $path beyond its conflicts"; exit 1; }
+          done
+        done
+        echo "netsession is upstream plus ${#tips[@]} feature branches"
+
+    - name: Check the conflict resolutions of the merges
+      run: |
+        set -euo pipefail
+        python3 -m pip install --quiet --user "babel==$BABEL_VERSION"
+        failed=0
+        for merge in $(git rev-list --merges "$UPSTREAM_BASE..HEAD"); do
+          conflicted="$(git merge-tree --write-tree --name-only --no-messages \
+            "$merge^1" "$merge^2" | tail -n +2 || true)"
+          for path in $conflicted; do
+            if [[ "$path" == *.mo ]]; then
+              git show "$merge:${path%.mo}.po" > /tmp/merged.po
+              git show "$merge:$path" > /tmp/merged.mo
+              python3 -c 'import io, sys; from babel.messages.mofile import write_mo; from babel.messages.pofile import read_po; out = io.BytesIO(); write_mo(out, read_po(open(sys.argv[1], "rb"))); sys.exit(out.getvalue() != open(sys.argv[2], "rb").read())' /tmp/merged.po /tmp/merged.mo \
+                || { echo "::error::$merge: $path differs from the compiled .po"; failed=1; }
+            elif git show "$merge:$path" | awk '/^(<<<<<<<|>>>>>>>|\|\|\|\|\|\|\|)( |$)/ || ($0 == "=======" && length(previous) != 7) { found = 1 } { previous = $0 } END { exit !found }'; then
+              echo "::error::$merge: $path has a conflict marker"
+              failed=1
+            fi
+          done
+        done
+        exit "$failed"
