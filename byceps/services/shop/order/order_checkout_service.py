@@ -26,11 +26,13 @@ from .events import ShopOrderPlacedEvent
 from .models.checkout import IncomingLineItem, IncomingOrder
 from .models.number import OrderNumber
 from .models.order import Order, Orderer
+from .order_checkout_approval import purchase_approval_required
 
 
 log = structlog.get_logger()
 
 
+@purchase_approval_required
 def place_order(
     storefront: Storefront,
     orderer: Orderer,

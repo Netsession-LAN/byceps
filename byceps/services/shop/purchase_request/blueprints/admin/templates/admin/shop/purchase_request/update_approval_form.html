@@ -1,0 +1,25 @@
+{% extends 'layout/admin/base.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'macros/forms.html' import form_buttons, form_field %}
+{% set current_page = 'shop_purchase_request_admin' %}
+{% set current_page_brand = brand %}
+{% set current_page_shop = shop %}
+{% set page_title = [_('Purchase requests'), product.name] %}
+
+{% block before_body %}
+{{ render_backlink(url_for('shop_purchase_request_admin.index', shop_id=shop.id), _('Purchase requests')) }}
+{%- endblock %}
+
+{% block body %}
+
+  <h1 class="title">{{ product.name }}</h1>
+
+  <form action="{{ url_for('.update_approval', product_id=product.id) }}" method="post">
+    <div class="box">
+      {{ form_field(form.notification_email_addresses, caption=_('One address per line. Without addresses, no notification is sent.'), style='height: 6rem;', autofocus='autofocus') }}
+    </div>
+
+    {{ form_buttons(_('Save')) }}
+  </form>
+
+{%- endblock %}

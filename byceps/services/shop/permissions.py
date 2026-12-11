@@ -39,3 +39,12 @@ register_permissions(
         ('view', lazy_gettext('View shop orders')),
     ],
 )
+
+
+register_permissions(
+    'shop_purchase_request',
+    [
+        ('decide', lazy_gettext('Decide on shop purchase requests')),
+        ('view', lazy_gettext('View shop purchase requests')),
+    ],
+)

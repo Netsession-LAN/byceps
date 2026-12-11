@@ -33,6 +33,12 @@
       required_permission='shop_order.view',
       icon='shop-order')
     .add_item(
+      url_for('shop_purchase_request_admin.index', shop_id=shop.id),
+      _('Purchase requests'),
+      id='shop_purchase_request_admin',
+      required_permission='shop_purchase_request.view',
+      icon='pending')
+    .add_item(
       url_for('shop_shipping_admin.view_for_shop', shop_id=shop.id),
       _('Shipping'),
       id='shop_shipping_admin',
