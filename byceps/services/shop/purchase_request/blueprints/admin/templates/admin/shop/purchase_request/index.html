@@ -58,9 +58,12 @@
         <td class="number">{{ summary.available }}</td>
         {%- if may_administrate_products %}
         <td>
-          <form action="{{ url_for('.approvals.remove_approval', product_id=summary.product.id) }}" method="post">
-            <button type="submit" class="button is-compact">{{ _('No approval required') }}</button>
-          </form>
+          <div class="button-row is-compact">
+            <a class="button is-compact" href="{{ url_for('.approvals.update_approval_form', product_id=summary.product.id) }}" title="{{ _('Email addresses to notify about new requests') }}">{{ render_icon('email') }} <span>{{ summary.approval.notification_email_addresses|length }}</span></a>
+            <form action="{{ url_for('.approvals.remove_approval', product_id=summary.product.id) }}" method="post">
+              <button type="submit" class="button is-compact">{{ _('No approval required') }}</button>
+            </form>
+          </div>
         </td>
         {%- endif %}
       </tr>

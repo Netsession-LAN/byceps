@@ -37,7 +37,10 @@ SHOP_ID = ShopID('acme-shop')
 SITE_ID = SiteID('acme-site')
 
 APPROVAL = PurchaseApproval(
-    product_id=PRODUCT_ID, shop_id=SHOP_ID, created_at=datetime(2026, 1, 1)
+    product_id=PRODUCT_ID,
+    shop_id=SHOP_ID,
+    created_at=datetime(2026, 1, 1),
+    notification_email_addresses=[],
 )
 
 DETAILS = PurchaseRequestDetails(

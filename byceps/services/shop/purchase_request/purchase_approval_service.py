@@ -22,11 +22,14 @@ from .dbmodels import DbPurchaseApproval
 from .models import PurchaseApproval
 
 
-def require_approval(product: Product) -> Result[PurchaseApproval, str]:
+def require_approval(
+    product: Product, notification_email_addresses: list[str] | None = None
+) -> Result[PurchaseApproval, str]:
     """Allow to buy the product only after a request has been accepted.
 
     The product must require a separate order so that it is not offered
-    in the list of products.
+    in the list of products. New requests are announced to the
+    notification email addresses, if any.
     """
     if not product.separate_order_required:
         return Err('separate order not required')
@@ -35,12 +38,29 @@ def require_approval(product: Product) -> Result[PurchaseApproval, str]:
         return Err('approval already required')
 
     db_approval = DbPurchaseApproval(
-        product.id, product.shop_id, datetime.utcnow()
+        product.id,
+        product.shop_id,
+        datetime.utcnow(),
+        notification_email_addresses or [],
     )
     db.session.add(db_approval)
     db.session.commit()
 
     return Ok(_db_entity_to_approval(db_approval))
+
+
+def update_notification_email_addresses(
+    product_id: ProductID, notification_email_addresses: list[str]
+) -> PurchaseApproval:
+    """Set the addresses to notify about new requests."""
+    db_approval = db.session.get(DbPurchaseApproval, product_id)
+    if db_approval is None:
+        raise ValueError(f'Unknown purchase approval product ID "{product_id}"')
+
+    db_approval.notification_email_addresses = notification_email_addresses
+    db.session.commit()
+
+    return _db_entity_to_approval(db_approval)
 
 
 def remove_approval(product_id: ProductID) -> None:
@@ -94,4 +114,7 @@ def _db_entity_to_approval(db_approval: DbPurchaseApproval) -> PurchaseApproval:
         product_id=db_approval.product_id,
         shop_id=db_approval.shop_id,
         created_at=db_approval.created_at,
+        notification_email_addresses=list(
+            db_approval.notification_email_addresses
+        ),
     )

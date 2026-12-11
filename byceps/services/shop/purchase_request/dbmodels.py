@@ -9,6 +9,7 @@ byceps.services.shop.purchase_request.dbmodels
 from datetime import datetime
 from typing import TYPE_CHECKING
 
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.schema import ForeignKey, UniqueConstraint
 from sqlalchemy.types import UnicodeText, Uuid
@@ -42,16 +43,19 @@ class DbPurchaseApproval(db.Model):
         UnicodeText, ForeignKey('shops.id'), index=True
     )
     created_at: Mapped[datetime]
+    notification_email_addresses: Mapped[list[str]] = mapped_column(JSONB)
 
     def __init__(
         self,
         product_id: ProductID,
         shop_id: ShopID,
         created_at: datetime,
+        notification_email_addresses: list[str],
     ) -> None:
         self.product_id = product_id
         self.shop_id = shop_id
         self.created_at = created_at
+        self.notification_email_addresses = notification_email_addresses
 
 
 class DbPurchaseRequest(db.Model):

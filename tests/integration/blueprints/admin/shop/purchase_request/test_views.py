@@ -3,6 +3,8 @@
 :License: Revised BSD (see `LICENSE` file for details)
 """
 
+from unittest.mock import patch
+
 import pytest
 
 from byceps.services.shop.purchase_request import (
@@ -21,6 +23,11 @@ from tests.helpers.shop_purchase_request import (
 
 
 BASE_URL = 'http://admin.acmecon.test'
+
+EMAIL_SERVICE = (
+    'byceps.services.shop.purchase_request.blueprints.admin.views'
+    '.purchase_request_email_service'
+)
 
 
 def _make_client_for(make_admin, make_client, admin_app, permission_ids):
@@ -132,11 +139,13 @@ def test_decisions_require_permission(viewer_client, purchase_request, action):
     assert _get_state(purchase_request) == PurchaseRequestState.open
 
 
-def test_accept(decider_client, purchase_request):
+@patch(EMAIL_SERVICE)
+def test_accept(email_service_mock, decider_client, purchase_request):
     response = decider_client.post(_request_url(purchase_request, 'accept'))
 
     assert response.status_code == 302
     assert _get_state(purchase_request) == PurchaseRequestState.accepted
+    email_service_mock.send_email_for_accepted_request.assert_called_once()
 
     response = decider_client.post(_request_url(purchase_request, 'accept'))
 
@@ -157,7 +166,10 @@ def test_deny_form(decider_client, purchase_request):
         ('', None),
     ],
 )
-def test_deny(decider_client, purchase_request, note, expected_note):
+@patch(EMAIL_SERVICE)
+def test_deny(
+    email_service_mock, decider_client, purchase_request, note, expected_note
+):
     response = decider_client.post(
         _request_url(purchase_request, 'deny'), data={'note': note}
     )
@@ -166,6 +178,9 @@ def test_deny(decider_client, purchase_request, note, expected_note):
     request = purchase_request_service.get_request(purchase_request.id)
     assert request.state == PurchaseRequestState.denied
     assert request.decision_note == expected_note
+    email_service_mock.send_email_for_denied_request.assert_called_once_with(
+        request
+    )
 
 
 def test_deny_with_too_long_note(decider_client, purchase_request):
@@ -276,3 +291,56 @@ def _request_url(purchase_request, action: str) -> str:
 
 def _get_state(purchase_request):
     return purchase_request_service.get_request(purchase_request.id).state
+
+
+def test_approval_with_notification_addresses(product_admin_client, shop):
+    product = create_product_requiring_separate_order(shop.id)
+    url = f'{BASE_URL}/shop/purchase_requests/approvals'
+
+    response = product_admin_client.post(
+        f'{url}/for_shop/{shop.id}',
+        data={
+            'product_id': str(product.id),
+            'notification_email_addresses': 'orga@acmecon.test\nno-address',
+        },
+    )
+    assert response.status_code == 200
+    assert purchase_approval_service.find_approval(product.id) is None
+
+    response = product_admin_client.post(
+        f'{url}/for_shop/{shop.id}',
+        data={
+            'product_id': str(product.id),
+            'notification_email_addresses': 'orga@acmecon.test\n',
+        },
+    )
+    assert response.status_code == 302
+    approval = purchase_approval_service.find_approval(product.id)
+    assert approval.notification_email_addresses == ['orga@acmecon.test']
+
+    response = product_admin_client.get(f'{url}/{product.id}/update')
+    assert response.status_code == 200
+    assert 'orga@acmecon.test' in response.get_data(as_text=True)
+
+    response = product_admin_client.post(
+        f'{url}/{product.id}',
+        data={'notification_email_addresses': 'a@acmecon.test, b@acmecon.test'},
+    )
+    assert response.status_code == 302
+    approval = purchase_approval_service.find_approval(product.id)
+    assert approval.notification_email_addresses == [
+        'a@acmecon.test',
+        'b@acmecon.test',
+    ]
+
+    response = product_admin_client.post(
+        f'{url}/{product.id}', data={'notification_email_addresses': 'nope'}
+    )
+    assert response.status_code == 200
+
+    response = product_admin_client.post(
+        f'{url}/{product.id}', data={'notification_email_addresses': ''}
+    )
+    assert response.status_code == 302
+    approval = purchase_approval_service.find_approval(product.id)
+    assert approval.notification_email_addresses == []
