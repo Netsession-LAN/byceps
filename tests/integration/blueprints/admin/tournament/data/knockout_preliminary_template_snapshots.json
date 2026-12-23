@@ -1,0 +1,806 @@
+{
+  "V7-de-double-play_out-12": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": false,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": null,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 15,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "grand_final": "double",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "double_elimination"
+    }
+  ],
+  "V7-de-double-play_out-20": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": false,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": null,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 15,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "grand_final": "double",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "double_elimination"
+    }
+  ],
+  "V7-de-double-play_out_third_place-12": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": true,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": null,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 15,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "grand_final": "double",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "double_elimination"
+    }
+  ],
+  "V7-de-double-play_out_third_place-20": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": true,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": null,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 15,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "grand_final": "double",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "double_elimination"
+    }
+  ],
+  "V7-de-double-stop-12": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": false,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": 8,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 15,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "grand_final": "double",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "double_elimination"
+    }
+  ],
+  "V7-de-double-stop-20": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": false,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": 8,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 15,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "grand_final": "double",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "double_elimination"
+    }
+  ],
+  "V7-de-single-play_out-12": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": false,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": null,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 14,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "grand_final": "single",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "double_elimination"
+    }
+  ],
+  "V7-de-single-play_out-20": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": false,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": null,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 14,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "grand_final": "single",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "double_elimination"
+    }
+  ],
+  "V7-de-single-play_out_third_place-12": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": true,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": null,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 14,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "grand_final": "single",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "double_elimination"
+    }
+  ],
+  "V7-de-single-play_out_third_place-20": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": true,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": null,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 14,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "grand_final": "single",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "double_elimination"
+    }
+  ],
+  "V7-de-single-stop-12": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": false,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": 8,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 14,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "grand_final": "single",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "double_elimination"
+    }
+  ],
+  "V7-de-single-stop-20": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": false,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": 8,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 14,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "grand_final": "single",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "double_elimination"
+    }
+  ],
+  "V7-se-single-play_out-12": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": false,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": null,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 8,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    }
+  ],
+  "V7-se-single-play_out-20": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": false,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": null,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 8,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    }
+  ],
+  "V7-se-single-play_out_third_place-12": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": true,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": null,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 8,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    }
+  ],
+  "V7-se-single-play_out_third_place-20": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": true,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": null,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 8,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    }
+  ],
+  "V7-se-single-stop-12": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": false,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": 8,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 8,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    }
+  ],
+  "V7-se-single-stop-20": [
+    {
+      "match_count": 0,
+      "name": "Vorrunde",
+      "order_no": 1,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_skip_if_not_needed": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_role": "preliminary",
+        "include_consolation_final": false,
+        "participant_source_mode": "tournament",
+        "play_until_remaining": 8,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    },
+    {
+      "match_count": 8,
+      "name": "Hauptrunde",
+      "order_no": 2,
+      "settings": {
+        "break_between_rounds_minutes": 0,
+        "builder_auto_qualifier_count": true,
+        "builder_generation_basis": "ready",
+        "builder_kind": "stage_builder_v1",
+        "builder_main_stage_size": 8,
+        "builder_preliminary_stage_id": "#1",
+        "builder_role": "main",
+        "participant_source_mode": "stage_qualifiers",
+        "qualifier_selection_mode": "per_stage",
+        "qualifier_source_stage_ids": [
+          "#1"
+        ],
+        "qualifier_top_n": 1,
+        "result_report_mode": "both_must_confirm"
+      },
+      "status": "draft",
+      "type": "single_elimination"
+    }
+  ]
+}
