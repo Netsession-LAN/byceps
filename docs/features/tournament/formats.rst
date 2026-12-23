@@ -211,6 +211,47 @@ For free-for-all tournaments, the builder decides at once, from the
 number of participants that are ready when the plan is created,
 whether it creates a preliminary round.
 
+Knockout preliminary round
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The package ``byceps.services.tournament.knockout_preliminary`` adds a
+single elimination preliminary round to the stage builder of duel
+tournaments, before a single or double elimination main stage (not
+before a free-for-all main stage). It is an extension (see
+:doc:`reference`): it is offered in step 2, but never chosen by itself;
+without the choice the plan is as before.
+
+When chosen, the step asks how the round is played:
+
+- :guilabel:`Play out, with a match for 3rd place` (the default) and
+  :guilabel:`Play out, without a match for 3rd place`: the bracket is
+  played to its final. The participants are ranked by the round they
+  reached: the winner, the finalist, then the losers of the semi-finals
+  (ordered by the match for 3rd place, if there is one), the losers of
+  the quarter-finals, and so on. A bye counts as reaching the next
+  round, not as a win. Participants who lost in the same round are
+  ordered by their seed, then by the time of their registration. The
+  best qualify, as many as the main stage has places.
+
+- :guilabel:`Stop when as many are left as advance`: the bracket ends
+  with the round after which as many participants are left as the main
+  stage has places; there is no match for 3rd place. With *P*
+  participants and a main stage of *N*, that takes *P* - *N* matches.
+  Everybody who is left qualifies; they are ordered by their seed.
+
+The review step names the number of matches for the participants who
+are ready now. If they fit into the main stage, the preliminary round
+is skipped as with every other type.
+
+The choice is kept in the stage setting ``play_until_remaining`` of the
+preliminary stage: empty if it is played out, the number of
+participants who are left when it stops otherwise (a power of two of at
+least 2). The ranking also applies to stages added by hand that take
+their qualifiers from such a stage (e.g. round robin groups, a league or
+Swiss). On the preliminaries page, the participants are listed in the
+order in which they qualify; a bracket that stops early has no final
+and no semi-finals.
+
 Single stages
 ^^^^^^^^^^^^^
 
