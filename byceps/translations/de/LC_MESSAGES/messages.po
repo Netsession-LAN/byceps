@@ -1563,7 +1563,7 @@ msgstr "Kategorie bearbeiten"
 #: byceps/services/ticketing/blueprints/site/templates/site/ticketing/index_mine.html:81
 #: byceps/services/ticketing/blueprints/site/templates/site/ticketing/view_printable_html.html:100
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/index.html:21
-#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:181
+#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:162
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/settings/_readonly.html:15
 #: byceps/services/tournament/forms/tournament_fields.py:45
 #: byceps/services/tourney/tourney/blueprints/admin/forms.py:29
@@ -2369,7 +2369,7 @@ msgstr "nicht angegeben"
 #: byceps/services/shop/shop/blueprints/admin/templates/admin/shop/shop/view.html:41
 #: byceps/services/site/blueprints/admin/templates/admin/site/view.html:124
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/stage/_form.html:31
-#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:202
+#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:183
 #: byceps/services/user/settings/blueprints/site/templates/site/user/settings/view.html:3
 msgid "Settings"
 msgstr "Einstellungen"
@@ -2969,7 +2969,7 @@ msgstr "Alle Benutzer"
 #: byceps/services/dashboard/blueprints/admin/templates/admin/dashboard/view_brand.html:18
 #: byceps/services/seating/blueprints/admin/templates/admin/seating/reservation_precondition_create_form.html:9
 #: byceps/services/seating/blueprints/admin/templates/layout/admin/seating.html:12
-#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:201
+#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:182
 #: byceps/services/user/blueprints/admin/templates/layout/admin/user.html:53
 msgid "Overview"
 msgstr "Übersicht"
@@ -4071,8 +4071,8 @@ msgstr "Zeitplan"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/stage_builder/timing.html:18
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/timetable.html:5
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:11
-#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:146
-#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:153
+#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:127
+#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:134
 #: byceps/services/tournament/blueprints/admin/templates/layout/admin/tournament.html:18
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/_subnav.html:10
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/_tournament_header.html:16
@@ -5040,7 +5040,7 @@ msgstr "Orga-Anwesenheiten anzeigen"
 #: byceps/services/party/blueprints/admin/forms.py:23
 #: byceps/services/party/blueprints/admin/templates/admin/party/view.html:47
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/index.html:24
-#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:194
+#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:175
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/settings/_readonly.html:27
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_overview.html:31
 #: byceps/services/tournament/forms/tournament_fields.py:51
@@ -11243,7 +11243,7 @@ msgstr[1] "%(num)s Preise"
 #: byceps/services/tournament/blueprints/admin/setup_checklist.py:161
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/prize/create_form.html:20
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/prize/update_form.html:20
-#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:206
+#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:187
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_prizes.html:2
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_overview.html:203
 msgid "Prizes"
@@ -12016,8 +12016,8 @@ msgstr "Geplanter Turnierbeginn. Vorbelegt: der Beginn der Party."
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/participant/view.html:36
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/stage/generate_form.html:30
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/stage/generate_form.html:342
-#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:185
-#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:203
+#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:166
+#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:184
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_attention_matches.html:18
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_next_step.html:20
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_setup_checklist.html:32
@@ -12197,7 +12197,7 @@ msgstr "Runde"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/match/view.html:31
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/stage/generate_form.html:31
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/timetable.html:50
-#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:205
+#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:186
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_stage_selected.html:22
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_matches.html:2
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/timetable.html:45
@@ -12254,7 +12254,7 @@ msgstr "Geplante Runden"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/stage_builder/preliminary.html:21
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/stage_builder/review.html:28
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/stage_builder/timing.html:20
-#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:204
+#: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:185
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_stages.html:2
 msgid "Stages"
 msgstr "Phasen"
@@ -16674,6 +16674,67 @@ msgstr "Gesponsert"
 #: byceps/services/tournament/forms/tournament_settings.py:153
 msgid "Sponsor logo"
 msgstr "Sponsor-Logo"
+
+#: byceps/services/tournament/knockout_preliminary/engine.py:79
+#, python-format
+msgid ""
+"With %(count)s participants, %(remaining)s are left without a match: the "
+"preliminary round is not needed."
+msgstr ""
+"Bei %(count)s Teilnehmern sind %(remaining)s schon ohne Match übrig: Die "
+"Vorrunde wird nicht gebraucht."
+
+#: byceps/services/tournament/knockout_preliminary/planner_option.py:43
+msgid "Single elimination preliminary round"
+msgstr "K.-o.-Vorrunde"
+
+#: byceps/services/tournament/knockout_preliminary/planner_option.py:48
+msgid "Play out, with a match for 3rd place"
+msgstr "Ausspielen, mit Spiel um Platz 3"
+
+#: byceps/services/tournament/knockout_preliminary/planner_option.py:50
+msgid "Play out, without a match for 3rd place"
+msgstr "Ausspielen, ohne Spiel um Platz 3"
+
+#: byceps/services/tournament/knockout_preliminary/planner_option.py:51
+msgid "Stop when as many are left as advance"
+msgstr "Abbrechen, sobald so viele übrig sind, wie weiterkommen"
+
+#: byceps/services/tournament/knockout_preliminary/planner_option.py:82
+#, python-format
+msgid ""
+"Single elimination preliminary round: %(match_count)s matches, it stops "
+"when %(size)s are left; they advance."
+msgstr ""
+"K.-o.-Vorrunde: %(match_count)s Matches, sie endet, sobald %(size)s übrig"
+" sind; diese kommen weiter."
+
+#: byceps/services/tournament/knockout_preliminary/planner_option.py:89
+#, python-format
+msgid ""
+"Single elimination preliminary round: %(match_count)s matches, played "
+"out; the best %(size)s by the round they reached advance."
+msgstr ""
+"K.-o.-Vorrunde: %(match_count)s Matches, ausgespielt; die besten %(size)s"
+" nach erreichter Runde kommen weiter."
+
+#: byceps/services/tournament/knockout_preliminary/planner_option.py:101
+msgid ""
+"Played out, the round gives places for the seeding of the main stage. "
+"Stopped early, it needs fewer matches; all who are left are ranked "
+"equally and seeded by their seed."
+msgstr ""
+"Ausgespielt ergibt die Runde Plätze für die Setzliste der Hauptrunde. "
+"Vorzeitig abgebrochen braucht sie weniger Matches; alle Übrigen gelten "
+"als gleich platziert und werden nach ihrer Setzung gesetzt."
+
+#: byceps/services/tournament/knockout_preliminary/settings.py:60
+msgid ""
+"The number of participants left when the preliminary round stops must be "
+"a power of two of at least 2."
+msgstr ""
+"Die Zahl der Teilnehmer, bei der die Vorrunde endet, muss eine "
+"Zweierpotenz von mindestens 2 sein."
 
 #: byceps/services/tourney/announcing.py:48
 #, python-format
