@@ -79,5 +79,6 @@ signals.
    tournament/organizing
    tournament/formats
    tournament/divisions
+   tournament/ticket_entries
    tournament/playing
    tournament/reference
