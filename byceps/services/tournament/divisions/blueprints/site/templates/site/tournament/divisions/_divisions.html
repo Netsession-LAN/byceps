@@ -1,0 +1,29 @@
+{#- After the participants: the divisions with their times. #}
+{%- if site_divisions is defined %}
+<section class="tournament-panel mt">
+  <h2>{{ _('Divisions') }}</h2>
+  <div class="tournament-overview-user-matches-wrap">
+    <table class="itemlist is-vcentered is-wide">
+      <thead>
+        <tr>
+          <th>{{ _('Division') }}</th>
+          <th>{{ _('Start') }}</th>
+          <th>{{ _('Check-in') }}</th>
+          <th>{{ _('Participants') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {%- for division in site_divisions %}
+        <tr>
+          <td><strong>{{ division.name }}</strong></td>
+          {%- set starts_at = division.starts_at or tournament.starts_at %}
+          <td>{% if starts_at %}{{ starts_at|dateformat }}, {{ starts_at|timeformat('short') }}{% else %}-{% endif %}</td>
+          <td>{% if division.has_own_checkin %}{{ division.checkin_open_at|dateformat }}, {{ division.checkin_open_at|timeformat('short') }} – {{ division.checkin_close_at|timeformat('short') }}{% else %}-{% endif %}</td>
+          <td>{{ site_division_member_counts[division.id] }}{% if division.participant_limit %} / {{ division.participant_limit }}{% endif %}</td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{%- endif %}

@@ -43,6 +43,12 @@ def register_admin(blueprint: Blueprint) -> None:
     register_admin_parts(blueprint)
 
 
+def register_site(blueprint: Blueprint) -> None:
+    from .blueprints.site.registration import register_site_parts
+
+    register_site_parts(blueprint)
+
+
 def _register() -> None:
     register_stage_selector_resolver(find_stage_selector)
     register_stage_start_resolver(find_stage_start)

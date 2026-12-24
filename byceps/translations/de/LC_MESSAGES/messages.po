@@ -5058,6 +5058,7 @@ msgstr "Orga-Anwesenheiten anzeigen"
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_overview.html:31
 #: byceps/services/tournament/divisions/blueprints/admin/forms.py:40
 #: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:17
+#: byceps/services/tournament/divisions/blueprints/site/templates/site/tournament/divisions/_divisions.html:10
 #: byceps/services/tournament/forms/tournament_fields.py:51
 #: byceps/services/tourney/blueprints/site/templates/site/tourney/tourney_view.html:81
 #: byceps/services/tourney/tourney/blueprints/admin/forms.py:35
@@ -10586,6 +10587,7 @@ msgstr "Anmeldung"
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_participants.html:73
 #: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:34
 #: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:18
+#: byceps/services/tournament/divisions/blueprints/site/templates/site/tournament/divisions/_divisions.html:11
 msgid "Check-in"
 msgstr "Check-in"
 
@@ -12061,6 +12063,7 @@ msgstr "Geplanter Turnierbeginn. Vorbelegt: der Beginn der Party."
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_participants.html:44
 #: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:7
 #: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:16
+#: byceps/services/tournament/divisions/blueprints/site/templates/site/tournament/divisions/_divisions.html:12
 #: byceps/services/tournament/forms/tournament_fields.py:72
 #: byceps/services/tourney/blueprints/site/templates/site/tourney/tourney_index.html:43
 #: byceps/services/tourney/blueprints/site/templates/site/tourney/tourney_view.html:87
@@ -16598,6 +16601,9 @@ msgstr "Gleichmäßig verteilen"
 
 #: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:18
 #: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:33
+#: byceps/services/tournament/divisions/blueprints/site/templates/site/tournament/divisions/_divisions.html:9
+#: byceps/services/tournament/divisions/blueprints/site/templates/site/tournament/divisions/_own_division.html:5
+#: byceps/services/tournament/divisions/blueprints/site/templates/site/tournament/divisions/_own_division.html:10
 msgid "Division"
 msgstr "Teilfeld"
 
@@ -16656,6 +16662,7 @@ msgstr "– das Feld in Teile mit eigenem Limit, Termin und Check-in aufteilen."
 #: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:5
 #: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab_link.html:3
 #: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/update_form.html:19
+#: byceps/services/tournament/divisions/blueprints/site/templates/site/tournament/divisions/_divisions.html:4
 msgid "Divisions"
 msgstr "Teilfelder"
 
@@ -16716,6 +16723,15 @@ msgstr "Zurück zu den Teilfeldern"
 #: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/update_form.html:24
 msgid "Name, participant limit, start and check-in of the division."
 msgstr "Name, Teilnehmerlimit, Termin und Check-in des Teilfelds."
+
+#: byceps/services/tournament/divisions/blueprints/site/templates/site/tournament/divisions/_own_division.html:6
+#, python-format
+msgid "starts on %(date)s at %(time)s"
+msgstr "beginnt am %(date)s um %(time)s"
+
+#: byceps/services/tournament/divisions/blueprints/site/templates/site/tournament/divisions/_own_division.html:11
+msgid "Not assigned to a division yet."
+msgstr "Noch keinem Teilfeld zugewiesen."
 
 #: byceps/services/tournament/engines/implementations_elimination.py:49
 #: byceps/services/tournament/engines/implementations_ffa.py:79
