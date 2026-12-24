@@ -14,6 +14,8 @@ tournament without divisions is not affected by them.
 
 from __future__ import annotations
 
+from flask import Blueprint
+
 from byceps.services.tournament.checkin_windows import (
     register_checkin_window_resolver,
 )
@@ -37,6 +39,12 @@ from .hooks import (
     find_stage_selector,
     find_stage_start,
 )
+
+
+def register_admin(blueprint: Blueprint) -> None:
+    from .blueprints.admin.registration import register_admin_parts
+
+    register_admin_parts(blueprint)
 
 
 def _register() -> None:

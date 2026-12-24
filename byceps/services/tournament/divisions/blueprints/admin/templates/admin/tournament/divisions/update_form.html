@@ -1,0 +1,37 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'tournaments' %}
+{% set hide_main_tabs = true %}
+{% set page_title = [_('Tournaments'), tournament.title, _('Edit division')] %}
+
+{% block before_body %}
+{{ render_backlink(url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='divisions'), _('Back to divisions')) }}
+{{ super() }}
+{% endblock %}
+
+{% block body %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournaments'), 'url': url_for('.index', party_id=party.id)},
+      {'label': tournament.title, 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='overview')},
+      {'label': _('Divisions'), 'url': url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='divisions')},
+      {'label': division.name, 'url': none},
+    ],
+    tournament.title,
+    _('Edit division'),
+    _('Name, participant limit, start and check-in of the division.')
+  ) }}
+  <form action="{{ url_for('.division_update', party_id=party.id, tournament_id=tournament.id, division_id=division.id) }}" method="post">
+    <div class="tournament-admin-form-shell">
+      <section class="box tournament-admin-form-section">
+        {%- include 'admin/tournament/divisions/_form_fields.html' %}
+      </section>
+    </div>
+    <div class="tournament-admin-form-actions">
+      <button type="submit" class="button color-primary">{{ _('Save') }}</button>
+      <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='divisions') }}" class="button is-outlined">{{ _('Cancel') }}</a>
+    </div>
+  </form>
+{% endblock %}
