@@ -8978,6 +8978,7 @@ msgstr ""
 #: byceps/services/tournament/team_admin_service.py:275
 #: byceps/services/tournament/team_captain_service.py:86
 #: byceps/services/tournament/team_invite_service.py:108
+#: byceps/services/tournament/ticket_entries/reconciliation_service.py:72
 #: byceps/services/tournament/tournament_admin_service.py:56
 #: byceps/services/tournament/tournament_lifecycle_service.py:345
 #: byceps/services/tournament/tournament_prize_service.py:191
@@ -16462,6 +16463,7 @@ msgstr ""
 
 #: byceps/services/tournament/divisions/division_assignment.py:126
 #: byceps/services/tournament/divisions/division_locks.py:46
+#: byceps/services/tournament/ticket_entries/source_service.py:122
 msgid "Unknown division."
 msgstr "Unbekanntes Teilfeld."
 
@@ -16989,6 +16991,31 @@ msgstr "Gesponsert"
 #: byceps/services/tournament/forms/tournament_settings.py:153
 msgid "Sponsor logo"
 msgstr "Sponsor-Logo"
+
+#: byceps/services/tournament/ticket_entries/hooks.py:41
+msgid "Your ticket is your registration."
+msgstr "Dein Ticket ist deine Anmeldung."
+
+#: byceps/services/tournament/ticket_entries/reconciliation_service.py:164
+msgid ""
+"A ticket has entered its user elsewhere in the meantime. Please reconcile"
+" again."
+msgstr ""
+"Ein Ticket hat seinen Nutzer inzwischen anderswo eingetragen. Bitte "
+"gleiche erneut ab."
+
+#: byceps/services/tournament/ticket_entries/source_service.py:104
+msgid "Participants from tickets require solo registration."
+msgstr "Teilnehmer aus Tickets gibt es nur bei Einzelanmeldung."
+
+#: byceps/services/tournament/ticket_entries/source_service.py:108
+#: byceps/services/tournament/ticket_entries/source_service.py:150
+msgid "Unknown ticket category."
+msgstr "Unbekannte Ticket-Kategorie."
+
+#: byceps/services/tournament/ticket_entries/source_service.py:128
+msgid "This ticket category is already the registration for a tournament."
+msgstr "Diese Ticket-Kategorie ist schon die Anmeldung für ein Turnier."
 
 #: byceps/services/tourney/announcing.py:48
 #, python-format

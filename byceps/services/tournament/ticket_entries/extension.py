@@ -1,0 +1,47 @@
+"""
+byceps.services.tournament.ticket_entries.extension
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Hook the participants from tickets into the tournament core (see
+`byceps.services.tournament.extensions`).
+
+The hooks are registered once, when this module is imported. A
+tournament without an assigned ticket category is not affected by them.
+
+:Copyright: 2025-2026 Kevin Lehmann
+:License: Revised BSD (see `LICENSE` file for details)
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from byceps.services.tournament.field_changes import (
+    register_field_change_policy,
+)
+from byceps.services.tournament.self_registration import (
+    register_self_registration_policy,
+)
+
+from .hooks import decide_field_change, refuse_self_registration
+
+
+def get_timer_tasks() -> list[Any]:
+    from byceps.services.tournament.timers import TimerTask
+
+    from .reconciliation_service import reconcile_tournaments
+
+    return [
+        TimerTask(
+            run=reconcile_tournaments,
+            message='reconciled {count} participant(s) with their tickets',
+        ),
+    ]
+
+
+def _register() -> None:
+    register_self_registration_policy(refuse_self_registration)
+    register_field_change_policy(decide_field_change)
+
+
+_register()
