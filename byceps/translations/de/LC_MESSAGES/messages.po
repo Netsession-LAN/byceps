@@ -8864,6 +8864,7 @@ msgstr "Verknüpfung"
 
 #: byceps/services/tournament/checkin_ending.py:52
 #: byceps/services/tournament/checkin_rules.py:150
+#: byceps/services/tournament/divisions/division_checkin.py:97
 msgid "The check-in is not open right now."
 msgstr "Der Check-in ist gerade nicht geöffnet."
 
@@ -8872,6 +8873,7 @@ msgid "This tournament has no check-in."
 msgstr "Dieses Turnier hat keinen Check-in."
 
 #: byceps/services/tournament/checkin_rules.py:130
+#: byceps/services/tournament/divisions/division_assignment.py:141
 #: byceps/services/tournament/participant_status_admin.py:114
 #: byceps/services/tournament/seed_service.py:93
 #: byceps/services/tournament/slot_assignment_checks.py:50
@@ -9542,6 +9544,7 @@ msgstr ""
 "In dieser Phase gibt es schon gemeldete Ergebnisse. Neu auslosen würde "
 "sie löschen; lösche bei Bedarf zuerst die Ergebnisse."
 
+#: byceps/services/tournament/divisions/division_stages.py:102
 #: byceps/services/tournament/generation_participants.py:91
 #: byceps/services/tournament/match_generation.py:220
 #: byceps/services/tournament/result_deletion.py:120
@@ -16267,6 +16270,82 @@ msgstr "Kapitän machen"
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_team.html:286
 msgid "No team members available."
 msgstr "Keine Teammitglieder vorhanden."
+
+#: byceps/services/tournament/divisions/division_assignment.py:108
+msgid ""
+"The stage of the division of this participant has been drawn. The "
+"participant cannot be moved any more."
+msgstr ""
+"Die Phase des Teilfelds dieses Teilnehmers ist ausgelost. Der Teilnehmer "
+"kann nicht mehr umgesetzt werden."
+
+#: byceps/services/tournament/divisions/division_assignment.py:126
+#: byceps/services/tournament/divisions/division_locks.py:46
+msgid "Unknown division."
+msgstr "Unbekanntes Teilfeld."
+
+#: byceps/services/tournament/divisions/division_assignment.py:153
+msgid "The stage of this division has been drawn. Nobody can be added any more."
+msgstr ""
+"Die Phase dieses Teilfelds ist ausgelost. Es kann niemand mehr "
+"hinzukommen."
+
+#: byceps/services/tournament/divisions/division_assignment.py:158
+msgid "The division is full."
+msgstr "Das Teilfeld ist voll."
+
+#: byceps/services/tournament/divisions/division_distribution.py:69
+msgid "There is no division that has not been drawn."
+msgstr "Es gibt kein Teilfeld, das noch nicht ausgelost ist."
+
+#: byceps/services/tournament/divisions/division_service.py:124
+msgid "The stage of this division has been drawn. The division cannot be deleted."
+msgstr ""
+"Die Phase dieses Teilfelds ist ausgelost. Das Teilfeld kann nicht "
+"gelöscht werden."
+
+#: byceps/services/tournament/divisions/division_service.py:177
+#, python-format
+msgid "Please enter a name of at most %(length)s characters."
+msgstr "Bitte einen Namen mit höchstens %(length)s Zeichen eingeben."
+
+#: byceps/services/tournament/divisions/division_service.py:181
+msgid "The participant limit must be at least 1."
+msgstr "Das Teilnehmerlimit muss mindestens 1 sein."
+
+#: byceps/services/tournament/divisions/division_service.py:188
+msgid "Please enter both the start and the end of the check-in."
+msgstr "Bitte Beginn und Ende des Check-ins angeben."
+
+#: byceps/services/tournament/divisions/division_service.py:202
+msgid "The division has more participants than the new limit allows."
+msgstr "Das Teilfeld hat mehr Teilnehmer, als das neue Limit erlaubt."
+
+#: byceps/services/tournament/divisions/division_service.py:218
+msgid "A division with this name already exists."
+msgstr "Ein Teilfeld mit diesem Namen gibt es schon."
+
+#: byceps/services/tournament/divisions/division_stages.py:88
+msgid "The stage of this division has been drawn. It cannot be changed any more."
+msgstr ""
+"Die Phase dieses Teilfelds ist ausgelost. Sie kann nicht mehr geändert "
+"werden."
+
+#: byceps/services/tournament/divisions/division_stages.py:107
+msgid ""
+"Only a stage that takes its participants from the whole field can play a "
+"division."
+msgstr ""
+"Nur eine Phase, deren Teilnehmer aus dem ganzen Feld kommen, kann ein "
+"Teilfeld spielen."
+
+#: byceps/services/tournament/divisions/division_stages.py:112
+msgid "This stage has already been drawn."
+msgstr "Diese Phase ist schon ausgelost."
+
+#: byceps/services/tournament/divisions/division_stages.py:130
+msgid "This stage already plays another division."
+msgstr "Diese Phase spielt schon ein anderes Teilfeld."
 
 #: byceps/services/tournament/engines/implementations_elimination.py:49
 #: byceps/services/tournament/engines/implementations_ffa.py:79
