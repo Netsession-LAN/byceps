@@ -173,6 +173,10 @@ tests and the documentation.
 | `metric-collectors` | Additions can contribute metrics | the original |
 | `tournament` | The tournament system (site, admin, API) | `metric-collectors` |
 | `tournament-notifications` | Browser and Discord notifications for tournaments | `tournament` |
+| `tournament-knockout-preliminary` | A knockout preliminary round in the stage builder | `tournament` |
+| `tournament-divisions` | Divisions of a tournament with their own limit, start and check-in | `tournament` |
+| `tournament-qualifier-finals` | Draw the main round from several qualifier stages automatically | `tournament` |
+| `tournament-ticket-entries` | Participants from tickets instead of a registration | `tournament-divisions` |
 | `profile-accounts` | Connected accounts on the user profile | `steam` |
 | `fork-ci` | What only this fork needs: this README, the checks and the documentation build | the original |
 

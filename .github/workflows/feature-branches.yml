@@ -73,6 +73,10 @@ jobs:
           - metric-collectors
           - tournament
           - tournament-notifications
+          - tournament-knockout-preliminary
+          - tournament-divisions
+          - tournament-qualifier-finals
+          - tournament-ticket-entries
           - profile-accounts
           - fork-ci
 
@@ -197,10 +201,16 @@ jobs:
           turnstile steam origin-check upload-limit avatar-errors
           shop-purchase-approval shop-ticket-on-order
           metric-collectors tournament tournament-notifications
+          tournament-knockout-preliminary tournament-divisions
+          tournament-qualifier-finals tournament-ticket-entries
           profile-accounts fork-ci
         STACKS: >-
           tournament:metric-collectors
           tournament-notifications:tournament
+          tournament-knockout-preliminary:tournament
+          tournament-divisions:tournament
+          tournament-qualifier-finals:tournament
+          tournament-ticket-entries:tournament-divisions
           profile-accounts:steam
       run: |
         set -euo pipefail
