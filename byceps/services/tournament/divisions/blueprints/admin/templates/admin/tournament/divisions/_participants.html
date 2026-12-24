@@ -1,0 +1,81 @@
+{#- Who plays in which division. #}
+{%- set can_assign = g.user.has_permission('tournament.manage') and tournament.status.value in ['draft', 'live'] %}
+{%- set checkin_refusals = tournament_admin_checkin_refusals(tournament, division_participants) if can_referee else {} %}
+<section class="box tournament-admin-form-section block">
+  <div class="tournament-admin-form-section-head">
+    <div>
+      <h3 class="tournament-admin-form-section-title">{{ _('Participants') }}</h3>
+      <p class="tournament-admin-form-section-text">{{ _('Participants in no division are not drawn. Once the stage of a division has been drawn, its participants stay in it.') }}</p>
+    </div>
+    {%- if can_assign %}
+    <form action="{{ url_for('.divisions_distribute', party_id=party.id, tournament_id=tournament.id) }}" method="post">
+      <button type="submit" class="button is-outlined">{{ _('Distribute evenly') }}</button>
+    </form>
+    {%- endif %}
+  </div>
+  <form method="get" action="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id) }}" class="tournament-admin-inline-form mb">
+    <input type="hidden" name="tab" value="divisions">
+    <select class="form-control" name="division" aria-label="{{ _('Division') }}" onchange="this.form.submit()">
+      <option value="">{{ _('All divisions') }}</option>
+      <option value="none"{% if division_filter == 'none' %} selected{% endif %}>{{ _('In no division') }}</option>
+      {%- for row in division_rows %}
+      <option value="{{ row.division.id }}"{% if division_filter == row.division.id|string %} selected{% endif %}>{{ row.division.name }}</option>
+      {%- endfor %}
+    </select>
+    <noscript><button type="submit" class="button is-outlined">{{ _('Filter') }}</button></noscript>
+  </form>
+  {%- if division_participants %}
+  <div class="tournament-admin-table-wrap">
+    <table class="itemlist is-vcentered is-wide tournament-divisions-participants-table">
+      <thead>
+        <tr>
+          <th>{{ _('Name') }}</th>
+          <th>{{ _('Division') }}</th>
+          <th>{{ _('Check-in') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {%- for participant in division_participants %}
+        {%- set division_id = division_ids_by_participant.get(participant.id) %}
+        {%- set division = divisions_by_id.get(division_id) if division_id else none %}
+        <tr>
+          <td><a href="{{ url_for('.participant_view', party_id=party.id, tournament_id=tournament.id, participant_id=participant.id) }}" class="disguised"><strong>{{ participant.name }}</strong></a></td>
+          <td>
+            {%- if can_assign %}
+            <form action="{{ url_for('.division_participant_assign', party_id=party.id, tournament_id=tournament.id, participant_id=participant.id) }}" method="post" class="tournament-admin-inline-form">
+              <input type="hidden" name="filter" value="{{ division_filter }}">
+              <select class="form-control" name="division_id" aria-label="{{ _('Division of %(name)s', name=participant.name) }}">
+                <option value="">{{ _('no division') }}</option>
+                {%- for row in division_rows %}
+                <option value="{{ row.division.id }}"{% if row.division.id == division_id %} selected{% endif %}>{{ row.division.name }}</option>
+                {%- endfor %}
+              </select>
+              <button type="submit" class="button is-compact is-outlined">{{ _('Save') }}</button>
+            </form>
+            {%- else %}
+            {{ division.name if division else '-' }}
+            {%- endif %}
+          </td>
+          <td>
+            {%- if division and division.has_own_checkin %}
+            <span class="tag {{ participant.checkin_state|tournament_status_class }}">{{ tournament_checkin_label(tournament, participant) }}</span>
+            {%- if can_referee and not checkin_refusals.get(participant.id) %}
+            {%- set is_in = participant.checkin_state.value == 'checked_in' %}
+            <form action="{{ url_for('.participant_set_checkin', party_id=party.id, tournament_id=tournament.id, participant_id=participant.id) }}" method="post" class="tournament-admin-inline-action">
+              <input type="hidden" name="checked_in" value="{{ '0' if is_in else '1' }}">
+              <button type="submit" class="button is-compact{% if is_in %} is-outlined{% endif %}">{{ _('Revoke check-in') if is_in else _('Check in') }}</button>
+            </form>
+            {%- endif %}
+            {%- else %}
+            <span class="dimmed">{{ _('as the tournament') }}</span>
+            {%- endif %}
+          </td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+  {%- else %}
+  <div class="no-data-message">{{ _('No participants.') }}</div>
+  {%- endif %}
+</section>

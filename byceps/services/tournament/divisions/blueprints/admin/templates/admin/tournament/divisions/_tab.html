@@ -1,0 +1,105 @@
+{%- if current_subtab == 'divisions' %}
+{%- from 'admin/tournament/_field_macros.html' import render_field %}
+{%- set can_manage = g.user.has_permission('tournament.manage') and tournament.status.value in ['draft', 'live'] %}
+  <div class="row row--space-between row--v-centered block">
+    <h2 class="title">{{ _('Divisions') }}</h2>
+  </div>
+  <p class="dimmed mb">{{ _('A division is a part of the field with its own participant limit, start and check-in. Each participant plays in one division; each division is played by one stage.') }}</p>
+
+  {%- if division_rows %}
+  <section class="box tournament-admin-form-section block">
+    <div class="tournament-admin-table-wrap">
+      <table class="itemlist is-vcentered is-wide tournament-divisions-table">
+        <thead>
+          <tr>
+            <th>{{ _('Name') }}</th>
+            <th>{{ _('Participants') }}</th>
+            <th>{{ _('Start') }}</th>
+            <th>{{ _('Check-in') }}</th>
+            <th>{{ _('Stage') }}</th>
+            <th>{{ _('Actions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+        {%- for row in division_rows %}
+          {%- set division = row.division %}
+          <tr>
+            <td><strong>{{ division.name }}</strong></td>
+            <td>
+              {{ row.member_count }}{% if division.participant_limit %} / {{ division.participant_limit }}{% endif %}
+              {%- if row.free_count is not none %}<div class="dimmed">{{ _('%(count)s free', count=row.free_count) }}</div>{% endif %}
+            </td>
+            <td>{{ division.starts_at|tournament_datetime if division.starts_at else _('as the tournament') }}</td>
+            <td>
+              {%- if division.has_own_checkin %}
+              {{ division.checkin_open_at|tournament_datetime }} – {{ division.checkin_close_at|tournament_datetime }}
+              <div class="dimmed">{{ _('%(checked_in)s of %(total)s checked in', checked_in=row.checked_in_count, total=row.member_count) }}</div>
+              {%- if row.checkin_phase == 'open' and can_manage %}
+              <form action="{{ url_for('.division_checkin_end', party_id=party.id, tournament_id=tournament.id, division_id=division.id) }}" method="post">
+                <button type="submit" class="button is-compact">{{ _('End check-in now') }}</button>
+              </form>
+              {%- endif %}
+              {%- else %}
+              {{ _('as the tournament') }}
+              {%- endif %}
+            </td>
+            <td style="min-width: 17rem">
+              {%- if row.is_drawn or not can_manage %}
+              {{ row.stage_name or '-' }}{% if row.is_drawn %} <span class="tag">{{ _('drawn') }}</span>{% endif %}
+              {%- else %}
+              <form action="{{ url_for('.division_stage_set', party_id=party.id, tournament_id=tournament.id, division_id=division.id) }}" method="post" class="tournament-admin-inline-form">
+                <select class="form-control" name="stage_id" aria-label="{{ _('Stage') }}">
+                  <option value="">{{ _('no stage') }}</option>
+                  {%- for stage_id, stage_name in division_stage_choices %}
+                  <option value="{{ stage_id }}"{% if stage_id == division.stage_id %} selected{% endif %}>{{ stage_name }}</option>
+                  {%- endfor %}
+                </select>
+                <button type="submit" class="button is-compact is-outlined">{{ _('Save') }}</button>
+              </form>
+              {%- endif %}
+            </td>
+            <td>
+              {%- if can_manage %}
+              <div class="tournament-admin-form-actions">
+                <a href="{{ url_for('.division_update_form', party_id=party.id, tournament_id=tournament.id, division_id=division.id) }}" class="button is-compact is-outlined">{{ _('Edit') }}</a>
+                {%- if not row.is_drawn %}
+                <form action="{{ url_for('.division_delete', party_id=party.id, tournament_id=tournament.id, division_id=division.id) }}" method="post" onsubmit="return confirm({{ _('Delete this division? Its participants are then in no division.')|tojson|forceescape }});">
+                  <button type="submit" class="button is-compact is-outlined color-danger">{{ _('Delete') }}</button>
+                </form>
+                {%- endif %}
+              </div>
+              {%- else %}
+              -
+              {%- endif %}
+            </td>
+          </tr>
+        {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {%- else %}
+  <div class="box no-data-message mb">{{ _('This tournament has no divisions. Without divisions, every stage takes the whole field.') }}</div>
+  {%- endif %}
+
+  {%- if can_manage %}
+  <form action="{{ url_for('.division_create', party_id=party.id, tournament_id=tournament.id) }}" method="post" class="mb">
+    <section class="box tournament-admin-form-section">
+      <div class="tournament-admin-form-section-head">
+        <div>
+          <h3 class="tournament-admin-form-section-title">{{ _('Add division') }}</h3>
+          <p class="tournament-admin-form-section-text">{{ _('Without its own start or check-in, the times of the tournament apply.') }}</p>
+        </div>
+      </div>
+      {%- include 'admin/tournament/divisions/_form_fields.html' %}
+      <div class="tournament-admin-form-actions">
+        <button type="submit" class="button color-primary">{{ _('Add division') }}</button>
+      </div>
+    </section>
+  </form>
+  {%- endif %}
+
+  {%- if division_rows %}
+  {%- include 'admin/tournament/divisions/_participants.html' %}
+  {%- endif %}
+{%- endif %}

@@ -536,6 +536,7 @@ msgstr "Hinzufügen"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_prizes.html:31
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_stages.html:158
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_stages.html:218
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:67
 #: byceps/services/user/blueprints/admin/templates/admin/user/_view_account_actions.html:28
 #: byceps/services/user/blueprints/admin/templates/admin/user/delete_account_form.html:22
 #: byceps/services/webhooks/blueprints/admin/templates/admin/webhooks/index.html:40
@@ -811,6 +812,9 @@ msgstr "Anfordern"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_match_quick_actions.html:27
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_settings.html:21
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_team.html:135
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:53
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:57
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/update_form.html:33
 #: byceps/services/tourney/category/blueprints/admin/templates/admin/tourney/category/update_form.html:21
 #: byceps/services/tourney/tourney/blueprints/admin/templates/admin/tourney/tourney/update_form.html:26
 #: byceps/services/user/blueprints/admin/templates/admin/user/change_details_form.html:40
@@ -1463,6 +1467,7 @@ msgstr "versteckt"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_prizes.html:29
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_stages.html:137
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_stages.html:202
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:64
 #: byceps/services/tourney/category/blueprints/admin/templates/admin/tourney/category/index.html:42
 #: byceps/services/tourney/tourney/blueprints/admin/templates/admin/tourney/tourney/view.html:22
 #: byceps/services/user_badge/blueprints/admin/templates/admin/user_badge/view.html:54
@@ -1764,6 +1769,7 @@ msgstr "zuletzt"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_participants.html:73
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_prizes.html:17
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_stages.html:43
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:20
 #: byceps/services/user/blueprints/admin/templates/admin/user/_view_account_actions.html:6
 msgid "Actions"
 msgstr "Aktionen"
@@ -2279,6 +2285,9 @@ msgstr "Marke erstellen"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_participants.html:68
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_stages.html:40
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_participants.html:70
+#: byceps/services/tournament/divisions/blueprints/admin/forms.py:32
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:32
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:15
 #: byceps/services/tournament/forms/logo.py:29
 #: byceps/services/tournament/forms/logo.py:36
 #: byceps/services/tournament/forms/logo.py:47
@@ -2830,6 +2839,7 @@ msgstr "Fehler"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/stage_builder/main.html:77
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_match.html:378
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_team.html:141
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/update_form.html:34
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -3736,6 +3746,7 @@ msgstr "Auschecken"
 #: byceps/services/guest_server/blueprints/admin/templates/admin/guest_server/server_view.html:45
 #: byceps/services/ticketing/checkin/blueprints/admin/templates/admin/ticketing/checkin/_ticket_list.html:59
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_participants.html:106
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:66
 msgid "Check in"
 msgstr "Einchecken"
 
@@ -4079,6 +4090,8 @@ msgstr "Zeitplan"
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/index.html:5
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/index.html:80
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_overview.html:6
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/update_form.html:7
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/update_form.html:17
 msgid "Tournaments"
 msgstr "Turniere"
 
@@ -5043,6 +5056,8 @@ msgstr "Orga-Anwesenheiten anzeigen"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view.html:175
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/settings/_readonly.html:27
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_overview.html:31
+#: byceps/services/tournament/divisions/blueprints/admin/forms.py:40
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:17
 #: byceps/services/tournament/forms/tournament_fields.py:51
 #: byceps/services/tourney/blueprints/site/templates/site/tourney/tourney_view.html:81
 #: byceps/services/tourney/tourney/blueprints/admin/forms.py:35
@@ -10569,6 +10584,8 @@ msgstr "Anmeldung"
 #: byceps/services/tournament/blueprints/admin/worklist.py:71
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_overview.html:135
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_participants.html:73
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:34
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:18
 msgid "Check-in"
 msgstr "Check-in"
 
@@ -10682,6 +10699,7 @@ msgstr "%(checked_in)s von %(total)s Teilnehmern eingecheckt."
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/stage/generate_refused.html:41
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_checkin_summary.html:25
 #: byceps/services/tournament/blueprints/admin/worklist.py:121
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:39
 msgid "End check-in now"
 msgstr "Check-in jetzt beenden"
 
@@ -10773,6 +10791,7 @@ msgid "Check-in of %(name)s has been revoked."
 msgstr "Check-in von %(name)s zurückgenommen."
 
 #: byceps/services/tournament/blueprints/admin/routes_checkin.py:107
+#: byceps/services/tournament/divisions/blueprints/admin/routes_participants.py:103
 msgid "The check-in has been ended."
 msgstr "Der Check-in wurde beendet."
 
@@ -11205,6 +11224,7 @@ msgstr[0] "%(num)s Phase: %(names)s"
 msgstr[1] "%(num)s Phasen: %(names)s"
 
 #: byceps/services/tournament/blueprints/admin/setup_checklist.py:108
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:52
 msgid "no stage"
 msgstr "keine Phase"
 
@@ -12039,6 +12059,8 @@ msgstr "Geplanter Turnierbeginn. Vorbelegt: der Beginn der Party."
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_participants.html:14
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_participants.html:17
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_participants.html:44
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:7
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:16
 #: byceps/services/tournament/forms/tournament_fields.py:72
 #: byceps/services/tourney/blueprints/site/templates/site/tourney/tourney_index.html:43
 #: byceps/services/tourney/blueprints/site/templates/site/tourney/tourney_view.html:87
@@ -12169,6 +12191,8 @@ msgstr "Turnier"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_matches_filter.html:16
 #: byceps/services/tournament/blueprints/site/open_match_rows.py:180
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/timetable.html:43
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:19
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:51
 msgid "Stage"
 msgstr "Phase"
 
@@ -14790,6 +14814,7 @@ msgid "Members"
 msgstr "Mitglieder"
 
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_participants.html:106
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:66
 msgid "Revoke check-in"
 msgstr "Check-in zurücknehmen"
 
@@ -15091,11 +15116,13 @@ msgid "Registration deadline"
 msgstr "Anmeldeschluss"
 
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/settings/_readonly.html:36
+#: byceps/services/tournament/divisions/blueprints/admin/forms.py:43
 #: byceps/services/tournament/forms/tournament_settings.py:94
 msgid "Check-in starts"
 msgstr "Check-in beginnt"
 
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/settings/_readonly.html:37
+#: byceps/services/tournament/divisions/blueprints/admin/forms.py:46
 #: byceps/services/tournament/forms/tournament_settings.py:97
 msgid "Check-in ends"
 msgstr "Check-in endet"
@@ -15799,6 +15826,7 @@ msgid "Join team"
 msgstr "Mit Team verbinden"
 
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/index.html:88
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:25
 msgid "Filter"
 msgstr "Filter"
 
@@ -16496,6 +16524,198 @@ msgstr "Diese Phase ist schon ausgelost."
 #: byceps/services/tournament/divisions/division_stages.py:130
 msgid "This stage already plays another division."
 msgstr "Diese Phase spielt schon ein anderes Teilfeld."
+
+#: byceps/services/tournament/divisions/blueprints/admin/forms.py:36
+msgid "Participant limit"
+msgstr "Teilnehmerlimit"
+
+#: byceps/services/tournament/divisions/blueprints/admin/routes.py:83
+msgid "The division has been created."
+msgstr "Das Teilfeld wurde angelegt."
+
+#: byceps/services/tournament/divisions/blueprints/admin/routes.py:115
+msgid "The division has been saved."
+msgstr "Das Teilfeld wurde gespeichert."
+
+#: byceps/services/tournament/divisions/blueprints/admin/routes.py:125
+msgid "The division has been deleted."
+msgstr "Das Teilfeld wurde gelöscht."
+
+#: byceps/services/tournament/divisions/blueprints/admin/routes.py:139
+msgid "The stage of the division has been set."
+msgstr "Die Phase des Teilfelds wurde festgelegt."
+
+#: byceps/services/tournament/divisions/blueprints/admin/routes.py:159
+msgid "Please check your input."
+msgstr "Bitte die Eingaben prüfen."
+
+#: byceps/services/tournament/divisions/blueprints/admin/routes_participants.py:72
+msgid "The division has been changed."
+msgstr "Das Teilfeld wurde geändert."
+
+#: byceps/services/tournament/divisions/blueprints/admin/routes_participants.py:86
+#, python-format
+msgid "%(num)s participant has been put into a division."
+msgid_plural "%(num)s participants have been put into a division."
+msgstr[0] "%(num)s Teilnehmer wurde einem Teilfeld zugewiesen."
+msgstr[1] "%(num)s Teilnehmer wurden einem Teilfeld zugewiesen."
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_form_fields.html:4
+msgid "Shown to the players, e.g. \"Friday\"."
+msgstr "Wird den Spielern angezeigt, z. B. „Freitag“."
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_form_fields.html:5
+msgid "Leave empty for no limit."
+msgstr "Leer lassen für kein Limit."
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_form_fields.html:6
+msgid ""
+"The first round of the stage of the division starts then. Leave empty for"
+" the start of the tournament."
+msgstr ""
+"Dann beginnt die erste Runde der Phase des Teilfelds. Leer lassen für den"
+" Turnierbeginn."
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_form_fields.html:7
+msgid "Leave both check-in fields empty for the check-in of the tournament."
+msgstr "Beide Check-in-Felder leer lassen, dann gilt der Check-in des Turniers."
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_form_fields.html:8
+msgid "Who has not checked in by then is not drawn."
+msgstr "Wer bis dahin nicht eingecheckt ist, wird nicht ausgelost."
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:8
+msgid ""
+"Participants in no division are not drawn. Once the stage of a division "
+"has been drawn, its participants stay in it."
+msgstr ""
+"Teilnehmer ohne Teilfeld werden nicht ausgelost. Sobald die Phase eines "
+"Teilfelds ausgelost ist, bleiben seine Teilnehmer darin."
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:12
+msgid "Distribute evenly"
+msgstr "Gleichmäßig verteilen"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:18
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:33
+msgid "Division"
+msgstr "Teilfeld"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:19
+msgid "All divisions"
+msgstr "Alle Teilfelder"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:20
+msgid "In no division"
+msgstr "Ohne Teilfeld"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:47
+#, python-format
+msgid "Division of %(name)s"
+msgstr "Teilfeld von %(name)s"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:48
+msgid "no division"
+msgstr "kein Teilfeld"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:70
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:32
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:43
+msgid "as the tournament"
+msgstr "wie das Turnier"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:79
+msgid "No participants."
+msgstr "Keine Teilnehmer."
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants_hint.html:5
+msgid "This tournament has divisions."
+msgstr "Dieses Turnier hat Teilfelder."
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants_hint.html:6
+msgid "Assign participants to divisions"
+msgstr "Teilnehmer den Teilfeldern zuweisen"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_stages_hint.html:4
+#, python-format
+msgid "%(count)s divisions. Each one is played by a stage of its own."
+msgstr "%(count)s Teilfelder. Jedes wird von einer eigenen Phase gespielt."
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_stages_hint.html:5
+msgid "Manage divisions"
+msgstr "Teilfelder verwalten"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_stages_hint.html:7
+msgid "Set up divisions"
+msgstr "Teilfelder einrichten"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_stages_hint.html:8
+msgid "– split the field into parts with their own limit, start and check-in."
+msgstr "– das Feld in Teile mit eigenem Limit, Termin und Check-in aufteilen."
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:5
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab_link.html:3
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/update_form.html:19
+msgid "Divisions"
+msgstr "Teilfelder"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:7
+msgid ""
+"A division is a part of the field with its own participant limit, start "
+"and check-in. Each participant plays in one division; each division is "
+"played by one stage."
+msgstr ""
+"Ein Teilfeld ist ein Teil des Feldes mit eigenem Teilnehmerlimit, Termin "
+"und Check-in. Jeder Teilnehmer spielt in einem Teilfeld; jedes Teilfeld "
+"wird von einer Phase gespielt."
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:30
+#, python-format
+msgid "%(count)s free"
+msgstr "%(count)s frei"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:36
+#, python-format
+msgid "%(checked_in)s of %(total)s checked in"
+msgstr "%(checked_in)s von %(total)s eingecheckt"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:48
+msgid "drawn"
+msgstr "ausgelost"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:66
+msgid "Delete this division? Its participants are then in no division."
+msgstr "Dieses Teilfeld löschen? Seine Teilnehmer sind dann in keinem Teilfeld."
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:82
+msgid ""
+"This tournament has no divisions. Without divisions, every stage takes "
+"the whole field."
+msgstr ""
+"Dieses Turnier hat keine Teilfelder. Ohne Teilfelder nimmt jede Phase das"
+" ganze Feld."
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:90
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:96
+msgid "Add division"
+msgstr "Teilfeld hinzufügen"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:91
+msgid "Without its own start or check-in, the times of the tournament apply."
+msgstr "Ohne eigenen Termin oder Check-in gelten die Zeiten des Turniers."
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/update_form.html:7
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/update_form.html:23
+msgid "Edit division"
+msgstr "Teilfeld bearbeiten"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/update_form.html:10
+msgid "Back to divisions"
+msgstr "Zurück zu den Teilfeldern"
+
+#: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/update_form.html:24
+msgid "Name, participant limit, start and check-in of the division."
+msgstr "Name, Teilnehmerlimit, Termin und Check-in des Teilfelds."
 
 #: byceps/services/tournament/engines/implementations_elimination.py:49
 #: byceps/services/tournament/engines/implementations_ffa.py:79

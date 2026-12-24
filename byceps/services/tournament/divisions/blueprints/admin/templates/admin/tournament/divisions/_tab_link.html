@@ -1,0 +1,4 @@
+{#- The tab of the divisions, once the tournament has one. #}
+{%- if tournament_divisions|default([]) or current_subtab == 'divisions' %}
+    <li>{% if current_subtab == 'divisions' %}<span class="tabs-tab tabs-tab--current">{{ _('Divisions') }}</span>{% else %}<a class="tabs-tab" href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='divisions') }}">{{ _('Divisions') }}</a>{% endif %}</li>
+{%- endif %}

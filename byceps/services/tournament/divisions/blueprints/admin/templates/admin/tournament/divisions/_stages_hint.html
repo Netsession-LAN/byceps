@@ -1,0 +1,10 @@
+{#- In the tab of the stages: the way to the divisions. #}
+<p class="mt dimmed">
+  {%- if tournament_divisions|default([]) %}
+  {{ _('%(count)s divisions. Each one is played by a stage of its own.', count=tournament_divisions|length) }}
+  <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='divisions') }}">{{ _('Manage divisions') }}</a>
+  {%- elif g.user.has_permission('tournament.manage') and tournament.status.value in ['draft', 'live'] %}
+  <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='divisions') }}">{{ _('Set up divisions') }}</a>
+  {{ _('– split the field into parts with their own limit, start and check-in.') }}
+  {%- endif %}
+</p>
