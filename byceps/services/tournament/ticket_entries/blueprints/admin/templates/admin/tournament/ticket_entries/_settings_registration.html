@@ -1,0 +1,13 @@
+{#- In the section "Registration" of the settings: the way to the
+    participants from tickets, or, in a tournament of single players,
+    the way to set them up. #}
+{%- if ticket_sources|default([]) %}
+<p class="mt">
+  {{ _('The tickets of assigned categories are the registration for this tournament.') }}
+  <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='ticket_entries') }}">{{ _('Participants from tickets') }}</a>
+</p>
+{%- elif tournament.registration_mode.value == 'solo' %}
+<p class="mt dimmed">
+  <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='ticket_entries') }}">{{ _('Set up tickets as registration') }}</a>
+</p>
+{%- endif %}

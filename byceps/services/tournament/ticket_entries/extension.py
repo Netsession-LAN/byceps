@@ -16,6 +16,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from flask import Blueprint
+
 from byceps.services.tournament.field_changes import (
     register_field_change_policy,
 )
@@ -24,6 +26,12 @@ from byceps.services.tournament.self_registration import (
 )
 
 from .hooks import decide_field_change, refuse_self_registration
+
+
+def register_admin(blueprint: Blueprint) -> None:
+    from .blueprints.admin.registration import register_admin_parts
+
+    register_admin_parts(blueprint)
 
 
 def get_timer_tasks() -> list[Any]:
