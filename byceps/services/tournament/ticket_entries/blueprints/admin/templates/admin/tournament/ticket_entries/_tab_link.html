@@ -1,0 +1,4 @@
+{#- The tab of the participants from tickets, once a ticket category is assigned. #}
+{%- if ticket_sources|default([]) or current_subtab == 'ticket_entries' %}
+    <li>{% if current_subtab == 'ticket_entries' %}<span class="tabs-tab tabs-tab--current">{{ _('Tickets') }}</span>{% else %}<a class="tabs-tab" href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='ticket_entries') }}">{{ _('Tickets') }}</a>{% endif %}</li>
+{%- endif %}

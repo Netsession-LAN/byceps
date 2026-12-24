@@ -1,0 +1,13 @@
+{#- In the tab of the participants: the way to the participants from
+    tickets once a ticket category is assigned, else, in a tournament
+    of single players, the way to assign one. #}
+{%- if ticket_sources|default([]) %}
+<div class="box mb">
+  {{ _('The tickets of assigned categories are the registration for this tournament.') }}
+  <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='ticket_entries') }}">{{ _('Participants from tickets') }}</a>
+</div>
+{%- elif tournament.registration_mode.value == 'solo' and g.user.has_permission('tournament.manage') and tournament.status.value in ['draft', 'live'] %}
+<p class="mt dimmed">
+  <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='ticket_entries') }}">{{ _('Set up tickets as registration') }}</a>
+</p>
+{%- endif %}
