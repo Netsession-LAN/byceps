@@ -1,0 +1,9 @@
+/* Let the announcement wrap on narrow screens instead of cutting it off. */
+.announcement {
+  height: auto;
+  min-height: var(--header-height);
+}
+
+.announcement-content {
+  white-space: normal;
+}

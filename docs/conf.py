@@ -54,7 +54,16 @@ html_theme = 'furo'
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ['_static']
 
+html_css_files = ['fork.css']
+
 html_theme_options = {
+    'announcement': (
+        'This is the documentation of the '
+        '<a href="https://github.com/Netsession-LAN/byceps">Netsession fork</a>'
+        ' of BYCEPS: the original BYCEPS documentation plus the '
+        "fork's features. The official BYCEPS documentation is at "
+        '<a href="https://byceps.readthedocs.io/">byceps.readthedocs.io</a>.'
+    ),
     'dark_css_variables': {
         'color-brand-primary': '#33aa88',
         'color-brand-content': '#33aa88',
@@ -65,9 +74,52 @@ html_theme_options = {
     },
 }
 
-html_title = 'BYCEPS'
+html_title = 'BYCEPS (Netsession fork)'
 
 html_logo = 'logo.svg'
 
 pygments_style = 'trac'
 pygments_dark_style = 'gruvbox-dark'
+
+
+# -- Fork note ---------------------------------------------------------------
+
+# The feature branches share a "Features" section. Its note that the
+# section comes from this fork is added here, so the feature branches
+# carry nothing that is specific to the fork.
+
+FORK_NOTE = """\
+This section comes from the `Netsession fork`_ of BYCEPS. Everything
+else in this documentation is the original `BYCEPS documentation`_,
+with thanks to Jochen Kupperschmidt and the contributors of BYCEPS.
+Each feature lives in a branch of its own and can be merged onto the
+original on its own.
+
+.. _Netsession fork: https://github.com/Netsession-LAN/byceps
+.. _BYCEPS documentation: https://byceps.readthedocs.io/
+
+"""
+
+FORK_NOTE_ANCHOR = 'Guides to individual features:'
+
+
+def add_fork_note(app, docname, source):
+    """Put the fork note in front of the introduction of the features
+    section; fail if the introduction is missing, so the note cannot
+    disappear silently."""
+    if docname != 'features/index':
+        return
+
+    if FORK_NOTE_ANCHOR not in source[0]:
+        raise ValueError(
+            f'features/index lacks "{FORK_NOTE_ANCHOR}", '
+            'so the fork note cannot be added'
+        )
+
+    source[0] = source[0].replace(
+        FORK_NOTE_ANCHOR, FORK_NOTE + FORK_NOTE_ANCHOR, 1
+    )
+
+
+def setup(app):
+    app.connect('source-read', add_fork_note)

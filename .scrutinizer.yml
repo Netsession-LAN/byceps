@@ -17,3 +17,7 @@ tools:
     config:
       duplication_detector:
         enabled: false
+  # Coverage comes from the GitHub Actions test run
+  # (.github/workflows/netsession-tests.yml), which uploads coverage.xml.
+  external_code_coverage:
+    timeout: 1800
