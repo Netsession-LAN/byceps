@@ -258,6 +258,8 @@ msgstr "Neueste enthaltene Party"
 #: byceps/services/authn/identity_tag/blueprints/admin/templates/admin/authn/identity_tag/index.html:41
 #: byceps/services/orga_team/blueprints/admin/forms.py:46
 #: byceps/services/shop/order/blueprints/admin/templates/admin/shop/order/_view_orderer.html:5
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/deny_form.html:21
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:111
 #: byceps/services/ticketing/blueprints/admin/templates/admin/ticketing/_ticket_list.html:10
 #: byceps/services/ticketing/blueprints/admin/templates/admin/ticketing/view_ticket.html:103
 #: byceps/services/ticketing/checkin/blueprints/admin/templates/admin/ticketing/checkin/_ticket_list.html:21
@@ -511,6 +513,7 @@ msgstr "Hinzufügen"
 #: byceps/services/news/blueprints/admin/templates/admin/news/channel_index_for_brand.html:58
 #: byceps/services/page/blueprints/admin/templates/admin/page/view_version.html:28
 #: byceps/services/seating/blueprints/admin/templates/admin/seating/index_for_party.html:70
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/_actions.html:17
 #: byceps/services/site/navigation/blueprints/admin/templates/admin/site/navigation/index_for_site.html:124
 #: byceps/services/site/navigation/blueprints/admin/templates/admin/site/navigation/view.html:107
 #: byceps/services/snippet/blueprints/admin/templates/admin/snippet/view_version.html:33
@@ -644,6 +647,7 @@ msgstr "%(screen_name)s, so kannst du ein neues Passwort festlegen"
 #: byceps/services/authn/password/authn_password_reset_service.py:49
 #: byceps/services/shop/order/email/order_email_service.py:301
 #: byceps/services/shop/orders/blueprints/site/views.py:588
+#: byceps/services/shop/purchase_request/purchase_request_email_service.py:137
 #: byceps/services/ticketing/blueprints/site/notification_service.py:170
 #: byceps/services/user/user_email_address_service.py:81
 #: byceps/services/user/user_email_address_service.py:226
@@ -769,6 +773,8 @@ msgstr "Anfordern"
 #: byceps/services/shop/catalog/blueprints/admin/templates/admin/shop/catalog/catalog_update_form.html:19
 #: byceps/services/shop/catalog/blueprints/admin/templates/admin/shop/catalog/collection_update_form.html:19
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/update_form.html:45
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/create_approval_form.html:24
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/update_approval_form.html:22
 #: byceps/services/shop/storefront/blueprints/admin/templates/admin/shop/storefront/update_form.html:21
 #: byceps/services/site/blueprints/admin/templates/admin/site/assign_news_channels_form.html:20
 #: byceps/services/site/blueprints/admin/templates/admin/site/update_form.html:31
@@ -2178,6 +2184,11 @@ msgstr "Marke erstellen"
 #: byceps/services/shop/order/sold_products_service.py:143
 #: byceps/services/shop/payment/blueprints/admin/templates/admin/shop/payment/index.html:14
 #: byceps/services/shop/product/blueprints/admin/forms.py:38
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/deny_form.html:25
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:112
+#: byceps/services/shop/purchase_request/blueprints/site/forms.py:19
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/_request_details.html:2
+#: byceps/services/shop/purchase_request/purchase_request_notification_service.py:79
 #: byceps/services/shop/shop/blueprints/admin/templates/admin/shop/shop/view.html:46
 #: byceps/services/site/blueprints/admin/templates/admin/site/view.html:130
 #: byceps/services/site/navigation/blueprints/admin/forms.py:41
@@ -2249,7 +2260,7 @@ msgstr "nicht angegeben"
 #: byceps/services/brand/blueprints/admin/templates/admin/brand/view.html:53
 #: byceps/services/core/blueprints/admin/templates/layout/admin/_header_nav_brand.html:43
 #: byceps/services/core/blueprints/admin/templates/layout/admin/_header_nav_party.html:49
-#: byceps/services/core/blueprints/admin/templates/layout/admin/_header_nav_shop.html:49
+#: byceps/services/core/blueprints/admin/templates/layout/admin/_header_nav_shop.html:55
 #: byceps/services/core/blueprints/admin/templates/layout/admin/_header_nav_site.html:38
 #: byceps/services/core/blueprints/site/templates/layout/_current_user_menu_items.html:22
 #: byceps/services/guest_server/blueprints/admin/templates/admin/guest_server/setting_view.html:5
@@ -2612,17 +2623,26 @@ msgid "Orders"
 msgstr "Bestellungen"
 
 #: byceps/services/core/blueprints/admin/templates/layout/admin/_header_nav_shop.html:37
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/create_approval_form.html:10
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/deny_form.html:11
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:10
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/update_approval_form.html:7
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/update_approval_form.html:10
+msgid "Purchase requests"
+msgstr "Kaufanfragen"
+
+#: byceps/services/core/blueprints/admin/templates/layout/admin/_header_nav_shop.html:43
 #: byceps/services/shop/shipping/blueprints/admin/templates/admin/shop/shipping/view_for_shop.html:3
 msgid "Shipping"
 msgstr "Versand"
 
-#: byceps/services/core/blueprints/admin/templates/layout/admin/_header_nav_shop.html:43
+#: byceps/services/core/blueprints/admin/templates/layout/admin/_header_nav_shop.html:49
 #: byceps/services/shop/email/blueprints/admin/templates/admin/shop/email/view_for_shop.html:6
 #: byceps/services/shop/email/blueprints/admin/templates/admin/shop/email/view_for_shop.html:30
 msgid "Email"
 msgstr "E-Mail"
 
-#: byceps/services/core/blueprints/admin/templates/layout/admin/_header_nav_shop.html:55
+#: byceps/services/core/blueprints/admin/templates/layout/admin/_header_nav_shop.html:61
 #: byceps/services/core/blueprints/admin/templates/layout/admin/_header_nav_site.html:19
 #: byceps/services/snippet/blueprints/admin/forms.py:23
 #: byceps/services/snippet/blueprints/admin/templates/admin/snippet/create_form.html:7
@@ -2999,7 +3019,10 @@ msgstr "Benutzerregistrierung"
 #: byceps/services/party/blueprints/admin/templates/macros/admin/party.html:64
 #: byceps/services/shop/cancellation_request/blueprints/admin/templates/admin/shop/cancellation_request/index.html:33
 #: byceps/services/shop/cancellation_request/blueprints/admin/templates/admin/shop/cancellation_request/index.html:93
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:16
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:36
 #: byceps/services/shop/shop/blueprints/admin/templates/admin/shop/shop/dashboard.html:19
+#: byceps/services/shop/shop/blueprints/admin/templates/admin/shop/shop/dashboard.html:22
 #: byceps/services/shop/storefront/blueprints/admin/templates/macros/admin/shop/storefront.html:19
 #: byceps/services/site/blueprints/admin/templates/admin/site/view.html:48
 #: byceps/services/site/blueprints/admin/templates/admin/site/view.html:54
@@ -3120,6 +3143,8 @@ msgstr "Betrag"
 #: byceps/services/shop/orders/blueprints/site/templates/site/shop/orders/index.html:23
 #: byceps/services/shop/payment/blueprints/admin/templates/admin/shop/payment/index.html:15
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view_orders.html:29
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:86
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:115
 #: byceps/services/shop/shop/blueprints/admin/templates/admin/shop/shop/view.html:28
 #: byceps/services/shop/storefront/blueprints/admin/templates/admin/shop/storefront/index_for_shop.html:31
 #: byceps/services/shop/storefront/blueprints/admin/templates/admin/shop/storefront/view.html:58
@@ -5470,6 +5495,7 @@ msgstr "belegt"
 #: byceps/services/seating/blueprints/site/templates/site/seating/index.html:31
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/index_for_shop.html:76
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:146
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:39
 #: byceps/services/ticketing/blueprints/admin/templates/admin/ticketing/_ticket_list.html:28
 #: byceps/services/ticketing/blueprints/site/templates/site/ticketing/index_mine.html:129
 msgid "available"
@@ -5788,12 +5814,22 @@ msgstr "Bestellungen bearbeiten"
 msgid "View shop orders"
 msgstr "Bestellungen anzeigen"
 
+#: byceps/services/shop/permissions.py:47
+msgid "Decide on shop purchase requests"
+msgstr "Über Kaufanfragen im Shop entscheiden"
+
+#: byceps/services/shop/permissions.py:48
+msgid "View shop purchase requests"
+msgstr "Kaufanfragen im Shop anzeigen"
+
 #: byceps/services/shop/cancellation_request/blueprints/admin/templates/admin/shop/cancellation_request/index.html:9
 msgid "Cancellation requests"
 msgstr "Stornierungsanfragen"
 
 #: byceps/services/shop/cancellation_request/blueprints/admin/templates/admin/shop/cancellation_request/index.html:34
 #: byceps/services/shop/cancellation_request/blueprints/admin/templates/admin/shop/cancellation_request/index.html:91
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:18
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:37
 #: byceps/services/shop/shop/blueprints/admin/templates/admin/shop/shop/dashboard.html:20
 msgid "accepted"
 msgstr "akzeptiert"
@@ -5854,6 +5890,11 @@ msgstr "Keine Stornierungsanfragen."
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:8
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:40
 #: byceps/services/shop/product/blueprints/admin/templates/layout/admin/shop/product.html:36
+#: byceps/services/shop/purchase_request/blueprints/admin/forms.py:50
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/deny_form.html:29
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:35
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:94
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:114
 msgid "Product"
 msgstr "Produkt"
 
@@ -5963,6 +6004,7 @@ msgstr "Artikelnummer"
 #: byceps/services/shop/orders/blueprints/site/templates/site/shop/orders/_products.html:5
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/index_for_shop.html:73
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:55
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/view_for_product.html:22
 #: byceps/services/shop/shipping/blueprints/admin/templates/admin/shop/shipping/view_for_shop.html:14
 msgctxt "product"
 msgid "Name"
@@ -6435,6 +6477,7 @@ msgstr "Verarbeitung"
 #: byceps/services/shop/product/blueprints/admin/forms.py:40
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/index_for_shop.html:75
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:69
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/view_for_product.html:26
 msgid "Unit price"
 msgstr "Stückpreis"
 
@@ -6566,43 +6609,43 @@ msgid "waiting for shipping"
 msgstr "auf Versand wartend"
 
 #: byceps/services/shop/order/blueprints/site/service.py:71
-#: byceps/services/shop/order/blueprints/site/views.py:64
-#: byceps/services/shop/order/blueprints/site/views.py:123
+#: byceps/services/shop/order/blueprints/site/views.py:67
+#: byceps/services/shop/order/blueprints/site/views.py:126
 msgid "No products are available."
 msgstr "Es sind keine Produkte verfügbar."
 
-#: byceps/services/shop/order/blueprints/site/views.py:50
-#: byceps/services/shop/order/blueprints/site/views.py:109
-#: byceps/services/shop/order/blueprints/site/views.py:171
-#: byceps/services/shop/order/blueprints/site/views.py:233
+#: byceps/services/shop/order/blueprints/site/views.py:53
+#: byceps/services/shop/order/blueprints/site/views.py:112
+#: byceps/services/shop/order/blueprints/site/views.py:175
+#: byceps/services/shop/order/blueprints/site/views.py:238
 msgid "The shop is closed."
 msgstr "Der Shop ist derzeit geschlossen."
 
-#: byceps/services/shop/order/blueprints/site/views.py:138
+#: byceps/services/shop/order/blueprints/site/views.py:141
 msgid "No products have been selected."
 msgstr "Es wurden keine Produkte ausgewählt."
 
-#: byceps/services/shop/order/blueprints/site/views.py:145
-#: byceps/services/shop/order/blueprints/site/views.py:269
+#: byceps/services/shop/order/blueprints/site/views.py:148
+#: byceps/services/shop/order/blueprints/site/views.py:274
 msgid "Placing the order has failed."
 msgstr "Die Bestellung ist fehlgeschlagen."
 
-#: byceps/services/shop/order/blueprints/site/views.py:189
-#: byceps/services/shop/order/blueprints/site/views.py:237
+#: byceps/services/shop/order/blueprints/site/views.py:193
+#: byceps/services/shop/order/blueprints/site/views.py:242
 msgid "The product cannot be ordered directly."
 msgstr "Das Produkt kann nicht direkt bestellt werden."
 
-#: byceps/services/shop/order/blueprints/site/views.py:196
-#: byceps/services/shop/order/blueprints/site/views.py:247
+#: byceps/services/shop/order/blueprints/site/views.py:200
+#: byceps/services/shop/order/blueprints/site/views.py:252
 msgid "You cannot place another order."
 msgstr "Du kannst keine weitere Bestellung aufgeben."
 
-#: byceps/services/shop/order/blueprints/site/views.py:206
-#: byceps/services/shop/order/blueprints/site/views.py:254
+#: byceps/services/shop/order/blueprints/site/views.py:210
+#: byceps/services/shop/order/blueprints/site/views.py:259
 msgid "The product is not available."
 msgstr "Das Produkt ist nicht verfügbar."
 
-#: byceps/services/shop/order/blueprints/site/views.py:299
+#: byceps/services/shop/order/blueprints/site/views.py:304
 #, python-format
 msgid "Your order <strong>%(order_number)s</strong> has been placed. Thank you!"
 msgstr ""
@@ -6804,6 +6847,7 @@ msgstr "storniert"
 #: byceps/services/shop/orders/blueprints/site/templates/site/shop/orders/cancel_form.html:12
 #: byceps/services/shop/orders/blueprints/site/templates/site/shop/orders/index.html:4
 #: byceps/services/shop/orders/blueprints/site/templates/site/shop/orders/view.html:12
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/view_for_product.html:42
 msgid "Your orders"
 msgstr "Deine Bestellungen"
 
@@ -7171,6 +7215,7 @@ msgid "Including attached products"
 msgstr "Einschließlich angehängter Produkte"
 
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:147
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:38
 msgid "ordered"
 msgstr "bestellt"
 
@@ -7303,6 +7348,289 @@ msgstr "Dieses Produkt wurde noch nicht gekauft."
 msgid "unlimited"
 msgstr "unbegrenzt"
 
+#: byceps/services/shop/purchase_request/purchase_request_email_service.py:56
+#, python-format
+msgid "Your purchase request for \"%(product_name)s\" has been accepted."
+msgstr "Deine Kaufanfrage für \"%(product_name)s\" wurde angenommen."
+
+#: byceps/services/shop/purchase_request/purchase_request_email_service.py:62
+#, python-format
+msgid ""
+"your request to buy \"%(product_name)s\" has been accepted. You can buy "
+"the product now."
+msgstr ""
+"deine Anfrage für \"%(product_name)s\" wurde angenommen. Du kannst das "
+"Produkt jetzt kaufen."
+
+#: byceps/services/shop/purchase_request/purchase_request_email_service.py:78
+#, python-format
+msgid "Your purchase request for \"%(product_name)s\" has been denied."
+msgstr "Deine Kaufanfrage für \"%(product_name)s\" wurde abgelehnt."
+
+#: byceps/services/shop/purchase_request/purchase_request_email_service.py:84
+#, python-format
+msgid "unfortunately, your request to buy \"%(product_name)s\" has been denied."
+msgstr "deine Anfrage für \"%(product_name)s\" wurde leider abgelehnt."
+
+#: byceps/services/shop/purchase_request/purchase_request_notification_service.py:66
+#, python-format
+msgid "New purchase request for \"%(product_name)s\""
+msgstr "Neue Kaufanfrage für \"%(product_name)s\""
+
+#: byceps/services/shop/purchase_request/purchase_request_notification_service.py:72
+#, python-format
+msgid ""
+"%(screen_name)s has requested to buy \"%(product_name)s\" on "
+"%(created_at)s."
+msgstr ""
+"%(screen_name)s hat am %(created_at)s angefragt, \"%(product_name)s\" zu "
+"kaufen."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:112
+#: byceps/services/shop/purchase_request/blueprints/site/forms.py:22
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/_request_details.html:4
+#: byceps/services/shop/purchase_request/purchase_request_notification_service.py:80
+msgid "Reference"
+msgstr "Referenz"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:113
+#: byceps/services/shop/purchase_request/blueprints/site/forms.py:26
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/_request_details.html:6
+#: byceps/services/shop/purchase_request/purchase_request_notification_service.py:81
+msgid "Message"
+msgstr "Nachricht"
+
+#: byceps/services/shop/purchase_request/purchase_request_notification_service.py:86
+msgid ""
+"Please decide on the request in the admin area of the shop, under "
+"\"Purchase requests\"."
+msgstr ""
+"Bitte entscheide über die Anfrage im Admin-Bereich des Shops unter "
+"\"Kaufanfragen\"."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/approval_views.py:70
+#, python-format
+msgid ""
+"Product \"%(name)s\" can now only be bought after a request has been "
+"accepted."
+msgstr ""
+"Das Produkt \"%(name)s\" kann jetzt nur noch nach einer angenommenen "
+"Anfrage gekauft werden."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/approval_views.py:118
+msgid "The changes have been saved."
+msgstr "Die Änderungen wurden gespeichert."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/approval_views.py:131
+msgid "The product can be bought without a request again."
+msgstr "Das Produkt kann wieder ohne Anfrage gekauft werden."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/forms.py:24
+msgid "Note to the requester"
+msgstr "Nachricht an die anfragende Person"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/forms.py:31
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:62
+msgid "Email addresses to notify about new requests"
+msgstr "E-Mail-Adressen für Hinweise auf neue Anfragen"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/forms.py:41
+#, python-format
+msgid "Invalid email address: %(address)s"
+msgstr "Ungültige E-Mail-Adresse: %(address)s"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/views.py:112
+msgid "The request has been accepted."
+msgstr "Die Anfrage wurde angenommen."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/views.py:114
+msgid "The request cannot be accepted."
+msgstr "Die Anfrage kann nicht angenommen werden."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/views.py:156
+msgid "The request has been denied."
+msgstr "Die Anfrage wurde abgelehnt."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/views.py:171
+msgid "The request is open again."
+msgstr "Die Anfrage ist wieder offen."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/views.py:186
+msgid "The request has been deleted."
+msgstr "Die Anfrage wurde gelöscht."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/views.py:188
+msgid "Accepted requests cannot be deleted."
+msgstr "Angenommene Anfragen können nicht gelöscht werden."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/views.py:195
+msgid "The user has already ordered the product."
+msgstr "Der Benutzer hat das Produkt bereits bestellt."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/views.py:197
+msgid "The request is not in a suitable state."
+msgstr "Die Anfrage ist nicht in einem passenden Zustand."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/_actions.html:4
+msgid "Accept"
+msgstr "Annehmen"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/_actions.html:8
+msgid "Deny"
+msgstr "Ablehnen"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/_actions.html:12
+msgid "Reopen"
+msgstr "Wieder öffnen"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/create_approval_form.html:7
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:78
+msgid "Require approval for a product"
+msgstr "Freigabe für ein Produkt verlangen"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/create_approval_form.html:20
+msgid ""
+"Only products that require a separate order are listed, so that the "
+"product is not offered in the list of products."
+msgstr ""
+"Aufgeführt sind nur Produkte, die separat bestellt werden müssen, damit "
+"das Produkt nicht in der Produktliste angeboten wird."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/create_approval_form.html:21
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/update_approval_form.html:19
+msgid "One address per line. Without addresses, no notification is sent."
+msgstr "Eine Adresse pro Zeile. Ohne Adressen wird kein Hinweis verschickt."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/create_approval_form.html:27
+msgid "No product requires a separate order."
+msgstr "Kein Produkt muss separat bestellt werden."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/deny_form.html:8
+msgid "Deny purchase request"
+msgstr "Kaufanfrage ablehnen"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/deny_form.html:41
+msgid "Optional. The note is visible to the requester."
+msgstr "Optional. Die Nachricht ist für die anfragende Person sichtbar."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/deny_form.html:48
+msgid "Deny request"
+msgstr "Anfrage ablehnen"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:20
+msgid "denied"
+msgstr "abgelehnt"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:22
+msgid "withdrawn"
+msgstr "zurückgezogen"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:30
+msgid "Products that require approval"
+msgstr "Produkte mit Freigabe"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:52
+msgid "More requests have been accepted than items are available."
+msgstr "Es wurden mehr Anfragen angenommen, als Stück verfügbar sind."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:64
+msgid "No approval required"
+msgstr "Keine Freigabe mehr verlangen"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:74
+msgid "No product requires approval."
+msgstr "Kein Produkt verlangt eine Freigabe."
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:82
+msgid "Requests"
+msgstr "Anfragen"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:87
+msgid "all states"
+msgstr "alle Status"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:95
+msgid "all products"
+msgstr "alle Produkte"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:102
+msgid "Filter"
+msgstr "Filter"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:110
+msgid "Received"
+msgstr "Eingang"
+
+#: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:145
+msgid "No purchase requests."
+msgstr "Keine Kaufanfragen."
+
+#: byceps/services/shop/purchase_request/blueprints/site/decorators.py:35
+msgid "This product requires an accepted purchase request."
+msgstr "Für dieses Produkt ist eine angenommene Kaufanfrage nötig."
+
+#: byceps/services/shop/purchase_request/blueprints/site/views.py:81
+msgid "Your request has been submitted."
+msgstr "Deine Anfrage wurde abgeschickt."
+
+#: byceps/services/shop/purchase_request/blueprints/site/views.py:83
+msgid "You have already made a request."
+msgstr "Du hast bereits eine Anfrage gestellt."
+
+#: byceps/services/shop/purchase_request/blueprints/site/views.py:104
+msgid "Your request has been withdrawn."
+msgstr "Deine Anfrage wurde zurückgezogen."
+
+#: byceps/services/shop/purchase_request/blueprints/site/views.py:106
+msgid "The request cannot be withdrawn anymore."
+msgstr "Die Anfrage kann nicht mehr zurückgezogen werden."
+
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/view_for_product.html:7
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/view_for_product.html:17
+msgid "Purchase request"
+msgstr "Kaufanfrage"
+
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/view_for_product.html:34
+#, python-format
+msgid "Your request from %(date)s is waiting for a decision."
+msgstr "Deine Anfrage vom %(date)s wartet auf eine Entscheidung."
+
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/view_for_product.html:37
+msgid "Withdraw request"
+msgstr "Anfrage zurückziehen"
+
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/view_for_product.html:41
+msgid "Your request has been accepted, and you have ordered the product."
+msgstr "Deine Anfrage wurde angenommen, und du hast das Produkt bestellt."
+
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/view_for_product.html:44
+msgid "Your request has been accepted. You can buy the product now."
+msgstr "Deine Anfrage wurde angenommen. Du kannst das Produkt jetzt kaufen."
+
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/view_for_product.html:45
+msgid "Buy now"
+msgstr "Jetzt kaufen"
+
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/view_for_product.html:48
+msgid "Unfortunately, your request has been denied."
+msgstr "Deine Anfrage wurde leider abgelehnt."
+
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/view_for_product.html:53
+msgid ""
+"This product can only be bought after your request has been accepted. "
+"Please tell us who you are."
+msgstr ""
+"Dieses Produkt kann nur gekauft werden, nachdem deine Anfrage angenommen "
+"wurde. Bitte sag uns, wer du bist."
+
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/view_for_product.html:58
+msgid "for example a club, a team or a person who can vouch for you"
+msgstr "zum Beispiel ein Verein, ein Team oder eine Person, die für dich bürgt"
+
+#: byceps/services/shop/purchase_request/blueprints/site/templates/site/shop/purchase_request/view_for_product.html:61
+msgid "Submit request"
+msgstr "Anfrage abschicken"
+
 #: byceps/services/shop/shipping/blueprints/admin/templates/admin/shop/shipping/view_for_shop.html:15
 msgid "Paid"
 msgstr "Bezahlt"
@@ -7317,7 +7645,7 @@ msgstr ""
 "Derzeit sind keine Produkte bestellt oder bezahlt, die versendet werden "
 "müssen."
 
-#: byceps/services/shop/shop/blueprints/admin/views.py:166
+#: byceps/services/shop/shop/blueprints/admin/views.py:172
 msgid "Shop has been created."
 msgstr "Der Shop wurde angelegt."
 
@@ -7340,7 +7668,13 @@ msgid_plural "cancellation requests"
 msgstr[0] "Stornierungsanfrage"
 msgstr[1] "Stornierungsanfragen"
 
-#: byceps/services/shop/shop/blueprints/admin/templates/admin/shop/shop/dashboard.html:23
+#: byceps/services/shop/shop/blueprints/admin/templates/admin/shop/shop/dashboard.html:22
+msgid "purchase request"
+msgid_plural "purchase requests"
+msgstr[0] "Kaufanfrage"
+msgstr[1] "Kaufanfragen"
+
+#: byceps/services/shop/shop/blueprints/admin/templates/admin/shop/shop/dashboard.html:27
 msgid "Recent Events"
 msgstr "Letzte Ereignisse"
 

@@ -1,0 +1,20 @@
+          <div class="button-row is-compact">
+            {%- if purchase_request.state.name in ('open', 'denied') %}
+            <form action="{{ url_for('.accept', request_id=purchase_request.id) }}" method="post">
+              <button type="submit" class="button is-compact color-success">{{ render_icon('success') }} <span>{{ _('Accept') }}</span></button>
+            </form>
+            {%- endif %}
+            {%- if purchase_request.state.name in ('open', 'accepted') %}
+            <a class="button is-compact" href="{{ url_for('.deny_form', request_id=purchase_request.id) }}">{{ render_icon('disabled') }} <span>{{ _('Deny') }}</span></a>
+            {%- endif %}
+            {%- if purchase_request.state.name in ('accepted', 'denied') %}
+            <form action="{{ url_for('.reopen', request_id=purchase_request.id) }}" method="post">
+              <button type="submit" class="button is-compact">{{ _('Reopen') }}</button>
+            </form>
+            {%- endif %}
+            {%- if purchase_request.state.name != 'accepted' %}
+            <form action="{{ url_for('.delete', request_id=purchase_request.id) }}" method="post">
+              <button type="submit" class="button is-compact color-danger">{{ render_icon('delete') }} <span>{{ _('Delete') }}</span></button>
+            </form>
+            {%- endif %}
+          </div>

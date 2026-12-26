@@ -13,6 +13,9 @@ from byceps.services.country import country_service
 from byceps.services.shop.order import order_service
 from byceps.services.shop.product import product_domain_service, product_service
 from byceps.services.shop.product.models import ProductCollection
+from byceps.services.shop.purchase_request.blueprints.site.decorators import (
+    purchase_approval_required,
+)
 from byceps.services.shop.shop import shop_service
 from byceps.services.shop.storefront import storefront_service
 from byceps.services.site.blueprints.site.navigation import (
@@ -154,6 +157,7 @@ def order():
 
 @blueprint.get('/order_single/<uuid:product_id>')
 @login_required
+@purchase_approval_required
 @templated
 @subnavigation_for_view('shop')
 def order_single_form(product_id, erroneous_form=None):
@@ -222,6 +226,7 @@ def order_single_form(product_id, erroneous_form=None):
 
 @blueprint.post('/order_single/<uuid:product_id>')
 @login_required
+@purchase_approval_required
 def order_single(product_id):
     """Order a single product."""
     product = _get_product_or_404(product_id)

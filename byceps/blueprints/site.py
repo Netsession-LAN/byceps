@@ -54,6 +54,10 @@ def register_site_blueprints(
             'services.shop.payment.stripe.blueprints.site',
             '/shop/payment/stripe',
         ),
+        (
+            'services.shop.purchase_request.blueprints.site',
+            '/shop/purchase_requests',
+        ),
         ('services.site.blueprints.site', None),
         ('services.snippet.blueprints.site', None),
         ('services.ticketing.blueprints.site', '/tickets'),
