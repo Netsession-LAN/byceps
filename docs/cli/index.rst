@@ -25,6 +25,14 @@ BYCEPS comes with a command-line tool for some tasks.
      - :ref:`Import users <Import Users>`
    * - ``byceps initialize-database``
      - :ref:`Initialize database <Initialize Database>`
+   * - ``byceps process-tournament-browser-push-outbox``
+     - :ref:`Send tournament notifications <Send Tournament Notifications>`
+   * - ``byceps process-tournament-discord-dm-outbox``
+     - :ref:`Send tournament notifications <Send Tournament Notifications>`
+   * - ``byceps process-tournament-discord-outbox``
+     - :ref:`Send tournament notifications <Send Tournament Notifications>`
+   * - ``byceps run-tournament-discord-bot``
+     - :ref:`Send tournament notifications <Send Tournament Notifications>`
    * - ``byceps run-tournament-timers``
      - :ref:`Run tournament timers <Run Tournament Timers>`
    * - ``flask shell``
@@ -313,3 +321,40 @@ Or keep it running and repeat the tasks every 60 seconds:
 
 It reads the configuration file given in the environment variable
 ``BYCEPS_CONFIG_FILE``.
+
+
+Send Tournament Notifications
+=============================
+
+Tournament notifications are queued in outboxes and sent by these
+commands:
+
+- ``byceps process-tournament-browser-push-outbox`` sends browser push
+  notifications.
+- ``byceps process-tournament-discord-outbox`` posts tournament events to
+  the Discord forum threads.
+- ``byceps process-tournament-discord-dm-outbox`` sends Discord direct
+  messages.
+
+Each processes up to ``--limit`` items (default: 50) once, or keeps
+running and repeats every ``--every`` seconds:
+
+.. code-block:: console
+
+    $ uv run byceps process-tournament-discord-outbox --every 15
+
+``byceps run-tournament-discord-bot`` connects the Discord bots to Discord
+so that they are shown as online, one connection per configured bot.
+Forum posts and direct messages are delivered without it. The bot token
+is set per party in the tournament admin.
+
+Messages and forum posts on Discord name "Tournaments" as their sender;
+browser notifications carry the title of the tournament instead. No icon
+is set by default. The sender name (on Discord) and the icon (in the
+browser and on Discord) can be set per brand with the brand settings
+``tournament_notification_sender_name`` and
+``tournament_notification_icon`` (path on the party's site or absolute
+URL of an image).
+
+These commands read the configuration file given in the environment
+variable ``BYCEPS_CONFIG_FILE``.

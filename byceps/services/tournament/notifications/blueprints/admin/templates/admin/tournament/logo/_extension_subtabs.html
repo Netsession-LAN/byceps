@@ -1,0 +1,7 @@
+<li>
+    {%- if current_logo_subtab == 'discord_forum' -%}
+    <span class="tabs-tab tabs-tab--current">{{ _('Discord forum images') }}</span>
+    {%- else -%}
+    <a class="tabs-tab" href="{{ url_for('.discord_forum_image_index', party_id=party.id) }}">{{ _('Discord forum images') }}</a>
+    {%- endif -%}
+  </li>

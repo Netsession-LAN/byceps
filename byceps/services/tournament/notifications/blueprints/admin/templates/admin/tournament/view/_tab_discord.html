@@ -1,0 +1,37 @@
+  <section class="box tournament-admin-form-section">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h2 class="tournament-admin-form-section-title">{{ _('Discord notifications') }}</h2>
+        <p class="tournament-admin-form-section-text">{{ _('Forum thread, tournament updates and Discord direct messages for this tournament.') }}</p>
+      </div>
+    </div>
+    <p class="dimmed mb">{{ _('Discord direct messages for the party') }}: {{ _('on') if discord_dm_config.enabled else _('off') }} · {{ _('Forum thread') }}: {{ discord_forum_thread_id|fallback(_('none yet')) }}</p>
+    <form action="{{ url_for('.discord_update', party_id=party.id, tournament_id=tournament.id) }}" method="post" class="tournament-admin-form-shell">
+      {{ render_admin_check_field(discord_form.discord_enabled, _('Automatically creates a Discord forum thread for this tournament and posts tournament updates there.')) }}
+      <div data-discord-forum-fields{% if not discord_settings.discord_enabled %} hidden{% endif %}>
+      {{ render_admin_field(discord_form.forum_channel_id, _('Discord forum channel ID in which the bot automatically creates the tournament thread.')) }}
+      {{ render_admin_field(discord_form.discord_forum_image_url, _('Large Discord image for the opening post of the tournament thread. The regular tournament logo is deliberately not used.')) }}
+      {{ render_admin_field(discord_form.applied_tag_ids, _('Comma-separated list of tag IDs that are applied automatically when the Discord forum thread is created.')) }}
+      {{ render_admin_multiselect(discord_form.event_mask, _('Select the tournament events that should additionally be posted to the Discord forum thread. Without a selection, the Discord forum cannot be enabled.')) }}
+      </div>
+      {%- if discord_dm_config.enabled %}
+      {{ render_admin_check_field(discord_form.discord_dm_enabled, _('Enables Discord direct messages for this tournament. The technical bot configuration is maintained party-wide on the notifications page.')) }}
+      {{ render_admin_multiselect(discord_form.discord_dm_event_mask, _('Select the events that should be sent as Discord direct messages for this tournament. Without a selection, Discord direct messages cannot be enabled.')) }}
+      {%- else %}
+      <p class="dimmed">{{ _('Discord direct messages are disabled globally for this party. Enable them under Tournaments › Notifications.') }}</p>
+      {%- if discord_settings.discord_dm_enabled %}<input type="hidden" name="discord_dm_enabled" value="y">{% endif %}{% for event in discord_settings.discord_dm_event_mask %}<input type="hidden" name="discord_dm_event_mask" value="{{ event }}">{% endfor %}
+      {%- endif %}
+      <div class="tournament-admin-form-actions">
+        <button type="submit" class="button color-primary">{{ _('Save Discord settings') }}</button>
+      </div>
+    </form>
+  </section>
+  <script>
+    (() => {
+      const toggle = document.querySelector('input[name="discord_enabled"]');
+      const fields = document.querySelector('[data-discord-forum-fields]');
+      if (toggle && fields) {
+        toggle.addEventListener('change', () => { fields.hidden = !toggle.checked; });
+      }
+    })();
+  </script>
