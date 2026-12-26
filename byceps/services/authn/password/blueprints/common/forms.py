@@ -13,7 +13,7 @@ from wtforms import PasswordField, StringField
 from wtforms.validators import EqualTo, InputRequired, Length, ValidationError
 
 from byceps.services.authn.password import authn_password_service
-from byceps.util.l10n import LocalizedForm
+from byceps.util.turnstile import TurnstileProtectedForm
 
 
 MINIMUM_PASSWORD_LENGTH = 10
@@ -37,11 +37,15 @@ class PasswordConfirmationMatches(EqualTo):
         )
 
 
-class RequestResetForm(LocalizedForm):
+class RequestResetForm(TurnstileProtectedForm):
+    turnstile_action = 'password_reset_request'
+
     screen_name = StringField(lazy_gettext('Username'), [InputRequired()])
 
 
-class ResetForm(LocalizedForm):
+class ResetForm(TurnstileProtectedForm):
+    turnstile_action: str | None = 'password_reset'
+
     new_password = PasswordField(
         lazy_gettext('New password'),
         [
@@ -59,6 +63,8 @@ class ResetForm(LocalizedForm):
 
 
 class UpdateForm(ResetForm):
+    turnstile_action = None
+
     old_password = PasswordField(
         lazy_gettext('Current password'), [InputRequired()]
     )

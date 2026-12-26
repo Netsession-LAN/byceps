@@ -150,7 +150,7 @@ msgstr "API-Tokens"
 #: byceps/services/tourney/tourney/blueprints/admin/templates/admin/tourney/tourney/create_form.html:27
 #: byceps/services/user/blueprints/admin/templates/admin/user/create_account_form.html:33
 #: byceps/services/user/blueprints/admin/templates/admin/user/index.html:18
-#: byceps/services/user/creation/blueprints/site/templates/site/user/creation/create_form.html:46
+#: byceps/services/user/creation/blueprints/site/templates/site/user/creation/create_form.html:48
 #: byceps/services/user_badge/blueprints/admin/templates/admin/user_badge/create_form.html:25
 #: byceps/services/user_group/blueprints/site/templates/site/user_group/create_form.html:17
 #: byceps/services/user_group/blueprints/site/templates/site/user_group/index.html:16
@@ -284,7 +284,7 @@ msgstr "Teilnehmer"
 #: byceps/services/authn/identity_tag/blueprints/admin/forms.py:20
 #: byceps/services/authn/login/blueprints/admin/forms.py:17
 #: byceps/services/authn/login/blueprints/site/forms.py:17
-#: byceps/services/authn/password/blueprints/common/forms.py:41
+#: byceps/services/authn/password/blueprints/common/forms.py:43
 #: byceps/services/orga/blueprints/admin/forms.py:23
 #: byceps/services/orga/blueprints/admin/templates/admin/orga/persons_for_brand.html:52
 #: byceps/services/orga/blueprints/admin/views.py:143
@@ -297,8 +297,8 @@ msgstr "Teilnehmer"
 #: byceps/services/ticketing/blueprints/site/templates/site/ticketing/view_printable_html.html:91
 #: byceps/services/user/blueprints/admin/forms.py:53
 #: byceps/services/user/blueprints/admin/templates/admin/user/_user_list.html:7
-#: byceps/services/user/creation/blueprints/site/forms.py:41
-#: byceps/services/user/email_address/blueprints/site/forms.py:17
+#: byceps/services/user/creation/blueprints/site/forms.py:43
+#: byceps/services/user/email_address/blueprints/site/forms.py:19
 #: byceps/services/user/settings/blueprints/site/templates/site/user/settings/_account.html:32
 #: byceps/services/whereabouts/blueprints/admin/forms.py:51
 msgid "Username"
@@ -545,33 +545,33 @@ msgstr "Wirklich löschen?"
 #: byceps/services/authn/login/blueprints/site/forms.py:18
 #: byceps/services/user/blueprints/admin/forms.py:75
 #: byceps/services/user/blueprints/admin/forms.py:171
-#: byceps/services/user/creation/blueprints/site/forms.py:57
+#: byceps/services/user/creation/blueprints/site/forms.py:59
 #: byceps/services/user/settings/blueprints/site/templates/site/user/settings/_account.html:52
 msgid "Password"
 msgstr "Passwort"
 
 #: byceps/services/authn/login/blueprints/admin/views.py:35
-#: byceps/services/authn/login/blueprints/site/views.py:35
+#: byceps/services/authn/login/blueprints/site/views.py:36
 #, python-format
 msgid "You are already logged in as \"%(screen_name)s\"."
 msgstr "Du bist bereits als Benutzer \"%(screen_name)s\" angemeldet."
 
 #: byceps/services/authn/login/blueprints/admin/views.py:71
-#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:48
+#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:49
 msgid "Login failed."
 msgstr "Die Anmeldung ist fehlgeschlagen."
 
 #: byceps/services/authn/login/blueprints/admin/templates/admin/authn/login/log_in_form.html:5
 #: byceps/services/authn/login/blueprints/admin/templates/admin/authn/login/log_in_form.html:59
-#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:6
-#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:52
+#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:7
+#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:54
 #: byceps/services/core/blueprints/admin/templates/layout/admin/_current_user.html:26
 #: byceps/services/core/blueprints/site/templates/layout/_current_user.html:18
 msgid "Log in"
 msgstr "Anmelden"
 
 #: byceps/services/authn/login/blueprints/admin/templates/admin/authn/login/log_in_form.html:56
-#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:45
+#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:46
 msgid "permanently stay logged in"
 msgstr "dauerhaft eingeloggt bleiben"
 
@@ -580,7 +580,7 @@ msgid "Forgot password?"
 msgstr "Passwort vergessen?"
 
 #: byceps/services/authn/login/blueprints/admin/templates/admin/authn/login/log_in_form.html:63
-#: byceps/services/authn/password/blueprints/common/templates/common/authn/password/reset_form.html:6
+#: byceps/services/authn/password/blueprints/common/templates/common/authn/password/reset_form.html:7
 #: byceps/services/user/blueprints/admin/templates/admin/user/_view_account_actions.html:9
 #: byceps/services/user/blueprints/admin/templates/admin/user/set_password_form.html:5
 msgid "Set new password"
@@ -608,31 +608,31 @@ msgstr ""
 msgid "Log out"
 msgstr "Abmelden"
 
-#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:57
+#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:59
 msgid "Not registered yet?"
 msgstr "Noch nicht registriert?"
 
-#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:57
+#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:59
 msgid "Create an account."
 msgstr "Erstelle ein Benutzerkonto."
 
-#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:58
+#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:60
 msgid "Confirmation email not received yet?"
 msgstr "Bestätigungs-E-Mail noch nicht erhalten?"
 
-#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:58
+#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:60
 msgid "Request it again."
 msgstr "Erneut anfordern."
 
-#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:60
+#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:62
 msgid "Forgot your password?"
 msgstr "Passwort vergessen?"
 
-#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:60
+#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:62
 msgid "Set new password."
 msgstr "Setze ein neues Passwort."
 
-#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:63
+#: byceps/services/authn/login/blueprints/site/templates/site/authn/login/log_in_form.html:65
 msgid "Login is disabled."
 msgstr "Die Anmeldung ist deaktiviert."
 
@@ -660,21 +660,21 @@ msgstr "hier kannst du ein neues Passwort festlegen:"
 msgid "The new password and its confirmation must match."
 msgstr "Das neue Passwort und dessen Wiederholung müssen übereinstimmen."
 
-#: byceps/services/authn/password/blueprints/common/forms.py:46
+#: byceps/services/authn/password/blueprints/common/forms.py:50
 msgid "New password"
 msgstr "Neues Passwort"
 
-#: byceps/services/authn/password/blueprints/common/forms.py:53
+#: byceps/services/authn/password/blueprints/common/forms.py:57
 msgid "New password (confirmation)"
 msgstr "Neues Passwort (Wiederholung)"
 
-#: byceps/services/authn/password/blueprints/common/forms.py:63
+#: byceps/services/authn/password/blueprints/common/forms.py:69
 #: byceps/services/user/settings/blueprints/site/forms.py:42
 #: byceps/services/user/settings/blueprints/site/forms.py:70
 msgid "Current password"
 msgstr "Aktuelles Passwort"
 
-#: byceps/services/authn/password/blueprints/common/forms.py:75
+#: byceps/services/authn/password/blueprints/common/forms.py:81
 #: byceps/services/user/settings/blueprints/site/forms.py:53
 msgid "The password does not match the current one."
 msgstr "Das eingegebene Passwort stimmt nicht mit dem bisherigen überein."
@@ -736,16 +736,16 @@ msgstr ""
 msgid "No valid token specified."
 msgstr "Es wurde kein gültiges Token angegeben."
 
-#: byceps/services/authn/password/blueprints/common/templates/common/authn/password/request_reset_form.html:5
+#: byceps/services/authn/password/blueprints/common/templates/common/authn/password/request_reset_form.html:6
 msgid "Request password reset"
 msgstr "Zurücksetzen deines Passworts anfordern"
 
-#: byceps/services/authn/password/blueprints/common/templates/common/authn/password/request_reset_form.html:16
-#: byceps/services/user/email_address/blueprints/site/templates/site/user/email_address/request_confirmation_email_form.html:16
+#: byceps/services/authn/password/blueprints/common/templates/common/authn/password/request_reset_form.html:18
+#: byceps/services/user/email_address/blueprints/site/templates/site/user/email_address/request_confirmation_email_form.html:18
 msgid "Request"
 msgstr "Anfordern"
 
-#: byceps/services/authn/password/blueprints/common/templates/common/authn/password/reset_form.html:18
+#: byceps/services/authn/password/blueprints/common/templates/common/authn/password/reset_form.html:20
 #: byceps/services/board/blueprints/admin/templates/admin/board/category_update_form.html:23
 #: byceps/services/board/blueprints/site/templates/site/board/posting_update_form.html:39
 #: byceps/services/board/blueprints/site/templates/site/board/topic_update_form.html:40
@@ -4394,7 +4394,7 @@ msgstr "Für diese Marke sind keine Newsletter-Listen vorhanden."
 #: byceps/services/newsletter/blueprints/admin/templates/admin/newsletter/index.html:3
 #: byceps/services/newsletter/blueprints/admin/templates/admin/newsletter/view_subscriptions.html:6
 #: byceps/services/newsletter/blueprints/admin/templates/admin/newsletter/view_subscriptions.html:15
-#: byceps/services/user/creation/blueprints/site/forms.py:94
+#: byceps/services/user/creation/blueprints/site/forms.py:96
 #: byceps/services/user/settings/blueprints/site/templates/site/user/settings/_newsletter.html:4
 msgid "Newsletter"
 msgstr "Newsletter"
@@ -4482,7 +4482,7 @@ msgstr ""
 #: byceps/services/user/blueprints/admin/forms.py:65
 #: byceps/services/user/blueprints/admin/forms.py:154
 #: byceps/services/user/blueprints/admin/templates/admin/user/_view_personal.html:7
-#: byceps/services/user/creation/blueprints/site/forms.py:80
+#: byceps/services/user/creation/blueprints/site/forms.py:82
 #: byceps/services/user/settings/blueprints/site/forms.py:98
 msgid "First name"
 msgstr "Vorname"
@@ -4492,7 +4492,7 @@ msgstr "Vorname"
 #: byceps/services/user/blueprints/admin/forms.py:68
 #: byceps/services/user/blueprints/admin/forms.py:157
 #: byceps/services/user/blueprints/admin/templates/admin/user/_view_personal.html:11
-#: byceps/services/user/creation/blueprints/site/forms.py:84
+#: byceps/services/user/creation/blueprints/site/forms.py:86
 #: byceps/services/user/settings/blueprints/site/forms.py:101
 msgid "Last name"
 msgstr "Nachname"
@@ -4539,7 +4539,7 @@ msgstr "Land"
 #: byceps/services/orga/blueprints/admin/views.py:151
 #: byceps/services/user/blueprints/admin/forms.py:71
 #: byceps/services/user/blueprints/admin/templates/admin/user/_view_account.html:45
-#: byceps/services/user/creation/blueprints/site/forms.py:53
+#: byceps/services/user/creation/blueprints/site/forms.py:55
 #: byceps/services/user/settings/blueprints/site/templates/site/user/settings/_account.html:42
 msgid "Email address"
 msgstr "E-Mail-Adresse"
@@ -5619,7 +5619,7 @@ msgstr ""
 #: byceps/services/shop/order/blueprints/admin/views.py:466
 #: byceps/services/shop/orders/blueprints/site/views.py:255
 #: byceps/services/shop/orders/blueprints/site/views.py:379
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:170
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:173
 #: byceps/services/user/blueprints/admin/views.py:675
 #: byceps/services/user/settings/blueprints/site/views.py:236
 msgid "An unexpected error occurred."
@@ -8415,7 +8415,7 @@ msgstr "Für diese Party sind keine Ticket-Kategorien vorhanden."
 msgid "Edit ticket category"
 msgstr "Ticket-Kategorie bearbeiten"
 
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:158
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:161
 msgid ""
 "The user account assigned to this ticket has been deleted. Check-in "
 "denied."
@@ -8423,7 +8423,7 @@ msgstr ""
 "Das dem Ticket zugewiesene Benutzerkonto ist gelöscht worden. Der Check-"
 "In ist nicht erlaubt."
 
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:165
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:168
 msgid ""
 "The user account assigned to this ticket has been suspended. Check-in "
 "denied."
@@ -8431,7 +8431,7 @@ msgstr ""
 "Das dem Ticket zugewiesene Benutzerkonto ist gesperrt. Der Check-In ist "
 "nicht erlaubt."
 
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:179
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:182
 #, python-format
 msgid ""
 "User <em>%(screen_name)s</em> has been checked in with ticket <a "
@@ -8440,7 +8440,7 @@ msgstr ""
 "Benutzer <em>%(screen_name)s</em> wurde mit Ticket <a "
 "href=\"%(ticket_url)s\">%(ticket_code)s</a> eingecheckt."
 
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:191
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:194
 #, python-format
 msgid ""
 "Ticket <a href=\"%(ticket_url)s\">%(ticket_code)s</a> does not occupy a "
@@ -8449,7 +8449,7 @@ msgstr ""
 "Ticket <a href=\"%(ticket_url)s\">%(ticket_code)s</a> belegt noch keinen "
 "Sitzplatz."
 
-#: byceps/services/ticketing/checkin/blueprints/admin/views.py:211
+#: byceps/services/ticketing/checkin/blueprints/admin/views.py:214
 msgid "Check-in has been reverted."
 msgstr "Der Check-In wurde rückgängig gemacht."
 
@@ -9236,7 +9236,7 @@ msgid "The reason will be saved as <em>internal</em> remark."
 msgstr "Der Grund wird als <em>interner Vermerk</em> gespeichert."
 
 #: byceps/services/user/blueprints/admin/templates/admin/user/create_account_form.html:5
-#: byceps/services/user/creation/blueprints/site/templates/site/user/creation/create_form.html:5
+#: byceps/services/user/creation/blueprints/site/templates/site/user/creation/create_form.html:6
 msgid "Create user account"
 msgstr "Benutzerkonto erstellen"
 
@@ -9548,11 +9548,11 @@ msgstr "Rollen verwalten"
 msgid "No permissions are assigned to the user."
 msgstr "Dem Benutzer sind keine Berechtigungen zugewiesen."
 
-#: byceps/services/user/creation/blueprints/site/forms.py:59
+#: byceps/services/user/creation/blueprints/site/forms.py:61
 msgid "Bot"
 msgstr "Bot"
 
-#: byceps/services/user/creation/blueprints/site/forms.py:64
+#: byceps/services/user/creation/blueprints/site/forms.py:66
 msgid "Bots are not permitted."
 msgstr "Bots sind nicht erlaubt."
 
@@ -9570,15 +9570,15 @@ msgstr ""
 msgid "User account creation is disabled."
 msgstr "Das Erstellen von Benutzerkonten ist deaktiviert."
 
-#: byceps/services/user/creation/blueprints/site/templates/site/user/creation/create_form.html:13
+#: byceps/services/user/creation/blueprints/site/templates/site/user/creation/create_form.html:14
 msgid "publicly visible"
 msgstr "öffentlich sichtbar"
 
-#: byceps/services/user/creation/blueprints/site/templates/site/user/creation/create_form.html:40
+#: byceps/services/user/creation/blueprints/site/templates/site/user/creation/create_form.html:41
 msgid "I like to subscribe to the newsletter."
 msgstr "Ich möchte den Newsletter erhalten."
 
-#: byceps/services/user/creation/blueprints/site/templates/site/user/creation/create_form.html:43
+#: byceps/services/user/creation/blueprints/site/templates/site/user/creation/create_form.html:44
 msgid "I am a bot."
 msgstr "Ich bin ein Bot."
 
@@ -9639,7 +9639,7 @@ msgstr "Bitte bestätige, dass dies deine E-Mail-Adresse ist:"
 msgid "Confirm"
 msgstr "Bestätigen"
 
-#: byceps/services/user/email_address/blueprints/site/templates/site/user/email_address/request_confirmation_email_form.html:5
+#: byceps/services/user/email_address/blueprints/site/templates/site/user/email_address/request_confirmation_email_form.html:6
 msgid "Request verification email again"
 msgstr "Bestätigungs-E-Mail erneut anfordern"
 
@@ -10255,6 +10255,10 @@ msgstr "Zurück"
 #: byceps/services/whereabouts/blueprints/admin/templates/admin/whereabouts/whereabouts_index.html:7
 msgid "Whereabouts"
 msgstr "Verbleibe"
+
+#: byceps/util/turnstile.py:102
+msgid "Turnstile verification failed. Please try again."
+msgstr "Die Turnstile-Prüfung ist fehlgeschlagen. Bitte probiere es erneut."
 
 #: byceps/util/views.py:74
 msgid "Please log in."
