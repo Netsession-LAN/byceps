@@ -1,0 +1,13 @@
+{#- In the box of the user's own entry: their division. #}
+{%- set own_division = site_division_by_participant_id.get(current_participant.id) if site_division_by_participant_id is defined else none %}
+{%- if own_division %}
+<div class="tournament-overview-checkin">
+  <h3>{{ _('Division') }}</h3>
+  <p><strong>{{ own_division.name }}</strong>{% if own_division.starts_at %} – {{ _('starts on %(date)s at %(time)s', date=own_division.starts_at|dateformat, time=own_division.starts_at|timeformat('short')) }}{% endif %}</p>
+</div>
+{%- elif site_divisions is defined %}
+<div class="tournament-overview-checkin">
+  <h3>{{ _('Division') }}</h3>
+  <p class="dimmed">{{ _('Not assigned to a division yet.') }}</p>
+</div>
+{%- endif %}

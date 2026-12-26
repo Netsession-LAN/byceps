@@ -81,6 +81,7 @@ signals.
    tournament/setup
    tournament/organizing
    tournament/formats
+   tournament/divisions
    tournament/playing
    tournament/reference
    tournament/notifications
