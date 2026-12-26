@@ -32,6 +32,7 @@ from byceps.config.models import (
     RedisConfig,
     SiteWebAppConfig,
     SmtpConfig,
+    SteamConfig,
     WebAppsConfig,
 )
 from byceps.database import db
@@ -116,6 +117,7 @@ def build_byceps_config(
     *,
     cloudflare_turnstile: CloudflareTurnstileConfig | None = None,
     metrics_enabled: bool = False,
+    steam: SteamConfig | None = None,
     style_guide_enabled: bool = False,
 ) -> BycepsConfig:
     return BycepsConfig(
@@ -153,6 +155,7 @@ def build_byceps_config(
             password=None,
             suppress_send=True,
         ),
+        steam=steam,
     )
 
 
@@ -238,10 +241,12 @@ def make_site_app(admin_app, make_byceps_config):
         site_id: SiteID,
         *,
         cloudflare_turnstile: CloudflareTurnstileConfig | None = None,
+        steam: SteamConfig | None = None,
         style_guide_enabled: bool = False,
     ) -> BycepsApp:
         byceps_config = make_byceps_config(
             cloudflare_turnstile=cloudflare_turnstile,
+            steam=steam,
             style_guide_enabled=style_guide_enabled,
         )
 
@@ -272,6 +277,7 @@ def make_byceps_config(
         *,
         cloudflare_turnstile: CloudflareTurnstileConfig | None = None,
         metrics_enabled: bool = False,
+        steam: SteamConfig | None = None,
         style_guide_enabled: bool = False,
     ) -> BycepsConfig:
         return build_byceps_config(
@@ -280,6 +286,7 @@ def make_byceps_config(
             redis_config,
             cloudflare_turnstile=cloudflare_turnstile,
             metrics_enabled=metrics_enabled,
+            steam=steam,
             style_guide_enabled=style_guide_enabled,
         )
 
