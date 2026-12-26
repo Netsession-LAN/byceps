@@ -17124,6 +17124,67 @@ msgstr "Gesponsert"
 msgid "Sponsor logo"
 msgstr "Sponsor-Logo"
 
+#: byceps/services/tournament/knockout_preliminary/engine.py:79
+#, python-format
+msgid ""
+"With %(count)s participants, %(remaining)s are left without a match: the "
+"preliminary round is not needed."
+msgstr ""
+"Bei %(count)s Teilnehmern sind %(remaining)s schon ohne Match übrig: Die "
+"Vorrunde wird nicht gebraucht."
+
+#: byceps/services/tournament/knockout_preliminary/planner_option.py:43
+msgid "Single elimination preliminary round"
+msgstr "K.-o.-Vorrunde"
+
+#: byceps/services/tournament/knockout_preliminary/planner_option.py:48
+msgid "Play out, with a match for 3rd place"
+msgstr "Ausspielen, mit Spiel um Platz 3"
+
+#: byceps/services/tournament/knockout_preliminary/planner_option.py:50
+msgid "Play out, without a match for 3rd place"
+msgstr "Ausspielen, ohne Spiel um Platz 3"
+
+#: byceps/services/tournament/knockout_preliminary/planner_option.py:51
+msgid "Stop when as many are left as advance"
+msgstr "Abbrechen, sobald so viele übrig sind, wie weiterkommen"
+
+#: byceps/services/tournament/knockout_preliminary/planner_option.py:82
+#, python-format
+msgid ""
+"Single elimination preliminary round: %(match_count)s matches, it stops "
+"when %(size)s are left; they advance."
+msgstr ""
+"K.-o.-Vorrunde: %(match_count)s Matches, sie endet, sobald %(size)s übrig"
+" sind; diese kommen weiter."
+
+#: byceps/services/tournament/knockout_preliminary/planner_option.py:89
+#, python-format
+msgid ""
+"Single elimination preliminary round: %(match_count)s matches, played "
+"out; the best %(size)s by the round they reached advance."
+msgstr ""
+"K.-o.-Vorrunde: %(match_count)s Matches, ausgespielt; die besten %(size)s"
+" nach erreichter Runde kommen weiter."
+
+#: byceps/services/tournament/knockout_preliminary/planner_option.py:101
+msgid ""
+"Played out, the round gives places for the seeding of the main stage. "
+"Stopped early, it needs fewer matches; all who are left are ranked "
+"equally and seeded by their seed."
+msgstr ""
+"Ausgespielt ergibt die Runde Plätze für die Setzliste der Hauptrunde. "
+"Vorzeitig abgebrochen braucht sie weniger Matches; alle Übrigen gelten "
+"als gleich platziert und werden nach ihrer Setzung gesetzt."
+
+#: byceps/services/tournament/knockout_preliminary/settings.py:60
+msgid ""
+"The number of participants left when the preliminary round stops must be "
+"a power of two of at least 2."
+msgstr ""
+"Die Zahl der Teilnehmer, bei der die Vorrunde endet, muss eine "
+"Zweierpotenz von mindestens 2 sein."
+
 #: byceps/services/tournament/notifications/browser_push_config.py:89
 #: byceps/services/tournament/notifications/browser_push_subscriptions.py:89
 msgid "The tables for browser notifications are still missing."
