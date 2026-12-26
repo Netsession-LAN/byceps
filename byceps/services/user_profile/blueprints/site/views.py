@@ -10,9 +10,12 @@ from operator import attrgetter
 
 from flask import abort, g
 
+from byceps.services.external_accounts import external_accounts_service
+from byceps.services.external_accounts.models import ConnectedExternalAccount
 from byceps.services.orga_team import orga_team_service
 from byceps.services.ticketing import ticket_attendance_service, ticket_service
 from byceps.services.user import user_service
+from byceps.services.user.models import UserID
 from byceps.services.user_badge import user_badge_awarding_service
 from byceps.util.framework.blueprint import create_blueprint
 from byceps.util.framework.templating import templated
@@ -58,4 +61,30 @@ def view(user_id):
         'orga_teams': orga_teams,
         'current_party_tickets': current_party_tickets,
         'attended_parties': attended_parties,
+        **_get_external_accounts_for_visitor(user.id),
     }
+
+
+def _get_external_accounts_for_visitor(
+    user_id: UserID,
+) -> dict[str, ConnectedExternalAccount | None]:
+    """Return the connected external accounts to show on the profile.
+
+    They link the user to an identity on another platform, so they are
+    not even loaded for visitors who are not logged in.
+    """
+    if not g.user.authenticated:
+        return {}
+
+    return {
+        'discord_account': _find_external_account(user_id, 'discord'),
+        'steam_account': _find_external_account(user_id, 'steam'),
+    }
+
+
+def _find_external_account(
+    user_id: UserID, service: str
+) -> ConnectedExternalAccount | None:
+    return external_accounts_service.find_connected_external_account_for_user_and_service(
+        user_id, service
+    )
