@@ -637,3 +637,28 @@ See :doc:`/features/steam` for a guide.
    it, the Steam ID is stored as name.
 
    *optional*
+
+
+Tournament Section
+==================
+
+The tournament system: tournaments with brackets, groups and free-for-all
+stages, registration, check-in and result reporting.
+
+See :doc:`/features/tournament` for a guide.
+
+An example that enables the tournament system:
+
+.. code-block:: toml
+
+    [tournament]
+    enabled = true
+
+
+.. confval:: tournament.enabled
+   :type: boolean
+   :default: ``false``
+
+   Enables the tournament system on the admin, site and API applications.
+
+   *required if section is defined*

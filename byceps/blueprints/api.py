@@ -11,7 +11,9 @@ from flask import Blueprint, Flask
 from byceps.util.framework.blueprint import register_blueprints
 
 
-def register_api_blueprints(app: Flask) -> None:
+def register_api_blueprints(
+    app: Flask, *, tournament_enabled: bool = False
+) -> None:
     api_v1 = Blueprint('v1', __name__)
 
     blueprints = [
@@ -26,6 +28,11 @@ def register_api_blueprints(app: Flask) -> None:
         ('services.user_badge.blueprints.api', '/user_badges'),
         ('services.whereabouts.blueprints.api', '/whereabouts'),
     ]
+
+    if tournament_enabled:
+        blueprints.append(
+            ('services.tournament.blueprints.api', '/tournaments')
+        )
 
     register_blueprints(api_v1, blueprints)
 

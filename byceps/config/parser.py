@@ -89,6 +89,7 @@ def parse_config(
         redis=toml_config.redis,
         smtp=toml_config.smtp,
         steam=toml_config.steam,
+        tournament=toml_config.tournament,
     )
 
     web_apps_config = toml_config.apps

@@ -1,0 +1,40 @@
+{#- Matches the admins have to decide, apart from the results that count. #}
+  {%- if overdue_match_count %}
+  <div class="box block tournament-admin-form-callout">
+    <strong>{{ _('Please check') }}:</strong>
+    {{ ngettext('The confirmation deadline of %(num)s match has passed, but it has not gone to review yet. Check that the tournament timers run.', 'The confirmation deadline of %(num)s matches has passed, but they have not gone to review yet. Check that the tournament timers run.', overdue_match_count) }}
+  </div>
+  {%- endif %}
+  <div class="row row--space-between block">
+    <h2 class="title">{{ _('Needs you') }}</h2>
+    <span class="dimmed">{{ attention_matches|length }}</span>
+  </div>
+  {%- if attention_matches %}
+  <div class="box mb">
+    <table class="itemlist is-vcentered is-wide">
+      <thead>
+        <tr>
+          <th>{{ _('Match') }}</th>
+          <th>{{ _('Participants') }}</th>
+          <th>{{ pgettext('cause', 'Reason') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- for match in attention_matches %}
+        <tr>
+          <td><a href="{{ url_for('.match_view', party_id=party.id, tournament_id=tournament.id, match_id=match.id) }}">{{ match_labels_by_id.get(match.id, _('Match') ~ ' #' ~ match.match_no|string) }}</a></td>
+          <td>
+            {%- for slot in slots_by_match_id.get(match.id, []) %}
+              {%- set participant = participants_by_id.get(slot.participant_id) if slot.participant_id else none %}
+              {{ participant.name if participant and participant.name else '-' }}{% if not loop.last %} vs {% endif %}
+            {%- endfor %}
+          </td>
+          <td>{{ _('Confirmation overdue') if match.state.value == 'pending_confirmation' else tournament_review_reason(match.review_reason_code) }}</td>
+        </tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+  {%- else %}
+  <div class="box no-data-message mb">{{ _('No match needs you.') }}</div>
+  {%- endif %}

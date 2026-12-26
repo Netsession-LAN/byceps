@@ -82,6 +82,24 @@ _VIEW_TYPES = [
         label=lazy_gettext('Galleries'),
         current_page_id='gallery',
     ),
+    ViewType(
+        name='tournament',
+        endpoint='tournament.index',
+        label=lazy_gettext('Tournaments'),
+        current_page_id='tournament_index',
+    ),
+    ViewType(
+        name='tournament_timetable',
+        endpoint='tournament.timetable',
+        label=lazy_gettext('Tournament timetable'),
+        current_page_id='tournament_timetable',
+    ),
+    ViewType(
+        name='tournament_open_matches',
+        endpoint='tournament.open_matches',
+        label=lazy_gettext('Open tournament matches'),
+        current_page_id='tournament_open_matches',
+    ),
 ]
 
 

@@ -1,0 +1,14 @@
+{%- from 'admin/tournament/_field_macros.html' import render_hint_field %}
+{%- set coin_names = tournament_coin_names(party.id) %}
+<div class="tournament-admin-form-grid">
+  {{ render_hint_field(form.coin_cost, _('How many %(coins)s a single tournament registration costs. For team tournaments, the "Who pays" setting also applies.', **coin_names), label=_('%(coin_title)s cost', **coin_names), min='0') }}
+</div>
+<details class="tournament-admin-inline-note"{% if form.errors %} open{% endif %}>
+  <summary>{{ _('Advanced') }}</summary>
+  <div class="tournament-admin-form-grid">
+    {{ render_hint_field(form.coin_refund_policy, _('Defines until when %(coins)s are refunded on deregistration. For round 1, refunds only end once all matches of the first round are completed.', **coin_names)) }}
+    {%- if 'coin_charge_mode' in form %}
+    {{ render_hint_field(form.coin_charge_mode, _('For team tournaments: only the captain pays, or each team member separately.')) }}
+    {%- endif %}
+  </div>
+</details>

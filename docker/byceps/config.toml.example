@@ -56,3 +56,6 @@ url = "redis://redis/0"
 #username = "smtp-user"
 #password = "smtp-password"
 #suppress_send = false
+
+#[tournament]
+#enabled = false

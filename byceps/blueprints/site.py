@@ -14,7 +14,10 @@ from .common import get_common_blueprints
 
 
 def register_site_blueprints(
-    app: Flask, *, style_guide_enabled: bool = False
+    app: Flask,
+    *,
+    style_guide_enabled: bool = False,
+    tournament_enabled: bool = False,
 ) -> None:
     common_blueprints = get_common_blueprints(
         style_guide_enabled=style_guide_enabled
@@ -73,5 +76,10 @@ def register_site_blueprints(
         ('services.user_message.blueprints.site', '/user_messages'),
         ('services.user_profile.blueprints.site', '/users'),
     ]
+
+    if tournament_enabled:
+        blueprints.append(
+            ('services.tournament.blueprints.site', '/tournaments')
+        )
 
     register_blueprints(app, blueprints)

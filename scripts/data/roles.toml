@@ -321,6 +321,23 @@ assigned_permissions = [
 ]
 
 [[roles]]
+id = 'tournament_admin'
+title = 'Turniersystem verwalten'
+assigned_permissions = [
+    'tournament.admin',
+    'tournament.manage',
+    'tournament.view',
+]
+
+[[roles]]
+id = 'tournament_referee'
+title = 'Turniere als Schiedsrichter betreuen'
+assigned_permissions = [
+    'tournament.admin',
+    'tournament.view',
+]
+
+[[roles]]
 id = 'user_admin'
 title = 'Benutzer verwalten'
 assigned_permissions = [

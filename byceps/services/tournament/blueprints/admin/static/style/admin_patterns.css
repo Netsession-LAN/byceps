@@ -1,0 +1,284 @@
+/* Shared admin patterns: visible keyboard
+  focus, required-field marker, larger touch targets on tablets. Colours
+  only via currentColor or existing variables. */
+
+.tournament-admin-form-shell :focus-visible,
+.tournament-admin-form-section :focus-visible,
+.tournament-admin-stage-actions :focus-visible,
+.tabs :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* a field label followed by a required control gets an asterisk */
+.form-control-block:has([required]) .form-label::after,
+.form-control-block:has([required]) .tournament-admin-form-label::after {
+  content: ' *';
+  color: var(--dimmed-color);
+}
+
+@media (pointer: coarse) {
+  .tournament-admin-stage-actions .button,
+  .tournament-admin-form-actions .button,
+  .tabs-tab {
+    min-height: 2.75rem;
+  }
+}
+
+/* Extensions can add tabs: on a narrow screen, they wrap instead of
+  widening the page. */
+ol.tabs {
+  flex-wrap: wrap;
+}
+
+/* wide tables scroll inside their wrapper instead of widening the
+  whole page on small screens */
+.page-layout > .page-body {
+  min-width: 0;
+}
+
+/* the result table of the overview scrolls inside its box */
+.box:has(> .tournament-overview-results-table) {
+  overflow-x: auto;
+}
+
+/* a state tag stays on one line; the table scrolls instead */
+.tournament-admin-participants-table .tag {
+  white-space: nowrap;
+}
+
+/* buttons below a boxed section keep their distance */
+.tournament-admin-form-shell + .tournament-admin-form-actions,
+.tournament-admin-form-shell + form > .tournament-admin-form-actions,
+.box + .tournament-admin-form-actions {
+  margin-top: 1rem;
+}
+
+/* fields in a form grid share one width */
+.tournament-admin-form-grid select.form-control,
+.tournament-admin-form-grid input.form-control {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* tournament day: work list, refusals as text, danger zone */
+.tournament-admin-worklist th[scope='row'] {
+  white-space: nowrap;
+}
+
+.tournament-admin-worklist-action {
+  text-align: right;
+}
+
+.tournament-admin-worklist-action form,
+.tournament-admin-inline-action {
+  display: inline-block;
+}
+
+.tournament-admin-refusal-text {
+  display: inline-block;
+  max-width: 22rem;
+  white-space: normal;
+}
+
+.tournament-admin-checkin-summary {
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tournament-admin-danger-zone > summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.tournament-admin-danger-zone .tournament-admin-form-actions {
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 40rem) {
+  .tournament-admin-worklist th[scope='row'] {
+    white-space: normal;
+  }
+
+  .tournament-admin-worklist-action {
+    text-align: left;
+  }
+
+  /* one work list row becomes a small card: title and state on top,
+    text and action below */
+  .tournament-admin-worklist,
+  .tournament-admin-worklist tbody {
+    display: block;
+  }
+
+  .tournament-admin-worklist tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .tournament-admin-worklist th[scope='row'] {
+    flex: 1 1 auto;
+  }
+
+  .tournament-admin-worklist td {
+    flex: 1 1 100%;
+    order: 3;
+    padding-left: 1rem;
+  }
+
+  table.itemlist.tournament-admin-worklist > tbody > tr > :is(th, td) {
+    border-top: 0;
+  }
+
+  table.itemlist.tournament-admin-worklist > tbody > tr:not(:first-child) {
+    border-top: var(--table-border-color) solid 1px;
+  }
+
+  .tournament-admin-worklist td:not(:nth-of-type(2)) {
+    padding-top: 0;
+  }
+
+  .tournament-admin-worklist td:nth-of-type(2) {
+    flex: 0 0 auto;
+    order: 2;
+  }
+
+  .tournament-admin-worklist td:nth-of-type(2):empty {
+    display: none;
+  }
+
+  .tournament-admin-worklist-action:not(:has(*)) {
+    display: none;
+  }
+
+  /* full-width buttons need full-width forms around them */
+  .tournament-admin-form-actions--forms > form {
+    flex: 1 1 100%;
+  }
+
+  .tournament-admin-form-actions--forms .button {
+    box-sizing: border-box;
+  }
+}
+
+/* matches tab: filter and decisions right in the row */
+.tournament-admin-match-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tournament-admin-match-filter select.form-control {
+  width: auto;
+}
+
+.tournament-admin-match-filter input[type='search'] {
+  flex: 1 1 16rem;
+  width: auto;
+}
+
+.tournament-admin-matches-table td:last-child {
+  white-space: nowrap;
+}
+
+.tournament-admin-quick-actions {
+  display: inline-block;
+  vertical-align: top;
+}
+
+.tournament-admin-quick-actions > summary {
+  list-style: none;
+}
+
+.tournament-admin-quick-actions > summary::-webkit-details-marker {
+  display: none;
+}
+
+.tournament-admin-quick-actions[open] {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.tournament-admin-quick-actions-body {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  white-space: normal;
+}
+
+.tournament-admin-quick-result,
+.tournament-admin-quick-walkover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.tournament-admin-quick-result label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.tournament-admin-quick-result input.form-control {
+  width: 5rem;
+}
+
+.tournament-admin-quick-walkover input.form-control {
+  flex: 1 1 12rem;
+  width: auto;
+}
+
+.tournament-admin-quick-walkover select.form-control {
+  width: auto;
+}
+
+/* a match row becomes a card on small screens: every cell on its own
+  line with its column name, the actions wrap below, nothing scrolls */
+@media (max-width: 40rem) {
+  .tournament-admin-card-table,
+  .tournament-admin-card-table tbody,
+  .tournament-admin-card-table tr:not([hidden]),
+  .tournament-admin-card-table td {
+    display: block;
+  }
+
+  .tournament-admin-card-table thead {
+    display: none;
+  }
+
+  table.itemlist.tournament-admin-card-table > tbody > tr > td {
+    border-top: 0;
+    padding: 0.25rem 0.75rem;
+  }
+
+  table.itemlist.tournament-admin-card-table > tbody > tr > td:first-child {
+    padding-top: 0.75rem;
+  }
+
+  table.itemlist.tournament-admin-card-table > tbody > tr > td:last-child {
+    padding-bottom: 0.75rem;
+  }
+
+  table.itemlist.tournament-admin-card-table > tbody > tr:not(:first-child) {
+    border-top: var(--table-border-color) solid 1px;
+  }
+
+  .tournament-admin-card-table td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--dimmed-color);
+  }
+
+  .tournament-admin-matches-table td.tournament-admin-card-actions {
+    white-space: normal;
+  }
+
+  .tournament-admin-card-actions .tournament-admin-quick-actions {
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .tournament-admin-card-actions .tournament-admin-quick-walkover > * {
+    flex: 1 1 100%;
+  }
+}

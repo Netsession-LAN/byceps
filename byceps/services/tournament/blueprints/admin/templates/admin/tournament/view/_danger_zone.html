@@ -1,0 +1,32 @@
+{#- Overview: actions that cannot be undone, apart from the everyday ones.
+    Every confirmation names the consequences. #}
+{%- set status = tournament.status.value %}
+{%- if g.user.has_permission('tournament.manage') and status != 'closed' %}
+<details class="box mb tournament-admin-danger-zone">
+  <summary><strong>{{ _('Danger zone') }}</strong></summary>
+  <div class="tournament-admin-form-actions tournament-admin-form-actions--forms">
+    {%- if status == 'live' %}
+    <form action="{{ url_for('.unpublish', party_id=party.id, tournament_id=tournament.id) }}" method="post" onsubmit="return confirm({{ _('Undo the start of the tournament? This is only possible as long as no result has been reported.')|tojson|forceescape }});">
+      <button type="submit" class="button is-outlined">{{ _('Undo start') }}</button>
+    </form>
+    {%- elif status == 'draft' and tournament.visible_on_site %}
+    <form action="{{ url_for('.withdraw_publication', party_id=party.id, tournament_id=tournament.id) }}" method="post" onsubmit="return confirm({{ _('Withdraw the publication? The tournament is no longer shown on the site and its registration is closed. Registrations are kept.')|tojson|forceescape }});">
+      <button type="submit" class="button is-outlined">{{ _('Unpublish') }}</button>
+    </form>
+    {%- endif %}
+    {%- if status in ('draft', 'live') %}
+    <form action="{{ url_for('.cancel', party_id=party.id, tournament_id=tournament.id) }}" method="post" onsubmit="return confirm({{ _('Cancel the tournament? All participants get their %(coins)s back. This cannot be undone.', **tournament_coin_names(party.id))|tojson|forceescape }});">
+      <button type="submit" class="button is-outlined color-danger">{{ _('Cancel tournament') }}</button>
+    </form>
+    {%- endif %}
+    {%- if status in ('draft', 'canceled') %}
+    <form action="{{ url_for('.delete', party_id=party.id, tournament_id=tournament.id) }}" method="post" onsubmit="return confirm({{ _('Delete the tournament permanently? Stages, participants, matches and results will be lost.')|tojson|forceescape }});">
+      <button type="submit" class="button is-outlined color-danger">{{ _('Delete') }}</button>
+    </form>
+    {%- endif %}
+  </div>
+  {%- if stages and status in ('draft', 'live') %}
+  <p class="dimmed">{{ _('A stage is reset in the "Stages" tab.') }} <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages') }}">{{ _('To the stages') }}</a></p>
+  {%- endif %}
+</details>
+{%- endif %}

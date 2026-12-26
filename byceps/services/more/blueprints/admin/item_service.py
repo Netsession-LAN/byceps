@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from flask import g, url_for
 from flask_babel import gettext
 
+from byceps.byceps_app import get_current_byceps_app
 from byceps.services.brand.models import Brand
 from byceps.services.party.models import Party
 from byceps.services.site.models import Site
@@ -195,7 +196,25 @@ def get_party_items(party: Party) -> list[MoreItem]:
             url=url_for('tourney_tourney_admin.index', party_id=party.id),
             required_permission='tourney.view',
         ),
+        _get_tournament_system_item(party),
     ]
+
+
+def _get_tournament_system_item(party: Party) -> MoreItem:
+    enabled = get_current_byceps_app().byceps_feature_states.get(
+        'tournament', False
+    )
+    url = (
+        url_for('tournament_admin.index', party_id=party.id) if enabled else ''
+    )
+
+    return MoreItem(
+        label=gettext('Tournament system'),
+        icon='trophy',
+        url=url,
+        required_permission='tournament.view',
+        precondition=enabled,
+    )
 
 
 def get_site_items(site: Site) -> list[MoreItem]:

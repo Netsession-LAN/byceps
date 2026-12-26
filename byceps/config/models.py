@@ -66,6 +66,9 @@ class TomlConfig:
     redis: RedisConfig
     smtp: SmtpConfig
     steam: SteamConfig | None = None
+    tournament: TournamentConfig = field(
+        default_factory=lambda: TournamentConfig()
+    )
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -88,6 +91,9 @@ class BycepsConfig:
     redis: RedisConfig
     smtp: SmtpConfig
     steam: SteamConfig | None
+    tournament: TournamentConfig = field(
+        default_factory=lambda: TournamentConfig()
+    )
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -175,6 +181,11 @@ class JobsConfig:
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class MetricsConfig:
+    enabled: bool = False
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class TournamentConfig:
     enabled: bool = False
 
 

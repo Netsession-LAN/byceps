@@ -1,0 +1,84 @@
+  {%- include 'admin/tournament/view/_next_step.html' %}
+  {%- include 'admin/tournament/view/_setup_checklist.html' %}
+  {%- if setup_warnings|default([]) %}
+  <div class="box block tournament-admin-form-callout">
+    <strong>{{ _('Please check') }}:</strong>
+    <ul>
+      {%- for warning in setup_warnings %}
+      <li>{{ warning }}</li>
+      {%- endfor %}
+    </ul>
+  </div>
+  {%- endif %}
+  {%- include 'admin/tournament/view/_worklist.html' %}
+  {%- include 'admin/tournament/view/_attention_matches.html' %}
+  <section class="tournament-admin-overview">
+  <div class="row row--space-between block">
+    <h2 class="title">{{ _('Match results') }}</h2>
+    <span class="dimmed">{{ counting_results_by_match_id|length }}</span>
+  </div>
+  {%- set result_namespace = namespace(has_results=false) %}
+  {%- for stage_group in matches_by_stage %}
+    {%- set stage_result_namespace = namespace(has_results=false) %}
+    {%- for match in stage_group.matches|reverse %}
+      {%- if counting_results_by_match_id.get(match.id) %}
+        {%- set stage_result_namespace.has_results = true %}
+        {%- set result_namespace.has_results = true %}
+      {%- endif %}
+    {%- endfor %}
+    {%- if stage_result_namespace.has_results %}
+    <div class="box mb">
+      <div class="row row--space-between block">
+        <h3 class="title">{{ stage_group.stage.name if stage_group.stage else _('Without stage') }}</h3>
+      </div>
+      <table class="itemlist is-vcentered is-wide tournament-overview-results-table">
+        <thead>
+          <tr>
+            <th>{{ _('Match') }}</th>
+            <th>{{ _('Participants') }}</th>
+            <th>{{ _('Result') }}</th>
+            <th>{{ _('Winner') }}</th>
+            <th>{{ _('Scheduled for') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {%- for match in stage_group.matches|reverse %}
+            {%- set result = counting_results_by_match_id.get(match.id) %}
+            {%- if result %}
+            {%- set slots = slots_by_match_id.get(match.id, []) %}
+            <tr>
+              <td>{{ match_labels_by_id.get(match.id, _('Match') ~ ' #' ~ match.match_no|string) }}</td>
+              <td>
+                {%- for slot in slots %}
+                  {%- set participant = participants_by_id.get(slot.participant_id) if slot.participant_id else none %}
+                  {{ participant.name if participant and participant.name else _('Bye') }}{% if not loop.last %} vs {% endif %}
+                {%- endfor %}
+              </td>
+              {%- set score_display = tournament_score_display(result.score) %}
+              <td class="tournament-overview-results-score">{{ score_display if score_display else _('Bye') }}</td>
+              <td>
+                {%- set winner = namespace(name=_('Bye')) %}
+                {%- for slot in slots %}
+                  {%- if slot.slot_no == result.winner_slot %}
+                    {%- set winner_participant = participants_by_id.get(slot.participant_id) if slot.participant_id else none %}
+                    {%- if winner_participant and winner_participant.name %}
+                      {%- set winner.name = winner_participant.name %}
+                    {%- endif %}
+                  {%- endif %}
+                {%- endfor %}
+                {{ winner.name }}
+              </td>
+              <td>{{ match.scheduled_at|tournament_datetime }}</td>
+            </tr>
+            {%- endif %}
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+    {%- endif %}
+  {%- endfor %}
+  {%- if not result_namespace.has_results %}
+  <div class="box no-data-message mb">{{ _('No match results exist.') }}</div>
+  {%- endif %}
+  </section>
+  {%- include 'admin/tournament/view/_danger_zone.html' %}

@@ -1,0 +1,40 @@
+{% macro render_page_header(breadcrumbs, eyebrow, title, text=None, badge_label=None, badge_class=None, summary_items=None) -%}
+  <p class="dimmed mb tournament-admin-breadcrumbs">
+    {%- for item in breadcrumbs %}
+      {%- if not loop.first %}<span>&rsaquo;</span>{% endif -%}
+      {%- if item.url -%}
+      <a href="{{ item.url }}">{{ item.label }}</a>
+      {%- else -%}
+      <span>{{ item.label }}</span>
+      {%- endif -%}
+    {%- endfor %}
+  </p>
+
+  <section class="box tournament-admin-page-hero block">
+    <div class="tournament-admin-page-hero-header">
+      <div class="tournament-admin-page-hero-title-block">
+        {%- if eyebrow %}
+        <div class="tournament-admin-page-hero-eyebrow">{{ eyebrow }}</div>
+        {%- endif %}
+        <h1 class="title">{{ title }}</h1>
+        {%- if text %}
+        <p class="tournament-admin-page-hero-text">{{ text }}</p>
+        {%- endif %}
+      </div>
+      {%- if badge_label %}
+      <span class="tag {{ badge_class|tournament_status_class }}">{{ badge_label }}</span>
+      {%- endif %}
+    </div>
+
+    {%- if summary_items %}
+    <div class="tournament-admin-page-hero-summary">
+      {%- for item in summary_items %}
+      <div class="tournament-admin-page-hero-item">
+        <span class="tournament-admin-page-hero-label">{{ item.label }}</span>
+        <strong>{{ item.value }}</strong>
+      </div>
+      {%- endfor %}
+    </div>
+    {%- endif %}
+  </section>
+{%- endmacro %}
