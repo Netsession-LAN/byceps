@@ -272,6 +272,7 @@ msgstr "Neueste enthaltene Party"
 #: byceps/services/tournament/forms/coin.py:61
 #: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:63
 #: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_notifications.html:100
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:159
 #: byceps/services/user_badge/blueprints/admin/templates/admin/user_badge/award_form.html:19
 #: byceps/services/whereabouts/blueprints/admin/templates/admin/whereabouts/user_sound_index.html:28
 msgid "User"
@@ -1784,6 +1785,7 @@ msgstr "zuletzt"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_prizes.html:17
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_stages.html:43
 #: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:20
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:26
 #: byceps/services/user/blueprints/admin/templates/admin/user/_view_account_actions.html:6
 msgid "Actions"
 msgstr "Aktionen"
@@ -2679,6 +2681,8 @@ msgstr "Orga-Verbleib"
 #: byceps/services/ticketing/category/blueprints/admin/templates/admin/ticketing/category/index.html:28
 #: byceps/services/ticketing/checkin/blueprints/admin/templates/admin/ticketing/checkin/index.html:29
 #: byceps/services/ticketing/checkin/blueprints/admin/templates/admin/ticketing/checkin/index.html:44
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:149
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab_link.html:3
 #: byceps/services/user/blueprints/admin/templates/admin/user/_view_tickets.html:4
 #: byceps/services/user/blueprints/admin/templates/admin/user/view.html:76
 #: sites/cozylan/template_overrides/layout/_sidebar_right.html:13
@@ -3200,6 +3204,7 @@ msgstr "Benutzerregistrierung"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_matches.html:93
 #: byceps/services/tournament/blueprints/admin/worklist.py:92
 #: byceps/services/tournament/blueprints/admin/worklist.py:151
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_context.py:96
 #: byceps/services/tourney/tourney/blueprints/admin/templates/admin/tourney/tourney/view.html:65
 #: byceps/services/whereabouts/blueprints/admin/templates/admin/whereabouts/client_index.html:21
 msgid "open"
@@ -5885,6 +5890,9 @@ msgstr "Sitzplatz-Gruppen"
 #: byceps/services/shop/product/blueprints/admin/forms.py:128
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:119
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/coins/index.html:49
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:24
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:55
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:56
 msgid "Ticket category"
 msgstr "Ticket-Kategorie"
 
@@ -7334,6 +7342,7 @@ msgstr "physikalisch"
 #: byceps/services/ticketing/blueprints/admin/templates/admin/ticketing/appoint_user_form.html:6
 #: byceps/services/ticketing/blueprints/admin/templates/admin/ticketing/view_ticket.html:8
 #: byceps/services/ticketing/blueprints/site/templates/site/ticketing/view_printable_html.html:66
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:158
 msgid "Ticket"
 msgstr "Ticket"
 
@@ -8798,6 +8807,7 @@ msgstr "Nutzer/in zuweisen"
 #: byceps/services/ticketing/blueprints/site/templates/site/ticketing/appoint_seat_manager_form.html:16
 #: byceps/services/ticketing/blueprints/site/templates/site/ticketing/appoint_user_form.html:16
 #: byceps/services/ticketing/blueprints/site/templates/site/ticketing/appoint_user_manager_form.html:16
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:67
 msgid "Assign"
 msgstr "Zuweisen"
 
@@ -9146,6 +9156,7 @@ msgstr "Ticket-Kategorie erstellen"
 #: byceps/services/ticketing/category/blueprints/admin/templates/admin/ticketing/category/index.html:6
 #: byceps/services/ticketing/category/blueprints/admin/templates/admin/ticketing/category/index.html:12
 #: byceps/services/ticketing/category/blueprints/admin/templates/admin/ticketing/category/update_form.html:9
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:15
 msgid "Ticket categories"
 msgstr "Ticket-Kategorien"
 
@@ -9410,6 +9421,7 @@ msgstr ""
 #: byceps/services/tournament/team_admin_service.py:275
 #: byceps/services/tournament/team_captain_service.py:86
 #: byceps/services/tournament/team_invite_service.py:108
+#: byceps/services/tournament/ticket_entries/reconciliation_service.py:72
 #: byceps/services/tournament/tournament_admin_service.py:56
 #: byceps/services/tournament/tournament_lifecycle_service.py:345
 #: byceps/services/tournament/tournament_prize_service.py:191
@@ -13689,6 +13701,7 @@ msgstr "Bist du sicher, dass du dieses Teammitglied entfernen willst?"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/participant/view.html:109
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_team.html:267
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_team.html:268
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:37
 #: byceps/services/user/settings/blueprints/site/templates/site/user/settings/_account.html:22
 msgid "Remove"
 msgstr "Entfernen"
@@ -15048,6 +15061,7 @@ msgid "A stage is reset in the \"Stages\" tab."
 msgstr "Eine Phase setzt du im Reiter „Phasen“ zurück."
 
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_match_quick_actions.html:9
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_context.py:98
 msgid "Decide"
 msgstr "Entscheiden"
 
@@ -16911,6 +16925,7 @@ msgstr ""
 
 #: byceps/services/tournament/divisions/division_assignment.py:126
 #: byceps/services/tournament/divisions/division_locks.py:46
+#: byceps/services/tournament/ticket_entries/source_service.py:122
 msgid "Unknown division."
 msgstr "Unbekanntes Teilfeld."
 
@@ -18615,6 +18630,256 @@ msgstr "Browser aktivieren"
 #: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_top.html:39
 msgid "Disable browser"
 msgstr "Browser deaktivieren"
+
+#: byceps/services/tournament/ticket_entries/hooks.py:41
+msgid "Your ticket is your registration."
+msgstr "Dein Ticket ist deine Anmeldung."
+
+#: byceps/services/tournament/ticket_entries/reconciliation_service.py:164
+msgid ""
+"A ticket has entered its user elsewhere in the meantime. Please reconcile"
+" again."
+msgstr ""
+"Ein Ticket hat seinen Nutzer inzwischen anderswo eingetragen. Bitte "
+"gleiche erneut ab."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:9
+#: byceps/services/tournament/ticket_entries/source_service.py:104
+msgid "Participants from tickets require solo registration."
+msgstr "Teilnehmer aus Tickets gibt es nur bei Einzelanmeldung."
+
+#: byceps/services/tournament/ticket_entries/source_service.py:108
+#: byceps/services/tournament/ticket_entries/source_service.py:150
+msgid "Unknown ticket category."
+msgstr "Unbekannte Ticket-Kategorie."
+
+#: byceps/services/tournament/ticket_entries/source_service.py:128
+msgid "This ticket category is already the registration for a tournament."
+msgstr "Diese Ticket-Kategorie ist schon die Anmeldung für ein Turnier."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/routes.py:69
+msgid "Please choose a ticket category."
+msgstr "Bitte wähle eine Ticket-Kategorie."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/routes.py:77
+msgid "The tickets of the category are the registration now."
+msgstr "Die Tickets der Kategorie sind jetzt die Anmeldung."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/routes.py:90
+msgid "The tickets of the category are no registration any more."
+msgstr "Die Tickets der Kategorie sind keine Anmeldung mehr."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/routes.py:107
+#, python-format
+msgid "Reconciled: %(num)s change."
+msgid_plural "Reconciled: %(num)s changes."
+msgstr[0] "Abgeglichen: %(num)s Änderung."
+msgstr[1] "Abgeglichen: %(num)s Änderungen."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/routes.py:132
+msgid "The ticket of the participant is no longer valid."
+msgstr "Das Ticket des Teilnehmers ist nicht mehr gültig."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/routes.py:136
+msgid "The participant has been withdrawn."
+msgstr "Der Teilnehmer ist ausgeschieden."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_participants_hint.html:7
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_settings_registration.html:7
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:4
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_context.py:90
+msgid "Participants from tickets"
+msgstr "Teilnehmer aus Tickets"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_context.py:92
+#, python-format
+msgid "%(num)s drawn participant has lost the ticket."
+msgid_plural "%(num)s drawn participants have lost their ticket."
+msgstr[0] "%(num)s ausgeloster Teilnehmer hat sein Ticket verloren."
+msgstr[1] "%(num)s ausgeloste Teilnehmer haben ihr Ticket verloren."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_rows.py:32
+msgid "entered"
+msgstr "eingetragen"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_rows.py:33
+msgid "is entered next"
+msgstr "wird als Nächstes eingetragen"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_rows.py:34
+msgid "ticket without user"
+msgstr "Ticket ohne Nutzer"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_rows.py:35
+msgid "second ticket of the user"
+msgstr "zweites Ticket des Nutzers"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_rows.py:36
+msgid "registered otherwise"
+msgstr "anders angemeldet"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_rows.py:37
+msgid "field already drawn"
+msgstr "Feld schon ausgelost"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_rows.py:38
+msgid "field full"
+msgstr "Feld voll"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_rows.py:39
+msgid "withdrawn by an admin"
+msgstr "von einem Admin ausgetragen"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_rows.py:50
+msgid "ticket revoked"
+msgstr "Ticket widerrufen"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_rows.py:51
+msgid "ticket passed on"
+msgstr "Ticket weitergegeben"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:62
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_rows.py:109
+msgid "whole tournament"
+msgstr "ganzes Turnier"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_rows.py:120
+msgid "is entered"
+msgstr "wird eingetragen"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_rows.py:128
+#, python-format
+msgid "is withdrawn (%(reason)s)"
+msgstr "wird ausgetragen (%(reason)s)"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/view_rows.py:137
+msgid "keeps the place with another ticket"
+msgstr "behält den Platz mit einem anderen Ticket"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_participants_hint.html:6
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_settings_registration.html:6
+msgid ""
+"The tickets of assigned categories are the registration for this "
+"tournament."
+msgstr "Die Tickets zugeordneter Kategorien sind die Anmeldung für dieses Turnier."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_participants_hint.html:11
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_settings_registration.html:11
+msgid "Set up tickets as registration"
+msgstr "Tickets als Anmeldung einrichten"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:6
+msgid ""
+"A ticket of an assigned category is the registration: its user is "
+"entered, and withdrawn when the ticket is revoked or passed on. Players "
+"do not register themselves. Once the field has been drawn, nothing "
+"changes by itself; hints below ask you to decide."
+msgstr ""
+"Ein Ticket einer zugeordneten Kategorie ist die Anmeldung: Sein Nutzer "
+"wird eingetragen und wieder ausgetragen, wenn das Ticket widerrufen oder "
+"weitergegeben wird. Spieler melden sich nicht selbst an. Sobald das Feld "
+"ausgelost ist, ändert sich nichts mehr von selbst; Hinweise unten bitten "
+"dich um eine Entscheidung."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:16
+msgid ""
+"Each category is the registration for one tournament, or for one of its "
+"divisions."
+msgstr ""
+"Jede Kategorie ist die Anmeldung für ein Turnier oder für eines seiner "
+"Teilfelder."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:25
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:61
+msgid "Registration for"
+msgstr "Anmeldung für"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:36
+msgid ""
+"Remove this category? The next reconciliation withdraws its participants "
+"who have not been drawn."
+msgstr ""
+"Diese Kategorie entfernen? Der nächste Abgleich trägt ihre noch nicht "
+"ausgelosten Teilnehmer aus."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:49
+msgid "No ticket category is assigned. Players register themselves as usual."
+msgstr ""
+"Keine Ticket-Kategorie ist zugeordnet. Spieler melden sich wie gewohnt "
+"selbst an."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:70
+msgid "Every ticket category of the party is assigned already."
+msgstr "Alle Ticket-Kategorien der Party sind schon zugeordnet."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:79
+msgid "Reconciliation"
+msgstr "Abgleich"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:82
+#, python-format
+msgid "Last reconciled: %(time)s."
+msgstr "Zuletzt abgeglichen: %(time)s."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:84
+msgid "Not reconciled yet."
+msgstr "Noch nicht abgeglichen."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:86
+msgid "The timer reconciles every minute."
+msgstr "Der Timer gleicht jede Minute ab."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:91
+msgid "Reconciling now changes this:"
+msgstr "Ein Abgleich jetzt ändert Folgendes:"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:105
+msgid "The participants match the tickets."
+msgstr "Die Teilnehmer passen zu den Tickets."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:109
+msgid "Reconcile now"
+msgstr "Jetzt abgleichen"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:118
+msgid "Hints"
+msgstr "Hinweise"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:119
+msgid ""
+"These participants have been drawn and have lost their ticket since. They"
+" stay in the bracket until you decide."
+msgstr ""
+"Diese Teilnehmer sind ausgelost und haben ihr Ticket seitdem verloren. "
+"Sie bleiben im Turnierbaum, bis du entscheidest."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:133
+msgid ""
+"Withdraw this participant? The open matches go to review, where the "
+"opponents win without a fight."
+msgstr ""
+"Diesen Teilnehmer ausscheiden lassen? Die offenen Matches gehen in die "
+"Prüfung, wo die Gegner kampflos gewinnen."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:134
+msgid "Withdraw without a fight"
+msgstr "Kampflos ausscheiden lassen"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:150
+msgid ""
+"Each user starts once; the older ticket counts. If the field is full, the"
+" oldest tickets come first."
+msgstr ""
+"Jeder Nutzer startet einmal; das ältere Ticket zählt. Ist das Feld voll, "
+"kommen die ältesten Tickets zuerst."
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:160
+msgid "State"
+msgstr "Zustand"
+
+#: byceps/services/tournament/ticket_entries/blueprints/admin/templates/admin/tournament/ticket_entries/_tab.html:175
+msgid "There are no valid tickets of these categories yet."
+msgstr "Es gibt noch keine gültigen Tickets dieser Kategorien."
 
 #: byceps/services/tourney/announcing.py:48
 #, python-format

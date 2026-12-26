@@ -1,0 +1,180 @@
+{%- if current_subtab == 'ticket_entries' %}
+{%- set can_manage = g.user.has_permission('tournament.manage') and tournament.status.value in ['draft', 'live'] %}
+  <div class="row row--space-between row--v-centered block">
+    <h2 class="title">{{ _('Participants from tickets') }}</h2>
+  </div>
+  <p class="dimmed mb">{{ _('A ticket of an assigned category is the registration: its user is entered, and withdrawn when the ticket is revoked or passed on. Players do not register themselves. Once the field has been drawn, nothing changes by itself; hints below ask you to decide.') }}</p>
+
+  {%- if not ticket_entries_solo %}
+  <div class="box no-data-message mb">{{ _('Participants from tickets require solo registration.') }}</div>
+  {%- else %}
+
+  <section class="box tournament-admin-form-section block">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h3 class="tournament-admin-form-section-title">{{ _('Ticket categories') }}</h3>
+        <p class="tournament-admin-form-section-text">{{ _('Each category is the registration for one tournament, or for one of its divisions.') }}</p>
+      </div>
+    </div>
+    {%- if ticket_source_rows %}
+    <div class="tournament-admin-table-wrap">
+      <table class="itemlist is-vcentered is-wide">
+        <thead>
+          <tr>
+            <th>{{ _('Ticket category') }}</th>
+            <th>{{ _('Registration for') }}</th>
+            <th>{{ _('Actions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+        {%- for row in ticket_source_rows %}
+          <tr>
+            <td><strong>{{ row.category_title }}</strong></td>
+            <td>{{ row.target_name }}</td>
+            <td>
+              {%- if can_manage %}
+              <form action="{{ url_for('.ticket_source_delete', party_id=party.id, tournament_id=tournament.id, source_id=row.source.id) }}" method="post" onsubmit="return confirm({{ _('Remove this category? The next reconciliation withdraws its participants who have not been drawn.')|tojson|forceescape }});">
+                <button type="submit" class="button is-compact is-outlined color-danger">{{ _('Remove') }}</button>
+              </form>
+              {%- else %}
+              -
+              {%- endif %}
+            </td>
+          </tr>
+        {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+    {%- else %}
+    <p class="dimmed">{{ _('No ticket category is assigned. Players register themselves as usual.') }}</p>
+    {%- endif %}
+
+    {%- if can_manage %}
+    {%- if ticket_category_choices %}
+    <form action="{{ url_for('.ticket_source_create', party_id=party.id, tournament_id=tournament.id) }}" method="post" class="tournament-admin-inline-form mt">
+      <select class="form-control" name="ticket_category_id" aria-label="{{ _('Ticket category') }}" required>
+        <option value="">{{ _('Ticket category') }}</option>
+        {%- for category in ticket_category_choices %}
+        <option value="{{ category.id }}">{{ category.title }}</option>
+        {%- endfor %}
+      </select>
+      <select class="form-control" name="division_id" aria-label="{{ _('Registration for') }}">
+        <option value="">{{ _('whole tournament') }}</option>
+        {%- for division in ticket_division_choices %}
+        <option value="{{ division.id }}">{{ division.name }}</option>
+        {%- endfor %}
+      </select>
+      <button type="submit" class="button is-compact color-primary">{{ _('Assign') }}</button>
+    </form>
+    {%- else %}
+    <p class="dimmed mt">{{ _('Every ticket category of the party is assigned already.') }}</p>
+    {%- endif %}
+    {%- endif %}
+  </section>
+
+  {%- if ticket_source_rows %}
+  <section class="box tournament-admin-form-section block">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h3 class="tournament-admin-form-section-title">{{ _('Reconciliation') }}</h3>
+        <p class="tournament-admin-form-section-text">
+          {%- if ticket_entries_reconciled_at %}
+          {{ _('Last reconciled: %(time)s.', time=ticket_entries_reconciled_at|tournament_datetime) }}
+          {%- else %}
+          {{ _('Not reconciled yet.') }}
+          {%- endif %}
+          {{ _('The timer reconciles every minute.') }}
+        </p>
+      </div>
+    </div>
+    {%- if ticket_change_rows %}
+    <p>{{ _('Reconciling now changes this:') }}</p>
+    <div class="tournament-admin-table-wrap">
+      <table class="itemlist is-vcentered is-wide">
+        <tbody>
+        {%- for row in ticket_change_rows %}
+          <tr>
+            <td><strong>{{ row.name }}</strong>{% if row.code %} <span class="dimmed">{{ row.code }}</span>{% endif %}</td>
+            <td><span class="tag {{ row.state_class }}">{{ row.text }}</span></td>
+          </tr>
+        {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+    {%- else %}
+    <p class="dimmed">{{ _('The participants match the tickets.') }}</p>
+    {%- endif %}
+    {%- if can_manage %}
+    <form action="{{ url_for('.ticket_entries_reconcile', party_id=party.id, tournament_id=tournament.id) }}" method="post" class="mt">
+      <button type="submit" class="button color-primary">{{ _('Reconcile now') }}</button>
+    </form>
+    {%- endif %}
+  </section>
+
+  {%- if ticket_hint_rows %}
+  <section class="box tournament-admin-form-section block">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h3 class="tournament-admin-form-section-title">{{ _('Hints') }}</h3>
+        <p class="tournament-admin-form-section-text">{{ _('These participants have been drawn and have lost their ticket since. They stay in the bracket until you decide.') }}</p>
+      </div>
+    </div>
+    <div class="tournament-admin-table-wrap">
+      <table class="itemlist is-vcentered is-wide">
+        <tbody>
+        {%- for row in ticket_hint_rows %}
+          <tr>
+            <td>
+              <strong>{{ row.name }}</strong><br>
+              <span class="tag {{ row.state_class }}">{{ row.text }}</span>
+            </td>
+            <td>
+              {%- if can_manage %}
+              <form action="{{ url_for('.ticket_entries_withdraw', party_id=party.id, tournament_id=tournament.id, participant_id=row.participant_id) }}" method="post" onsubmit="return confirm({{ _('Withdraw this participant? The open matches go to review, where the opponents win without a fight.')|tojson|forceescape }});">
+                <button type="submit" class="button is-compact is-outlined color-danger">{{ _('Withdraw without a fight') }}</button>
+              </form>
+              {%- endif %}
+            </td>
+          </tr>
+        {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {%- endif %}
+
+  <section class="box tournament-admin-form-section block">
+    <div class="tournament-admin-form-section-head">
+      <div>
+        <h3 class="tournament-admin-form-section-title">{{ _('Tickets') }}</h3>
+        <p class="tournament-admin-form-section-text">{{ _('Each user starts once; the older ticket counts. If the field is full, the oldest tickets come first.') }}</p>
+      </div>
+    </div>
+    {%- if ticket_status_rows %}
+    <div class="tournament-admin-table-wrap">
+      <table class="itemlist is-vcentered is-wide">
+        <thead>
+          <tr>
+            <th>{{ _('Ticket') }}</th>
+            <th>{{ _('User') }}</th>
+            <th>{{ _('State') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+        {%- for row in ticket_status_rows %}
+          <tr>
+            <td>{{ row.code or '-' }}</td>
+            <td>{{ row.name }}</td>
+            <td><span class="tag {{ row.state_class }}">{{ row.text }}</span></td>
+          </tr>
+        {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+    {%- else %}
+    <p class="dimmed">{{ _('There are no valid tickets of these categories yet.') }}</p>
+    {%- endif %}
+  </section>
+  {%- endif %}
+  {%- endif %}
+{%- endif %}
