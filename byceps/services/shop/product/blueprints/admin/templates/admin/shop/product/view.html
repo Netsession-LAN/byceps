@@ -111,6 +111,10 @@
         </div>
       </div>
 
+      {%- if product.type_.name == 'ticket' %}
+{% include 'admin/shop/product/_ticket_issuance.html' %}
+      {%- endif %}
+
       <div class="box column-cell--grow">
         <div class="data-label">{{ _('Ticket category') }}</div>
         <div class="data-value">

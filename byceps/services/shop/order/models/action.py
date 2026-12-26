@@ -32,6 +32,10 @@ class Action:
 
 @dataclass(frozen=True, kw_only=True)
 class ActionProcedure:
+    on_placement: Callable[
+        [Order, LineItem, User, ActionParameters],
+        Result[None, OrderActionFailedError],
+    ] = field(default_factory=lambda: on_placement_default)
     on_payment: Callable[
         [PaidOrder, LineItem, User, ActionParameters],
         Result[None, OrderActionFailedError],
@@ -44,6 +48,15 @@ class ActionProcedure:
         [Order, LineItem, User, ActionParameters],
         Result[None, OrderActionFailedError],
     ] = field(default_factory=lambda: on_cancellation_after_payment_default)
+
+
+def on_placement_default(
+    order: Order,
+    line_item: LineItem,
+    initiator: User,
+    parameters: ActionParameters,
+) -> Result[None, OrderActionFailedError]:
+    return Ok(None)
 
 
 def on_payment_default(
