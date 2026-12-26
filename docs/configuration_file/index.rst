@@ -13,6 +13,7 @@ Top-Level Section
 .. code-block:: toml
 
     locale = "en"
+    max_content_length = 4000000
     propagate_exceptions = false
     secret_key = "INDIVIDUAL-KEY-GOES-HERE"
     timezone = "Europe/Berlin"
@@ -24,6 +25,21 @@ Top-Level Section
    The default locale.
 
    *required*
+
+
+.. confval:: max_content_length
+   :type: integer
+   :default: ``4000000``
+
+   The maximum size of a request body (e.g. an upload), in bytes.
+
+   Larger requests are rejected. The user is sent back to the form with a
+   message that names the limit.
+
+   A reverse proxy in front of BYCEPS may have its own, lower limit (e.g.
+   nginx' ``client_max_body_size``).
+
+   Handled by Flask_.
 
 
 .. confval:: propagate_exceptions
