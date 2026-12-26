@@ -8998,15 +8998,29 @@ msgstr "%(screen_name)s, bitte bestätige deine E-Mail-Adresse"
 msgid "please verify your email address here:"
 msgstr "bitte bestätige deine E-Mail-Adresse hier:"
 
-#: byceps/services/user/avatar/blueprints/site/views.py:72
+#: byceps/services/user/avatar/blueprints/site/views.py:80
 msgid "Avatar image has been updated."
 msgstr "Dein Avatarbild wurde aktualisiert."
 
-#: byceps/services/user/avatar/blueprints/site/views.py:103
+#: byceps/services/user/avatar/blueprints/site/views.py:99
+#, python-format
+msgid "This file type is not supported. Allowed types: %(types)s"
+msgstr "Dieser Dateityp wird nicht unterstützt. Erlaubte Typen: %(types)s"
+
+#: byceps/services/user/avatar/blueprints/site/views.py:108
+#, python-format
+msgid ""
+"The image could not be read. Please save it as one of these types and try"
+" again: %(types)s"
+msgstr ""
+"Das Bild konnte nicht gelesen werden. Bitte speichere es in einem dieser "
+"Typen und probiere es erneut: %(types)s"
+
+#: byceps/services/user/avatar/blueprints/site/views.py:127
 msgid "No avatar image is set that could be removed."
 msgstr "Es ist kein Avatarbild gesetzt, das entfernt werden könnte."
 
-#: byceps/services/user/avatar/blueprints/site/views.py:105
+#: byceps/services/user/avatar/blueprints/site/views.py:129
 msgid "Avatar image has been removed."
 msgstr "Dein Avatarbild wurde entfernt."
 
