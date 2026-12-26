@@ -1,0 +1,34 @@
+{#- In the tab of the stages: how far the automatic draws are. -#}
+{%- if qualifier_finals_draw_statuses|default([]) %}
+<section class="box tournament-admin-form-section block">
+  <div class="tournament-admin-form-section-head">
+    <div>
+      <h3 class="tournament-admin-form-section-title">{{ _('Automatic draw') }}</h3>
+      <p class="tournament-admin-form-section-text">{{ _('These stages are drawn as soon as all of their source stages are completed.') }}</p>
+    </div>
+  </div>
+  {%- for status in qualifier_finals_draw_statuses %}
+  <div class="tournament-admin-stage-field-group">
+    <div>
+      <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='stages', stage_id=status.stage.id) }}"><strong>{{ status.stage.name }}</strong></a>
+      {%- if status.is_drawn %}
+      <span class="tag color-success">{{ _('Drawn') }}</span>
+      {%- elif status.waiting_for %}
+      <span class="tag">{{ _('Waiting') }}</span>
+      {%- else %}
+      <span class="tag color-warning">{{ _('Not drawn') }}</span>
+      {%- endif %}
+    </div>
+    <div class="dimmed">{{ _('Source stages') }}: {{ status.source_stage_names|join(', ') }}</div>
+    {%- if not status.is_drawn and status.waiting_for %}
+    <div>{{ _('Waits for: %(names)s', names=status.waiting_for|join(', ')) }}</div>
+    {%- elif not status.is_drawn %}
+    {%- if status.refusal %}
+    <div>{{ status.refusal }}</div>
+    {%- endif %}
+    <div><a href="{{ url_for('.stage_generate_form', party_id=party.id, tournament_id=tournament.id, stage_id=status.stage.id) }}">{{ _('Draw by hand') }}</a></div>
+    {%- endif %}
+  </div>
+  {%- endfor %}
+</section>
+{%- endif %}

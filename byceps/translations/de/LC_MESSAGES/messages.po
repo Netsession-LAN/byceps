@@ -10191,12 +10191,14 @@ msgstr ""
 msgid "Invalid qualifier selection."
 msgstr "Ungültige Auswahl der Qualifikanten."
 
+#: byceps/services/tournament/qualifier_finals/selection.py:144
 #: byceps/services/tournament/qualifier_selection.py:137
 #: byceps/services/tournament/qualifier_selection_parts.py:145
 #, python-format
 msgid "Source stage \"%(name)s\": %(message)s"
 msgstr "Quellphase „%(name)s“: %(message)s"
 
+#: byceps/services/tournament/qualifier_finals/selection.py:196
 #: byceps/services/tournament/qualifier_selection.py:180
 #, python-format
 msgid ""
@@ -10206,6 +10208,7 @@ msgstr ""
 "Quellphase „%(name)s“ hat eine Gruppe mit nur %(count)s gewerteten "
 "Teilnehmern, gebraucht werden aber die Top %(top_n)s pro Gruppe."
 
+#: byceps/services/tournament/qualifier_finals/selection.py:205
 #: byceps/services/tournament/qualifier_selection.py:205
 #, python-format
 msgid ""
@@ -18630,6 +18633,111 @@ msgstr "Browser aktivieren"
 #: byceps/services/tournament/notifications/blueprints/site/templates/site/tournament/_index_extension_top.html:39
 msgid "Disable browser"
 msgstr "Browser deaktivieren"
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/form_settings.py:80
+msgid "Invalid start of the stage."
+msgstr "Ungültiger Start der Phase."
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_automatic_draws.html:6
+msgid "Automatic draw"
+msgstr "Automatische Auslosung"
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_automatic_draws.html:7
+msgid ""
+"These stages are drawn as soon as all of their source stages are "
+"completed."
+msgstr ""
+"Diese Phasen werden ausgelost, sobald alle ihre Quellphasen abgeschlossen"
+" sind."
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_automatic_draws.html:15
+msgid "Drawn"
+msgstr "Ausgelost"
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_automatic_draws.html:17
+msgid "Waiting"
+msgstr "Wartet"
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_automatic_draws.html:19
+msgid "Not drawn"
+msgstr "Nicht ausgelost"
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_automatic_draws.html:22
+msgid "Source stages"
+msgstr "Quellphasen"
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_automatic_draws.html:24
+#, python-format
+msgid "Waits for: %(names)s"
+msgstr "Wartet auf: %(names)s"
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_automatic_draws.html:29
+msgid "Draw by hand"
+msgstr "Von Hand auslosen"
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_stage_form_fields.html:6
+msgid "Main round from the qualifiers"
+msgstr "Hauptrunde aus den Qualifizierten"
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_stage_form_fields.html:10
+msgid "Draw automatically"
+msgstr "Automatisch auslosen"
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_stage_form_fields.html:11
+msgid ""
+"Draws this stage as soon as all source stages are completed, as long as "
+"nothing has been drawn in it yet. Otherwise, it is drawn by hand."
+msgstr ""
+"Lost diese Phase aus, sobald alle Quellphasen abgeschlossen sind – "
+"solange in ihr noch nichts ausgelost ist. Sonst wird sie von Hand "
+"ausgelost."
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_stage_form_fields.html:17
+msgid "Missing places become byes"
+msgstr "Fehlende Plätze als Freilose"
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_stage_form_fields.html:18
+msgid ""
+"If a source stage has fewer ranked participants than the top count, those"
+" it has advance, and the best seeds get byes instead. Otherwise, the draw"
+" is refused."
+msgstr ""
+"Hat eine Quellphase weniger platzierte Teilnehmer als die Top-Anzahl, "
+"kommen die vorhandenen weiter, und die Bestgesetzten erhalten dafür "
+"Freilose. Sonst wird die Auslosung abgelehnt."
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_stage_form_fields.html:24
+msgid "Seeding of the qualifiers"
+msgstr "Setzliste der Qualifizierten"
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_stage_form_fields.html:25
+msgid ""
+"By rank: first the winners of all source stages, then all runners-up, and"
+" so on; participants of the same source stage meet as late as possible."
+msgstr ""
+"Nach Platz: erst die Ersten aller Quellphasen, dann alle Zweiten usw.; "
+"Teilnehmer derselben Quellphase treffen so spät wie möglich aufeinander."
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_stage_form_fields.html:28
+msgid "In the order of the source stages"
+msgstr "In der Reihenfolge der Quellphasen"
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_stage_form_fields.html:29
+msgid "By rank"
+msgstr "Nach Platz"
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_stage_form_fields.html:35
+msgid "Start of the stage"
+msgstr "Start der Phase"
+
+#: byceps/services/tournament/qualifier_finals/blueprints/admin/templates/admin/tournament/qualifier_finals/_stage_form_fields.html:36
+msgid ""
+"The first round starts at this time at the earliest. Empty: with the "
+"tournament; drawn automatically, as soon as possible after the source "
+"stages."
+msgstr ""
+"Die erste Runde beginnt frühestens zu dieser Zeit. Leer: mit dem Turnier;"
+" automatisch ausgelost: so früh wie möglich nach den Quellphasen."
 
 #: byceps/services/tournament/ticket_entries/hooks.py:41
 msgid "Your ticket is your registration."

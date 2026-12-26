@@ -112,6 +112,8 @@ FlatOut 2
     participant of a match is its host. The format does not use
     placement points or kill points.
 
+.. _tournament-byes:
+
 Byes
 ^^^^
 
@@ -291,6 +293,49 @@ Participant source
     Where the best of each match of a free-for-all stage qualify, only
     the matches of its last round count.
 
+Main round from several stages
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A stage that takes the qualifiers of several stages – for example a
+main round for the best of several qualifying days – has four more
+settings with its participant source. All of them are off or empty by
+default; then the stage is drawn by hand, as described below.
+
+:guilabel:`Draw automatically`
+    The stage is drawn as soon as all of its source stages are
+    completed, by whichever result completes the last of them (also
+    when an unanswered report is accepted after its deadline). It is
+    drawn only as long as nothing has been drawn or played in it; once
+    it is drawn by hand, the automatic draw leaves it alone. If the
+    draw is not possible – for example because a participant qualified
+    twice –, the stage stays as it is and is drawn by hand. The tab
+    :guilabel:`Stages` lists the stages that are drawn automatically,
+    the source stages each one still waits for, and why a stage that
+    is due could not be drawn.
+
+:guilabel:`Missing places become byes`
+    If a source stage has fewer ranked participants than the top count,
+    those it has advance, instead of refusing the draw. The seeding has
+    no gaps; the bracket is filled up with byes for the best seeds (see
+    :ref:`tournament-byes`). A qualifier who is removed before the draw
+    leaves a bye as well; nobody moves up.
+
+:guilabel:`Seeding of the qualifiers`
+    *In the order of the source stages* (the default): the qualifiers
+    of the first source stage first, best first, then those of the
+    second one, and so on. *By rank*: first the winners of all source
+    stages (in the order of the source stages), then all runners-up,
+    and so on. Within a rank, the qualifiers are arranged so that two
+    of the same source stage meet as late as possible: with four
+    source stages of four qualifiers each, every quarter of a bracket
+    of 16 holds one qualifier of each source stage. The order is the
+    automatic seeding on the page that generates the matches, where it
+    can still be changed by hand.
+
+:guilabel:`Start of the stage`
+    The first round starts at this time at the earliest (see
+    :ref:`tournament-scheduling`).
+
 Stages are added and deleted while the tournament is a draft. A stage
 can be changed while the tournament is a draft, and while it is running
 as long as nothing has been drawn in the stage; after that, reset the
@@ -377,9 +422,14 @@ Later, single matches can be moved on their page (see
 :doc:`organizing`).
 
 .. note:: Every stage is scheduled from the start time of the
-   tournament, also a second or third one. Set the round times by hand
-   for a stage that is played later. Only a main stage that the stage
-   builder generates automatically starts when it is generated.
+   tournament, also a second or third one – unless it has a
+   :guilabel:`Start of the stage` of its own. Set the round times by
+   hand for a stage that is played later. A main stage that the stage
+   builder generates automatically, and a stage that is drawn
+   automatically from several stages, start when they are generated:
+   now (rounded up to five minutes), but not before the start of the
+   tournament, the planned end of the stages before them and their own
+   start.
 
 Generating again
 ^^^^^^^^^^^^^^^^
