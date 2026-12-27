@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-23",
+  "processes": "8",
+  "elapsed_seconds": "5222",
+  "layers": {
+    "A": {
+      "tests": 3618,
+      "seconds": 7093
+    },
+    "B": {
+      "tests": 4248,
+      "seconds": 19925
+    },
+    "other": {
+      "tests": 1023,
+      "seconds": 1987
+    },
+    "state tables (actions)": {
+      "tests": 4228,
+      "seconds": 3115
+    },
+    "state tables (pages)": {
+      "tests": 649,
+      "seconds": 720
+    },
+    "permissions": {
+      "tests": 1331,
+      "seconds": 749
+    },
+    "team modes": {
+      "tests": 20,
+      "seconds": 2139
+    }
+  },
+  "xfailed_per_finding": {}
+}

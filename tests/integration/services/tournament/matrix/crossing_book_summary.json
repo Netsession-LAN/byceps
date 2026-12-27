@@ -1,0 +1,54 @@
+{
+  "T1": {
+    "cases": 25440,
+    "checksum": "6188e78cbcfd9fee1b2ab6d0c4220a945f87f07cee6867dfb35198de66396cf0",
+    "outcomes": {
+      "known": 6,
+      "ok": 25434
+    }
+  },
+  "T2a": {
+    "cases": 306900,
+    "checksum": "e93cc1daf2171d2e241e38cf12adab92fc1b012c3192948d0ba632959ffa3ca3",
+    "outcomes": {
+      "known": 4606,
+      "ok": 302294
+    }
+  },
+  "T2b": {
+    "cases": 38016,
+    "checksum": "a008cdaee69a0b03892cb79511b6888498bb92325aa470b4717476e9eddbbe3a",
+    "outcomes": {
+      "known": 2656,
+      "ok": 35360
+    }
+  },
+  "T3": {
+    "cases": 1908,
+    "checksum": "2b3fa21330e60d17ab76eccb32d1e4cfcffc068f7d8eaca1433bb47f94fa2026",
+    "outcomes": {
+      "known": 207,
+      "not applicable": 60,
+      "ok": 1641
+    }
+  },
+  "T4": {
+    "cases": 27450,
+    "checksum": "85982598003a5cbf2d49c2ad63d16efebbc464d7509d66f8cee07ce97f3f244d",
+    "outcomes": {
+      "known": 19060,
+      "not applicable": 129,
+      "ok": 5499,
+      "violated": 20
+    }
+  },
+  "T5": {
+    "cases": 15704,
+    "checksum": "b0270f5a02a8bb23d95c3cb4bfadeb22a6ecbbf22815a62a78798ef8ea0dd91a",
+    "outcomes": {
+      "known": 1454,
+      "not applicable": 2406,
+      "ok": 11844
+    }
+  }
+}

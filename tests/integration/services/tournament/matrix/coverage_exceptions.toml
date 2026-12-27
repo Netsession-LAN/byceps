@@ -1,0 +1,10 @@
+# Lines and branches of the tournament system that may stay unreached
+# (completeness proof N3). Every entry needs a reason and who agreed:
+#
+# [[exception]]
+# place = "byceps/services/tournament/example.py:42"      # or "…:42->45"
+# reason = "…"
+# agreed_by = "…"
+#
+# The list starts empty: everything not reached is an open gap. It may
+# only shrink; an entry whose place is reached again is stale.
