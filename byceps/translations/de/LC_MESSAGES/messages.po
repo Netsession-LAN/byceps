@@ -10740,6 +10740,61 @@ msgstr "Abgeschlossene oder abgesagte Turniere lassen sich nicht ändern."
 msgid "You are already actively registered for this tournament."
 msgstr "Du bist in diesem Turnier bereits aktiv angemeldet."
 
+#: byceps/services/tournament/best_of/checks.py:58
+#, python-format
+msgid "A best of %(game_count)s is won with %(wins)s games, the loser has fewer."
+msgstr ""
+"Ein Best of %(game_count)s gewinnt, wer %(wins)s Spiele gewinnt; der "
+"Verlierer hat weniger."
+
+#: byceps/services/tournament/best_of/blueprints/admin/form_settings.py:106
+msgid "Please choose a valid number of games."
+msgstr "Bitte eine gültige Anzahl von Spielen wählen."
+
+#: byceps/services/tournament/best_of/blueprints/admin/templates/admin/tournament/best_of/_stage_form_fields.html:9
+msgid "Best of"
+msgstr "Best of"
+
+#: byceps/services/tournament/best_of/blueprints/admin/templates/admin/tournament/best_of/_stage_form_fields.html:9
+msgid ""
+"Number of games per match of this stage. The match shows it (e.g. Bo3), "
+"and a result must have a winner with the majority of the games. Empty: no"
+" series."
+msgstr ""
+"Anzahl der Spiele je Match dieser Phase. Das Match zeigt sie an (z. B. "
+"Bo3), und ein Ergebnis muss einen Sieger mit der Mehrheit der Spiele "
+"haben. Leer: keine Serie."
+
+#: byceps/services/tournament/best_of/blueprints/admin/templates/admin/tournament/best_of/_stage_form_fields.html:10
+msgid "Best of from the semi-finals"
+msgstr "Best of ab dem Halbfinale"
+
+#: byceps/services/tournament/best_of/blueprints/admin/templates/admin/tournament/best_of/_stage_form_fields.html:10
+msgid ""
+"For the semi-finals and later rounds of a knockout stage; in double "
+"elimination for the semi-final of the winner bracket and the final of the"
+" loser bracket. Empty: as for the stage."
+msgstr ""
+"Für das Halbfinale und die späteren Runden einer K.-o.-Phase; im "
+"Doppel-K.-o. für das Halbfinale des Gewinnerbaums und das Finale des "
+"Verliererbaums. Leer: wie für die Phase."
+
+#: byceps/services/tournament/best_of/blueprints/admin/templates/admin/tournament/best_of/_stage_form_fields.html:11
+msgid "Best of in the final"
+msgstr "Best of im Finale"
+
+#: byceps/services/tournament/best_of/blueprints/admin/templates/admin/tournament/best_of/_stage_form_fields.html:11
+msgid ""
+"For the final; in double elimination for the final of the winner bracket "
+"and the grand final. Empty: as from the semi-finals."
+msgstr ""
+"Für das Finale; im Doppel-K.-o. für das Finale des Gewinnerbaums und das "
+"Finale beider Bäume. Leer: wie ab dem Halbfinale."
+
+#: byceps/services/tournament/best_of/blueprints/admin/templates/admin/tournament/best_of/_stage_form_fields.html:21
+msgid "Not set"
+msgstr "Nicht festgelegt"
+
 #: byceps/services/tournament/blueprints/admin/checkin_view.py:63
 #: byceps/services/tournament/blueprints/admin/worklist.py:90
 msgid "not open yet"
