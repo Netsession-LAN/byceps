@@ -810,6 +810,7 @@ msgstr "Anfordern"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_settings.html:21
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/structure/_advance.html:18
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_team.html:135
+#: byceps/services/tournament/late_registration/blueprints/admin/templates/admin/tournament/late_registration/_settings_registration.html:11
 #: byceps/services/tourney/category/blueprints/admin/templates/admin/tourney/category/update_form.html:21
 #: byceps/services/tourney/tourney/blueprints/admin/templates/admin/tourney/tourney/update_form.html:26
 #: byceps/services/user/blueprints/admin/templates/admin/user/change_details_form.html:40
@@ -11442,6 +11443,7 @@ msgstr "Regeln"
 
 #: byceps/services/tournament/blueprints/admin/setup_checklist.py:143
 #: byceps/services/tournament/blueprints/admin/setup_checklist.py:172
+#: byceps/services/tournament/late_registration/blueprints/admin/templates/admin/tournament/late_registration/_settings_registration.html:15
 msgid "off"
 msgstr "aus"
 
@@ -16524,6 +16526,71 @@ msgstr "Gesponsert"
 #: byceps/services/tournament/forms/tournament_settings.py:151
 msgid "Sponsor logo"
 msgstr "Sponsor-Logo"
+
+#: byceps/services/tournament/late_registration/hooks.py:72
+msgid "The check-in has ended. Please ask the tournament admins to add you."
+msgstr "Der Check-in ist beendet. Bitte die Turnier-Admins, dich hinzuzufügen."
+
+#: byceps/services/tournament/late_registration/late_registration_service.py:56
+msgid "Late registration can only be switched until the field is drawn."
+msgstr "Das Nachmelden lässt sich nur umschalten, bis das Feld ausgelost ist."
+
+#: byceps/services/tournament/late_registration/late_registration_service.py:65
+msgid ""
+"A tournament with divisions or with participants from tickets has no late"
+" registration."
+msgstr ""
+"Ein Turnier mit Teilfeldern oder mit Teilnehmern aus Tickets hat kein "
+"Nachmelden."
+
+#: byceps/services/tournament/late_registration/blueprints/admin/registration.py:83
+msgid "Late registration is switched on."
+msgstr "Das Nachmelden ist eingeschaltet."
+
+#: byceps/services/tournament/late_registration/blueprints/admin/registration.py:85
+msgid "Late registration is switched off."
+msgstr "Das Nachmelden ist ausgeschaltet."
+
+#: byceps/services/tournament/late_registration/blueprints/admin/templates/admin/tournament/late_registration/_settings_registration.html:7
+#: byceps/services/tournament/late_registration/blueprints/admin/templates/admin/tournament/late_registration/_settings_registration.html:15
+msgid "Late registration until the draw"
+msgstr "Nachmelden bis zur Auslosung"
+
+#: byceps/services/tournament/late_registration/blueprints/admin/templates/admin/tournament/late_registration/_settings_registration.html:8
+msgid ""
+"After the start, players can still register and withdraw, and admins can "
+"still add and remove participants – until the first stage is drawn. Once "
+"the check-in has ended, only admins add participants; they count as "
+"checked in."
+msgstr ""
+"Nach dem Start können sich Spieler noch an- und abmelden, und Admins "
+"können noch Teilnehmer hinzufügen und austragen – bis die erste Phase "
+"ausgelost ist. Nach dem Ende des Check-ins fügen nur noch Admins "
+"Teilnehmer hinzu; diese gelten als eingecheckt."
+
+#: byceps/services/tournament/late_registration/blueprints/admin/templates/admin/tournament/late_registration/_settings_registration.html:15
+msgid "on"
+msgstr "an"
+
+#: byceps/services/tournament/late_registration/blueprints/site/templates/site/tournament/late_registration/_note.html:6
+msgid "Late registration"
+msgstr "Nachmelden"
+
+#: byceps/services/tournament/late_registration/blueprints/site/templates/site/tournament/late_registration/_note.html:9
+msgid ""
+"The tournament has started and the check-in has ended. Until the first "
+"stage is drawn, the tournament admins can still add you."
+msgstr ""
+"Das Turnier hat begonnen und der Check-in ist beendet. Bis die erste "
+"Phase ausgelost ist, können dich die Turnier-Admins noch hinzufügen."
+
+#: byceps/services/tournament/late_registration/blueprints/site/templates/site/tournament/late_registration/_note.html:11
+msgid ""
+"The tournament has started. Registering and withdrawing are possible "
+"until the first stage is drawn."
+msgstr ""
+"Das Turnier hat begonnen. An- und Abmelden ist möglich, bis die erste "
+"Phase ausgelost ist."
 
 #: byceps/services/tourney/announcing.py:48
 #, python-format
