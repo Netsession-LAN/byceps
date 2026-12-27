@@ -211,6 +211,29 @@ currently the case. Once the tournament has started, only an admin can
 take a participant out.
 
 
+Waiting List
+------------
+
+If the organizers use a waiting list, a full tournament still takes
+registrations: the :guilabel:`Information` tab says so above the
+button, and whoever registers then goes on the waiting list. The
+:guilabel:`Information` tab shows the own place on it and lists all
+who are waiting.
+
+- Those waiting pay their coins when they register, but are not in the
+  bracket until they move up.
+- When a place becomes free before the matches are drawn, the oldest
+  one waiting moves up and is told so.
+- If the tournament has a check-in, those waiting check in like
+  everybody else. When the check-in ends, those waiting who have
+  checked in take the places of participants who have not, in the
+  order of the waiting list.
+- Whoever is still waiting when the matches are drawn, or leaves the
+  waiting list with :guilabel:`Unregister`, gets the coins back.
+- If the organizers have chosen so, whoever is still waiting when the
+  matches are drawn is told that no place has become free.
+
+
 Checking In
 -----------
 
