@@ -80,5 +80,6 @@ signals.
    tournament/setup
    tournament/organizing
    tournament/formats
+   tournament/late_registration
    tournament/playing
    tournament/reference
