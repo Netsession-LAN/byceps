@@ -1,0 +1,26 @@
+{#- In the section "Registration" of the settings: the switch of the
+    waiting list (while the tournament is a draft). #}
+{%- if waitlist_offered|default(false) %}
+{%- if tournament.status.value == 'draft' %}
+<form action="{{ url_for('.waitlist_update', party_id=party.id, tournament_id=tournament.id) }}" method="post" class="mt" data-waitlist-switch>
+  <div class="form-control-block">
+    <label class="form-check-label"><input type="checkbox" name="waitlist_enabled" value="1"{% if waitlist_enabled %} checked{% endif %}> <span>{{ _('Waiting list') }}</span></label>
+    <div class="form-caption">{{ _('Once the tournament is full, further registrations wait for a free place, in the order they came in.') }}</div>
+  </div>
+  {%- if waitlist_release_notice_offered|default(false) %}
+  <div class="form-control-block">
+    <label class="form-check-label"><input type="checkbox" name="waitlist_notify_released" value="1"{% if waitlist_notify_released %} checked{% endif %}> <span>{{ _('Notify those left without a place at the draw') }}</span></label>
+    <div class="form-caption">{{ _('Whoever is still waiting when the field is drawn is told that no place has become free.') }}</div>
+  </div>
+  {%- endif %}
+  <div class="tournament-admin-form-actions">
+    <button type="submit" class="button color-primary">{{ _('Save') }}</button>
+  </div>
+</form>
+{%- else %}
+<p class="mt dimmed">{{ _('Waiting list') }}: {{ _('on') if waitlist_enabled else _('off') }}</p>
+{%- if waitlist_enabled and waitlist_release_notice_offered|default(false) %}
+<p class="dimmed">{{ _('Notify those left without a place at the draw') }}: {{ _('on') if waitlist_notify_released else _('off') }}</p>
+{%- endif %}
+{%- endif %}
+{%- endif %}

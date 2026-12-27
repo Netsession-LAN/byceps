@@ -14,6 +14,8 @@ tournament without a waiting list is not affected by them.
 
 from __future__ import annotations
 
+from flask import Blueprint
+
 from byceps.services.tournament import signals
 from byceps.services.tournament.field_membership import (
     register_field_closing_handler,
@@ -31,6 +33,18 @@ from .hooks import (
     on_tournament_published,
     take_registration_overflow,
 )
+
+
+def register_admin(blueprint: Blueprint) -> None:
+    from .blueprints.admin.registration import register_admin_parts
+
+    register_admin_parts(blueprint)
+
+
+def register_site(blueprint: Blueprint) -> None:
+    from .blueprints.site.registration import register_site_parts
+
+    register_site_parts(blueprint)
 
 
 def _register() -> None:

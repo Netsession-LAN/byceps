@@ -374,6 +374,7 @@ msgstr "nicht ausgewählt"
 #: byceps/services/ticketing/blueprints/admin/templates/macros/admin/ticketing.html:10
 #: byceps/services/ticketing/blueprints/site/templates/site/ticketing/index_mine.html:65
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_next_step.html:21
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_participants.html:20
 #: byceps/services/user_profile/blueprints/site/templates/site/user_profile/_current_party_attendance.html:16
 msgid "checked in"
 msgstr "eingecheckt"
@@ -810,6 +811,7 @@ msgstr "Anfordern"
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/_tab_settings.html:21
 #: byceps/services/tournament/blueprints/admin/templates/admin/tournament/view/structure/_advance.html:18
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_team.html:135
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_settings_registration.html:17
 #: byceps/services/tourney/category/blueprints/admin/templates/admin/tourney/category/update_form.html:21
 #: byceps/services/tourney/tourney/blueprints/admin/templates/admin/tourney/tourney/update_form.html:26
 #: byceps/services/user/blueprints/admin/templates/admin/user/change_details_form.html:40
@@ -2279,6 +2281,7 @@ msgstr "Marke erstellen"
 #: byceps/services/tournament/forms/logo.py:47
 #: byceps/services/tournament/forms/logo.py:58
 #: byceps/services/tournament/forms/stage.py:77
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_participants.html:11
 #: byceps/services/user/settings/blueprints/site/templates/site/user/settings/_details_personal.html:11
 #: byceps/services/user_group/blueprints/site/templates/site/user_group/index.html:26
 #: byceps/services/whereabouts/blueprints/admin/forms.py:22
@@ -10767,6 +10770,7 @@ msgstr "Anmeldung"
 #: byceps/services/tournament/blueprints/admin/worklist.py:71
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_overview.html:140
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_participants.html:74
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_participants.html:12
 msgid "Check-in"
 msgstr "Check-in"
 
@@ -11442,6 +11446,8 @@ msgstr "Regeln"
 
 #: byceps/services/tournament/blueprints/admin/setup_checklist.py:143
 #: byceps/services/tournament/blueprints/admin/setup_checklist.py:172
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_settings_registration.html:21
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_settings_registration.html:23
 msgid "off"
 msgstr "aus"
 
@@ -13078,6 +13084,7 @@ msgstr "Ingame-Platz"
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_overview.html:219
 #: byceps/services/tournament/blueprints/site/templates/site/tournament/view_overview.html:247
 #: byceps/services/tournament/forms/tournament.py:74
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_participants.html:10
 msgid "Place"
 msgstr "Platz"
 
@@ -16546,6 +16553,85 @@ msgstr "Die Warteliste lässt sich nur ausschalten, solange niemand wartet."
 #: byceps/services/tournament/waitlist/waitlist_service.py:180
 msgid "Once the field is drawn, nobody moves up any more."
 msgstr "Sobald das Feld ausgelost ist, rückt niemand mehr nach."
+
+#: byceps/services/tournament/waitlist/blueprints/admin/routes.py:53
+msgid "The waiting list is switched on."
+msgstr "Die Warteliste ist eingeschaltet."
+
+#: byceps/services/tournament/waitlist/blueprints/admin/routes.py:55
+msgid "The waiting list is switched off."
+msgstr "Die Warteliste ist ausgeschaltet."
+
+#: byceps/services/tournament/waitlist/blueprints/admin/routes.py:73
+#, python-format
+msgid "%(num)s participant has moved up."
+msgid_plural "%(num)s participants have moved up."
+msgstr[0] "%(num)s Teilnehmer ist nachgerückt."
+msgstr[1] "%(num)s Teilnehmer sind nachgerückt."
+
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_participants.html:5
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_settings_registration.html:7
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_settings_registration.html:21
+#: byceps/services/tournament/waitlist/blueprints/site/templates/site/tournament/waitlist/_waitlist.html:8
+msgid "Waiting list"
+msgstr "Warteliste"
+
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_participants.html:27
+msgid "Let them move up"
+msgstr "Nachrücken lassen"
+
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_participants.html:28
+msgid "Those waiting fill the free places in the order of the list."
+msgstr "Die Wartenden besetzen die freien Plätze in der Reihenfolge der Liste."
+
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_participants.html:32
+msgid "Nobody is waiting."
+msgstr "Niemand wartet."
+
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_settings_registration.html:8
+msgid ""
+"Once the tournament is full, further registrations wait for a free place,"
+" in the order they came in."
+msgstr ""
+"Ist das Turnier voll, warten weitere Anmeldungen in der Reihenfolge ihres"
+" Eingangs auf einen freien Platz."
+
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_settings_registration.html:12
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_settings_registration.html:23
+msgid "Notify those left without a place at the draw"
+msgstr "Beim Auslosen Bescheid geben, wer keinen Platz bekommen hat"
+
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_settings_registration.html:13
+msgid ""
+"Whoever is still waiting when the field is drawn is told that no place "
+"has become free."
+msgstr "Wer beim Auslosen noch wartet, erfährt, dass kein Platz frei geworden ist."
+
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_settings_registration.html:21
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_settings_registration.html:23
+msgid "on"
+msgstr "an"
+
+#: byceps/services/tournament/waitlist/blueprints/site/templates/site/tournament/waitlist/_waitlist.html:10
+#, python-format
+msgid "Your place: %(position)s"
+msgstr "Dein Platz: %(position)s"
+
+#: byceps/services/tournament/waitlist/blueprints/site/templates/site/tournament/waitlist/_waitlist.html:10
+msgid ""
+"You move up as soon as a place is free. Until then, you are not in the "
+"bracket."
+msgstr ""
+"Du rückst nach, sobald ein Platz frei wird. Bis dahin bist du nicht im "
+"Turnierbaum."
+
+#: byceps/services/tournament/waitlist/blueprints/site/templates/site/tournament/waitlist/_waitlist.html:12
+msgid ""
+"The tournament is full. Whoever registers now goes on the waiting list "
+"and moves up as soon as a place is free."
+msgstr ""
+"Das Turnier ist voll. Wer sich jetzt anmeldet, kommt auf die Warteliste "
+"und rückt nach, sobald ein Platz frei wird."
 
 #: byceps/services/tourney/announcing.py:48
 #, python-format

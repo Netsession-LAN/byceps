@@ -1,0 +1,23 @@
+{#- After the participants, right above the registration: the own place
+    on the waiting list, that a registration goes on it now, and who is
+    waiting. Without a waiting list, nothing. #}
+{%- if site_waitlist_entries is defined %}
+{%- set waitlist_takes_registration = registration_state.is_full and registration_state.can_register %}
+{%- if site_waitlist_entries or waitlist_takes_registration %}
+<section class="tournament-panel mt" data-waitlist>
+  <h2>{{ _('Waiting list') }} ({{ site_waitlist_entries|length }})</h2>
+  {%- if site_waitlist_own_position %}
+  <p data-waitlist-place><strong>{{ _('Your place: %(position)s', position=site_waitlist_own_position) }}</strong> – {{ _('You move up as soon as a place is free. Until then, you are not in the bracket.') }}</p>
+  {%- elif waitlist_takes_registration %}
+  <p data-waitlist-note>{{ _('The tournament is full. Whoever registers now goes on the waiting list and moves up as soon as a place is free.') }}</p>
+  {%- endif %}
+  {%- if site_waitlist_entries %}
+  <ol>
+  {%- for entry in site_waitlist_entries %}
+    <li>{{ entry.name }}</li>
+  {%- endfor %}
+  </ol>
+  {%- endif %}
+</section>
+{%- endif %}
+{%- endif %}
