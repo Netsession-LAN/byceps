@@ -16525,6 +16525,28 @@ msgstr "Gesponsert"
 msgid "Sponsor logo"
 msgstr "Sponsor-Logo"
 
+#: byceps/services/tournament/waitlist/waitlist_service.py:88
+msgid "The waiting list can only be switched while the tournament is a draft."
+msgstr ""
+"Die Warteliste lässt sich nur umschalten, solange das Turnier ein Entwurf"
+" ist."
+
+#: byceps/services/tournament/waitlist/waitlist_service.py:92
+msgid ""
+"A tournament with divisions or with participants from tickets has no "
+"waiting list."
+msgstr ""
+"Ein Turnier mit Teilfeldern oder mit Teilnehmern aus Tickets hat keine "
+"Warteliste."
+
+#: byceps/services/tournament/waitlist/waitlist_service.py:99
+msgid "The waiting list can only be switched off while nobody is waiting."
+msgstr "Die Warteliste lässt sich nur ausschalten, solange niemand wartet."
+
+#: byceps/services/tournament/waitlist/waitlist_service.py:180
+msgid "Once the field is drawn, nobody moves up any more."
+msgstr "Sobald das Feld ausgelost ist, rückt niemand mehr nach."
+
 #: byceps/services/tourney/announcing.py:48
 #, python-format
 msgid "Registration for tourney %(tourney_title)s has been opened."
