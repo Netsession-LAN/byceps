@@ -46,6 +46,7 @@ class AppMode(Enum):
 @dataclass(frozen=True, kw_only=True, slots=True)
 class TomlConfig:
     locale: str
+    max_content_length: int = 4_000_000
     propagate_exceptions: bool | None = None
     secret_key: str
     timezone: str
@@ -71,6 +72,7 @@ class TomlConfig:
 class BycepsConfig:
     data_path: Path
     locale: str
+    max_content_length: int = 4_000_000
     propagate_exceptions: bool | None
     secret_key: str
     testing: bool

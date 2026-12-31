@@ -2691,6 +2691,10 @@ msgstr "Seite nicht gefunden"
 msgid "Sorry, the request page could not be found."
 msgstr "Entschuldigung, die angeforderte Seite wurde nicht gefunden."
 
+#: byceps/services/core/blueprints/common/templates/error/request_entity_too_large.html:2
+msgid "Upload Too Large"
+msgstr "Upload zu groß"
+
 #: byceps/services/core/blueprints/common/templates/macros/forms.html:78
 #: byceps/services/page/blueprints/admin/templates/admin/page/view_version_preview.html:20
 #: byceps/services/page/blueprints/site/templates/site/page/error.html:3
@@ -10307,6 +10311,15 @@ msgstr "Verbleibe"
 #: byceps/util/turnstile.py:102
 msgid "Turnstile verification failed. Please try again."
 msgstr "Die Turnstile-Prüfung ist fehlgeschlagen. Bitte probiere es erneut."
+
+#: byceps/util/upload_size.py:32
+msgid "The uploaded data is too large."
+msgstr "Die hochgeladenen Daten sind zu groß."
+
+#: byceps/util/upload_size.py:35
+#, python-format
+msgid "The uploaded data is too large. At most %(max_size)s are allowed."
+msgstr "Die hochgeladenen Daten sind zu groß. Erlaubt sind höchstens %(max_size)s."
 
 #: byceps/util/views.py:74
 msgid "Please log in."
