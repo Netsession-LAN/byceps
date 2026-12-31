@@ -3200,6 +3200,46 @@ msgstr "Verbindung mit Discord-Account fehlgeschlagen."
 msgid "Discord account connected successfully."
 msgstr "Discord-Account erfolgreich verbunden."
 
+#: byceps/services/external_accounts/steam/blueprints/site/views.py:116
+msgid "Steam account could not be connected."
+msgstr "Der Steam-Account konnte nicht verbunden werden."
+
+#: byceps/services/external_accounts/steam/blueprints/site/views.py:135
+msgid "Steam account connected successfully."
+msgstr "Steam-Account erfolgreich verbunden."
+
+#: byceps/services/external_accounts/steam/blueprints/site/views.py:151
+msgid "Steam account is already connected."
+msgstr "Der Steam-Account ist bereits verbunden."
+
+#: byceps/services/external_accounts/steam/blueprints/site/views.py:153
+msgid "Another Steam account is already connected."
+msgstr "Es ist bereits ein anderer Steam-Account verbunden."
+
+#: byceps/services/external_accounts/steam/blueprints/site/views.py:160
+msgid "This Steam account is already connected to another user."
+msgstr "Dieser Steam-Account ist bereits mit einem anderen Benutzer verbunden."
+
+#: byceps/services/external_accounts/steam/blueprints/site/views.py:172
+msgid "Sign in through Steam has been cancelled."
+msgstr "Die Anmeldung über Steam wurde abgebrochen."
+
+#: byceps/services/external_accounts/steam/blueprints/site/views.py:174
+msgid "Verification by Steam currently unavailable."
+msgstr "Überprüfung durch Steam derzeit nicht möglich."
+
+#: byceps/services/external_accounts/steam/blueprints/site/views.py:176
+msgid "Invalid Steam ID."
+msgstr "Ungültige Steam-ID."
+
+#: byceps/services/external_accounts/steam/blueprints/site/views.py:178
+msgid "Verification by Steam failed."
+msgstr "Überprüfung durch Steam fehlgeschlagen."
+
+#: byceps/services/external_accounts/steam/blueprints/site/views.py:206
+msgid "Connection to Steam currently unavailable."
+msgstr "Verbindung mit Steam derzeit nicht möglich."
+
 #: byceps/services/gallery/permissions.py:17
 msgid "Administrate galleries"
 msgstr "Galerien verwalten"
@@ -3447,7 +3487,7 @@ msgstr "Der Server wurde registriert."
 #: byceps/services/news/blueprints/admin/views.py:197
 #: byceps/services/site/blueprints/admin/views.py:364
 #: byceps/services/user/blueprints/admin/views.py:670
-#: byceps/services/user/settings/blueprints/site/views.py:231
+#: byceps/services/user/settings/blueprints/site/views.py:243
 #: byceps/services/user_group/blueprints/site/views.py:129
 msgid "Changes have been saved."
 msgstr "Die Änderungen wurden gespeichert."
@@ -5621,7 +5661,7 @@ msgstr ""
 #: byceps/services/shop/orders/blueprints/site/views.py:379
 #: byceps/services/ticketing/checkin/blueprints/admin/views.py:173
 #: byceps/services/user/blueprints/admin/views.py:675
-#: byceps/services/user/settings/blueprints/site/views.py:236
+#: byceps/services/user/settings/blueprints/site/views.py:248
 msgid "An unexpected error occurred."
 msgstr "Ein unvorhergesehener Fehler ist aufgetreten."
 
@@ -9094,7 +9134,7 @@ msgid "The email address of user '%(screen_name)s' has been invalidated."
 msgstr "Die E-Mail-Adresse des Benutzerkontos '%(screen_name)s' wurde invalidiert."
 
 #: byceps/services/user/blueprints/admin/views.py:673
-#: byceps/services/user/settings/blueprints/site/views.py:234
+#: byceps/services/user/settings/blueprints/site/views.py:246
 msgid "Nothing has been changed."
 msgstr "Es wurde nichts verändert."
 
@@ -9651,7 +9691,7 @@ msgstr "Dies ist bereits der aktuelle Benutzername."
 msgid "Wrong password."
 msgstr "Das Passwort ist nicht korrekt."
 
-#: byceps/services/user/settings/blueprints/site/views.py:109
+#: byceps/services/user/settings/blueprints/site/views.py:121
 msgid ""
 "An email with a verification link has been sent to your new address. The "
 "email address of your account will be changed to the new address once you"
@@ -9661,13 +9701,13 @@ msgstr ""
 "gesendet. Die E-Mail-Adresse deines Benutzerkontos wird geändert sobald "
 "du die neue Adresse über den Link bestätigst."
 
-#: byceps/services/user/settings/blueprints/site/views.py:151
+#: byceps/services/user/settings/blueprints/site/views.py:163
 #, python-format
 msgid "Your username has been changed to \"%(new_screen_name)s\"."
 msgstr "Dein Benutzername wurde zu \"%(new_screen_name)s\" geändert."
 
-#: byceps/services/user/settings/blueprints/site/views.py:174
-#: byceps/services/user/settings/blueprints/site/views.py:176
+#: byceps/services/user/settings/blueprints/site/views.py:186
+#: byceps/services/user/settings/blueprints/site/views.py:188
 msgid "Your language preference has been updated."
 msgstr "Deine Sprachpräferenz wurde aktualisiert."
 
@@ -9692,18 +9732,22 @@ msgid "Connected Accounts"
 msgstr "Verbundene Accounts"
 
 #: byceps/services/user/settings/blueprints/site/templates/site/user/settings/_connected_external_accounts.html:14
+#: byceps/services/user/settings/blueprints/site/templates/site/user/settings/_connected_external_accounts.html:34
 msgid "connected as"
 msgstr "verbunden als"
 
 #: byceps/services/user/settings/blueprints/site/templates/site/user/settings/_connected_external_accounts.html:17
+#: byceps/services/user/settings/blueprints/site/templates/site/user/settings/_connected_external_accounts.html:37
 msgid "Disconnect account"
 msgstr "Verbindung trennen"
 
 #: byceps/services/user/settings/blueprints/site/templates/site/user/settings/_connected_external_accounts.html:21
+#: byceps/services/user/settings/blueprints/site/templates/site/user/settings/_connected_external_accounts.html:41
 msgid "not connected"
 msgstr "nicht verbunden"
 
 #: byceps/services/user/settings/blueprints/site/templates/site/user/settings/_connected_external_accounts.html:24
+#: byceps/services/user/settings/blueprints/site/templates/site/user/settings/_connected_external_accounts.html:44
 msgid "Connect account"
 msgstr "Account verbinden"
 
@@ -9726,6 +9770,10 @@ msgstr "Vom Newsletter abmelden?"
 #: byceps/services/user/settings/blueprints/site/templates/site/user/settings/view.html:32
 msgid "Disconnect Discord account?"
 msgstr "Verbindung mit Discord-Account trennen?"
+
+#: byceps/services/user/settings/blueprints/site/templates/site/user/settings/view.html:33
+msgid "Disconnect Steam account?"
+msgstr "Verbindung mit Steam-Account trennen?"
 
 #: byceps/services/user_badge/announcing.py:31
 #, python-format
