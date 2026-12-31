@@ -6,7 +6,11 @@ byceps.metrics.metrics_service
 :License: Revised BSD (see `LICENSE` file for details)
 """
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+
+from flask import current_app, Flask, has_app_context
+from sqlalchemy.exc import SQLAlchemyError
+import structlog
 
 from byceps.services.board import (
     board_posting_query_service,
@@ -26,6 +30,14 @@ from byceps.services.shop.shop import shop_service
 from byceps.services.shop.shop.models import Shop
 from byceps.services.ticketing import ticket_service
 from byceps.services.user import user_stats_service
+
+
+log = structlog.get_logger()
+
+
+MetricCollector = Callable[[], Iterator[Metric]]
+
+_COLLECTORS_KEY = 'byceps_metric_collectors'
 
 
 def serialize(metrics: Iterator[Metric]) -> Iterator[str]:
@@ -49,6 +61,7 @@ def collect_metrics() -> Iterator[Metric]:
     yield from _collect_seating_metrics(active_parties)
     yield from _collect_ticket_metrics(active_parties)
     yield from _collect_user_metrics()
+    yield from _collect_registered_metrics()
 
 
 def _collect_board_metrics(brand_ids: list[BrandID]) -> Iterator[Metric]:
@@ -201,3 +214,22 @@ def _collect_user_metrics() -> Iterator[Metric]:
     yield Metric('users_suspended_count', users_suspended)
     yield Metric('users_deleted_count', users_deleted)
     yield Metric('users_total_count', users_total)
+
+
+def register_metric_collector(app: Flask, collector: MetricCollector) -> None:
+    """Let an extension contribute metrics.
+
+    This way, the metrics service does not need to import it.
+    """
+    app.extensions.setdefault(_COLLECTORS_KEY, []).append(collector)
+
+
+def _collect_registered_metrics() -> Iterator[Metric]:
+    if not has_app_context():
+        return
+
+    for collector in current_app.extensions.get(_COLLECTORS_KEY, []):
+        try:
+            yield from collector()
+        except SQLAlchemyError:
+            log.warning('metric_collector_failed', collector=repr(collector))
