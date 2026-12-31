@@ -536,6 +536,49 @@ results of its matches come in:
 Admins can enter and correct results in every mode.
 
 
+Best-of Series
+--------------
+
+A match of a duel stage can be a series of several games: a best of 3
+is won by who wins two games. Three fields under :guilabel:`Advanced`
+of the stage form set the number of games (1, 3, 5, 7 or 9); free-for-all
+stages do not have them. All of them are empty by default; then a match
+is a single result, as without these fields.
+
+:guilabel:`Best of`
+    For every match of the stage.
+
+:guilabel:`Best of from the semi-finals`
+    Only for single and double elimination stages: for the
+    semi-finals, the match for 3rd place and the final. In a double
+    elimination stage, for the semi-final of the winner bracket and the
+    final of the loser bracket.
+
+:guilabel:`Best of in the final`
+    Only for single and double elimination stages: for the final; in a
+    double elimination stage, for the final of the winner bracket and
+    the grand final (both games of a double grand final).
+
+The most specific value applies: the final before the semi-finals,
+those before the stage. A single round can have a number of its own,
+which wins over all of them; it has no field and is set in the stage
+setting ``best_of_by_round`` under the round number (for example
+``{"2": 5}``) – the stage form keeps it.
+
+A match of a series shows the number as a tag, for example *Bo3*, next
+to its label in the bracket, on the match page and in the lists of
+matches, and the API offers it as ``best_of`` and ``map_count`` (see
+:doc:`reference`). A result with a score for each side must fit the
+series: the winner has won exactly the majority of the games, and the
+loser fewer; 2:1 fits a best of 3, 1:0, 3:0 and 2:2 do not. This holds
+for reports of players and for results entered by admins. A walkover,
+and a result without a score for each side, is taken as it is.
+
+The number of games is changed in the stage form, like the other
+settings of a stage (see above); results stored before are not checked
+again.
+
+
 Rankings and Tiebreakers
 ------------------------
 

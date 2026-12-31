@@ -1,0 +1,28 @@
+{#- In the section "Advanced" of the stage form: the number of games of
+  a series, for duel stages only. -#}
+{%- from 'admin/tournament/_field_macros.html' import render_help %}
+{%- set bo_id = form_id|default('tournament-stage-form') ~ '-best_of' %}
+{%- set bo_values = best_of_form_values(stage if stage is defined else none) %}
+{%- set bo_ffa = 'ffa_simple,ffa_single_elimination,ffa_flatout2_single_elimination' %}
+{%- set bo_not_knockout = bo_ffa ~ ',round_robin_groups,league,swiss' %}
+{%- set bo_fields = [
+  ('best_of', 'best_of_stage', bo_ffa, _('Best of'), _('Number of games per match of this stage. The match shows it (e.g. Bo3), and a result must have a winner with the majority of the games. Empty: no series.')),
+  ('semi', 'best_of_semi', bo_not_knockout, _('Best of from the semi-finals'), _('For the semi-finals and later rounds of a knockout stage; in double elimination for the semi-final of the winner bracket and the final of the loser bracket. Empty: as for the stage.')),
+  ('final', 'best_of_final', bo_not_knockout, _('Best of in the final'), _('For the final; in double elimination for the final of the winner bracket and the grand final. Empty: as from the semi-finals.')),
+] %}
+        {%- for key, name, hidden_for, label, help_text in bo_fields %}
+        <div class="tournament-admin-stage-field-group" data-stage-setting="best_of" data-stage-setting-default="true" data-stage-setting-hidden-for="{{ hidden_for }}">
+          <div class="form-control-block">
+            <div class="tournament-admin-field-head">
+              <label class="form-label tournament-admin-form-label" for="{{ bo_id }}-{{ key }}">{{ label }}</label>
+              {{ render_help(help_text) }}
+            </div>
+            <select class="form-control" id="{{ bo_id }}-{{ key }}" name="{{ name }}">
+              <option value=""{% if not bo_values[key] %} selected{% endif %}>{{ _('Not set') }}</option>
+              {%- for count in best_of_game_counts %}
+              <option value="{{ count }}"{% if bo_values[key] == count|string %} selected{% endif %}>Bo{{ count }}</option>
+              {%- endfor %}
+            </select>
+          </div>
+        </div>
+        {%- endfor %}
