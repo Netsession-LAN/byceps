@@ -50,6 +50,9 @@ For integrations:
 - metrics for Prometheus
 - signals that other code can subscribe to
 
+And to keep everybody up to date: :doc:`notifications
+<tournament/notifications>` in the browser and on Discord.
+
 The tournament system is optional and turned off by default.
 
 
@@ -82,3 +85,4 @@ signals.
    tournament/formats
    tournament/playing
    tournament/reference
+   tournament/notifications

@@ -55,6 +55,42 @@ services:
     networks:
       - byceps
 
+  byceps-tournament-discord-outbox:
+    <<: *byceps-base
+    environment:
+      <<: *byceps-base-env
+    command: uv run --no-sync byceps process-tournament-discord-outbox --limit 50 --every 15
+    profiles: ["tournament"]
+    networks:
+      - byceps
+
+  byceps-tournament-discord-dm-outbox:
+    <<: *byceps-base
+    environment:
+      <<: *byceps-base-env
+    command: uv run --no-sync byceps process-tournament-discord-dm-outbox --limit 50 --every 15
+    profiles: ["tournament"]
+    networks:
+      - byceps
+
+  byceps-tournament-browser-push-outbox:
+    <<: *byceps-base
+    environment:
+      <<: *byceps-base-env
+    command: uv run --no-sync byceps process-tournament-browser-push-outbox --limit 50 --every 15
+    profiles: ["tournament"]
+    networks:
+      - byceps
+
+  byceps-tournament-discord-bot:
+    <<: *byceps-base
+    environment:
+      <<: *byceps-base-env
+    command: uv run --no-sync byceps run-tournament-discord-bot
+    profiles: ["tournament"]
+    networks:
+      - byceps
+
   web:
     image: nginx
     volumes:
