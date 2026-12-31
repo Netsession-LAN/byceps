@@ -1,0 +1,28 @@
+cell;level;action;variant;state;expected;expectation;source;status;finding;question
+party-0001;party;admin.category_create;;party;allowed;category created;organizing.rst:112-117;fixed;;
+party-0002;party;admin.category_update;unused;party;allowed;changed;organizing.rst:112-117;fixed;;
+party-0003;party;admin.category_update;used by a tournament;party;allowed;changed, tournaments show the new title;organizing.rst:112-117;fixed;;
+party-0004;party;admin.category_move_up;middle position;party;allowed;one position up;organizing.rst:116-117;fixed;;
+party-0005;party;admin.category_move_up;already at the top;party;forbidden;no change, no 5xx error;organizing.rst:116-117;assumption;;
+party-0006;party;admin.category_move_down;middle position;party;allowed;one position down;organizing.rst:116-117;fixed;;
+party-0007;party;admin.category_move_down;already at the bottom;party;forbidden;no change, no 5xx error;organizing.rst:116-117;assumption;;
+party-0008;party;admin.coins_update;;party;allowed;settings saved;organizing.rst:160-190;fixed;;
+party-0009;party;admin.coins_adjust;known user;party;allowed;booking admin_adjustment;organizing.rst:160-190;fixed;;
+party-0010;party;admin.coins_adjust;unknown user;party;forbidden;err:unknown_user;decision (no user guide passage);assumption;;
+party-0011;party;admin.rule_template_create;;party;allowed;template created;organizing.rst:119-130;fixed;;
+party-0012;party;admin.rule_template_update;unused;party;allowed;changed;organizing.rst:119-130;fixed;;
+party-0013;party;admin.rule_template_update;used by a tournament;party;allowed;changed, tournaments show the new text;organizing.rst:125-130;fixed;;
+party-0014;party;admin.tournament_logo_upload;;party;allowed;logo saved;organizing.rst:140-156;fixed;;
+party-0015;party;admin.tournament_logo_update;;party;allowed;label changed;organizing.rst:140-156;fixed;;
+party-0016;party;admin.tournament_logo_delete;unused;party;allowed;deleted;organizing.rst:153;fixed;;
+party-0017;party;admin.tournament_logo_delete;used by a tournament;party;forbidden;err:logo_in_use;organizing.rst:153;fixed;;
+party-0018;party;admin.sponsor_logo_upload;;party;allowed;logo saved;organizing.rst:140-156;fixed;;
+party-0019;party;admin.sponsor_logo_update;;party;allowed;label / link changed;organizing.rst:140-156;fixed;;
+party-0020;party;admin.sponsor_logo_delete;unused;party;allowed;deleted;organizing.rst:153;fixed;;
+party-0021;party;admin.sponsor_logo_delete;used by a tournament;party;forbidden;err:logo_in_use;organizing.rst:153;fixed;;
+party-0026;party;admin.create;;party;allowed;tournament created as an invisible draft, registration closed, structure of the template;organizing.rst (create a tournament);fixed;;
+party-0027;party;admin.create;title missing;party;forbidden;form with an error, nothing saved;organizing.rst (create a tournament);assumption;;
+party-0030;party;admin.create;slug already taken;party;forbidden;err:slug_taken, nothing saved;organizing.rst (create a tournament, advanced: slug);assumption;;
+party-0031;party;admin.create;no slug, title of another tournament;party;allowed;created, slug from the title with -2;organizing.rst (create a tournament, advanced: slug);fixed;;
+party-0032;party;admin.copy;;party;allowed;"copy created as a draft titled ""<title> (copy)"", settings and structure of the original";organizing.rst (create a tournament, copy an existing tournament);fixed;;
+party-0033;party;admin.copy;no tournament chosen;party;forbidden;err:no_tournament_chosen, nothing saved;organizing.rst (create a tournament, copy an existing tournament);assumption;;
