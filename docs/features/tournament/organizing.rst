@@ -631,6 +631,50 @@ Participants who left the tournament are listed under
 :guilabel:`Deregistered` below the table.
 
 
+Waiting List
+------------
+
+A tournament with a participant limit can take registrations beyond
+it on a waiting list. :guilabel:`Waiting list` in the section
+:guilabel:`Registration` of the :guilabel:`Settings` tab switches it on
+and off; it is off for a new tournament. It can be switched only while
+the tournament is a draft, and off only while nobody is waiting. A
+tournament with divisions or with participants from tickets has no
+waiting list.
+
+With the waiting list switched on:
+
+- Once the tournament is full, a player or team that registers goes on
+  the waiting list instead of being refused. They pay their coins like
+  every other participant.
+- Those waiting are not part of the field: they do not count against
+  the limit and are not seeded or drawn. The :guilabel:`Participants`
+  tab lists them separately, in the order they came in.
+- When a participant leaves before the field is drawn – unregisters,
+  is removed or disqualified, or is a team that is not ready at the
+  start – the oldest one waiting moves up into the free place.
+- When the check-in ends, a participant who has not checked in leaves
+  a free place, and those waiting who have checked in themselves move
+  up, in their order. The same happens right before the field is
+  drawn.
+- :guilabel:`Let them move up` fills the free places now, for example
+  after the limit has been raised.
+- Once the field has been drawn, nobody moves up any more. Whoever is
+  still waiting leaves the tournament and gets the coins back, whatever
+  the refund rule of the tournament says. Whoever leaves the waiting
+  list before gets them back as well.
+
+A participant who moves up is told the same way as after a
+registration. Admins who add a participant still stop at the limit.
+
+If a part of the tournament system that tells participants (such as the
+notifications) is installed, the switch :guilabel:`Notify those left
+without a place at the draw` appears next to the waiting list. It is
+off by default and can be changed together with the waiting list, while
+the tournament is a draft. Switched on, whoever is still waiting when
+the field is drawn is told that no place has become free.
+
+
 Seeding
 -------
 

@@ -1,0 +1,35 @@
+{#- In the tab of the participants: who is waiting, in the order of the
+    waiting list, and the way to let them move up. #}
+{%- if waitlist_enabled|default(false) %}
+<section class="box mb" data-waitlist>
+  <h2>{{ _('Waiting list') }} ({{ waitlist_entries|length }})</h2>
+  {%- if waitlist_entries %}
+  <div class="tournament-admin-table-wrap"><table class="itemlist is-vcentered is-wide">
+    <thead>
+      <tr>
+        <th>{{ _('Place') }}</th>
+        <th>{{ _('Name') }}</th>
+        <th>{{ _('Check-in') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {%- for entry in waitlist_entries %}
+      <tr>
+        <td>{{ entry.position }}</td>
+        <td><a href="{{ url_for('.participant_view', party_id=party.id, tournament_id=tournament.id, participant_id=entry.participant_id) }}">{{ entry.name }}</a></td>
+        <td>{{ _('checked in') if entry.checked_in else '-' }}</td>
+      </tr>
+    {%- endfor %}
+    </tbody>
+  </table></div>
+  {%- if g.user.has_permission('tournament.manage') and tournament.status.value in ['draft', 'live'] %}
+  <form action="{{ url_for('.waitlist_promote', party_id=party.id, tournament_id=tournament.id) }}" method="post" class="mt">
+    <button type="submit" class="button">{{ _('Let them move up') }}</button>
+    <span class="form-caption">{{ _('Those waiting fill the free places in the order of the list.') }}</span>
+  </form>
+  {%- endif %}
+  {%- else %}
+  <p class="dimmed">{{ _('Nobody is waiting.') }}</p>
+  {%- endif %}
+</section>
+{%- endif %}
