@@ -1,0 +1,9 @@
+{%- from 'admin/tournament/_field_macros.html' import render_field %}
+{%- set form = division_form if division_form is defined else form %}
+<div class="tournament-grid two-cols">
+  {{ render_field(form.name, _('Shown to the players, e.g. "Friday".'), maxlength=40) }}
+  {{ render_field(form.participant_limit, _('Leave empty for no limit.')) }}
+  {{ render_field(form.starts_at, _('The first round of the stage of the division starts then. Leave empty for the start of the tournament.')) }}
+  {{ render_field(form.checkin_open_at, _('Leave both check-in fields empty for the check-in of the tournament.')) }}
+  {{ render_field(form.checkin_close_at, _('Who has not checked in by then is not drawn.')) }}
+</div>

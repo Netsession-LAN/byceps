@@ -1,0 +1,8 @@
+{#- In the tab of the participants: who plays in which division is set
+    in the tab of the divisions. #}
+{%- if tournament_divisions|default([]) %}
+<div class="box mb">
+  {{ _('This tournament has divisions.') }}
+  <a href="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id, tab='divisions') }}">{{ _('Assign participants to divisions') }}</a>
+</div>
+{%- endif %}
