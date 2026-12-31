@@ -49,6 +49,9 @@
   <div class="block user-profile-detail-blocks">
 {% include 'site/user_profile/_current_party_attendance.html' %}
 {% include 'site/user_profile/_contact.html' %}
+{% if g.user.authenticated %}
+{% include 'site/user_profile/_external_accounts.html' %}
+{% endif %}
   </div>
 
 {% include 'site/user_profile/_badges.html' %}
