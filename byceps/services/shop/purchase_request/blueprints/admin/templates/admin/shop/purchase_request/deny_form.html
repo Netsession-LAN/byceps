@@ -1,0 +1,51 @@
+{% extends 'layout/admin/base.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'macros/forms.html' import form_buttons, form_field %}
+{% from 'macros/icons.html' import render_icon %}
+{% set current_page = 'shop_purchase_request_admin' %}
+{% set current_page_brand = brand %}
+{% set current_page_shop = shop %}
+{% set page_title = _('Deny purchase request') %}
+
+{% block before_body %}
+{{ render_backlink(url_for('.index', shop_id=shop.id), _('Purchase requests')) }}
+{%- endblock %}
+
+{% block body %}
+
+  <h1 class="title">{{ page_title }}</h1>
+
+  <div class="box">
+    <div class="row row--wrap">
+      <div>
+        <div class="data-label">{{ _('User') }}</div>
+        <div class="data-value">{{ requester.screen_name }}</div>
+      </div>
+      <div>
+        <div class="data-label">{{ _('Name') }}</div>
+        <div class="data-value">{{ purchase_request.full_name }}</div>
+      </div>
+      <div>
+        <div class="data-label">{{ _('Product') }}</div>
+        <div class="data-value">{{ product.name }}</div>
+      </div>
+    </div>
+  </div>
+
+  <form action="{{ url_for('.deny', request_id=purchase_request.id) }}" method="post">
+    <div class="box">
+      {{ form_field(
+        form.note,
+        caption='%s %s'|format(
+          render_icon('warning'),
+          _('Optional. The note is visible to the requester.')
+        )|safe,
+        style="height: 8rem;",
+        autofocus='autofocus')
+      }}
+    </div>
+
+    {{ form_buttons(_('Deny request'), icon='disabled') }}
+  </form>
+
+{%- endblock %}
