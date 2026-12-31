@@ -1,0 +1,39 @@
+{#- In the qualifier settings of the stage form: the automatic draw. -#}
+{%- from 'admin/tournament/_field_macros.html' import render_help %}
+{%- set qf_id = form_id|default('tournament-stage-form') ~ '-qualifier_finals' %}
+{%- set qf_values = qualifier_finals_form_values(stage if stage is defined else none) %}
+{%- set qf_disabled = stage_source_mode != 'stage_qualifiers' %}
+            <div class="form-label tournament-admin-form-label mt"><strong>{{ _('Main round from the qualifiers') }}</strong></div>
+
+            <div class="form-control-block tournament-admin-check-field">
+              <div class="tournament-admin-field-head">
+                <label class="form-check-label"><input type="checkbox" name="qualifier_finals_auto_generate" value="1"{% if qf_values.auto_generate %} checked{% endif %}{% if qf_disabled %} disabled{% endif %}> <span>{{ _('Draw automatically') }}</span></label>
+                {{ render_help(_('Draws this stage as soon as all source stages are completed, as long as nothing has been drawn in it yet. Otherwise, it is drawn by hand.')) }}
+              </div>
+            </div>
+
+            <div class="form-control-block tournament-admin-check-field">
+              <div class="tournament-admin-field-head">
+                <label class="form-check-label"><input type="checkbox" name="qualifier_finals_fill_missing_with_byes" value="1"{% if qf_values.fill_missing_with_byes %} checked{% endif %}{% if qf_disabled %} disabled{% endif %}> <span>{{ _('Missing places become byes') }}</span></label>
+                {{ render_help(_('If a source stage has fewer ranked participants than the top count, those it has advance, and the best seeds get byes instead. Otherwise, the draw is refused.')) }}
+              </div>
+            </div>
+
+            <div class="form-field">
+              <div class="tournament-admin-field-head">
+                <label class="form-label tournament-admin-form-label" for="{{ qf_id }}-seeding">{{ _('Seeding of the qualifiers') }}</label>
+                {{ render_help(_('By rank: first the winners of all source stages, then all runners-up, and so on; participants of the same source stage meet as late as possible.')) }}
+              </div>
+              <select class="form-control" id="{{ qf_id }}-seeding" name="qualifier_finals_qualifier_seeding"{% if qf_disabled %} disabled{% endif %}>
+                <option value=""{% if qf_values.qualifier_seeding != 'by_rank' %} selected{% endif %}>{{ _('In the order of the source stages') }}</option>
+                <option value="by_rank"{% if qf_values.qualifier_seeding == 'by_rank' %} selected{% endif %}>{{ _('By rank') }}</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <div class="tournament-admin-field-head">
+                <label class="form-label tournament-admin-form-label" for="{{ qf_id }}-starts_at">{{ _('Start of the stage') }}</label>
+                {{ render_help(_('The first round starts at this time at the earliest. Empty: with the tournament; drawn automatically, as soon as possible after the source stages.')) }}
+              </div>
+              <input class="form-control" type="datetime-local" id="{{ qf_id }}-starts_at" name="qualifier_finals_starts_at" value="{{ qf_values.starts_at }}"{% if qf_disabled %} disabled{% endif %}>
+            </div>
