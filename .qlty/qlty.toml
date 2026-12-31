@@ -1,0 +1,36 @@
+# qlty configuration of this fork.
+#
+# Upstream BYCEPS is rated on qlty.sh without code checks (no plugins, no
+# smells; only coverage). This fork is rated the same way so both can be
+# compared.
+#
+# `mode = "disabled"` alone does not stop qlty.sh from reporting smells,
+# so every smell check is switched off.
+config_version = "0"
+
+[smells]
+mode = "disabled"
+
+[smells.boolean_logic]
+enabled = false
+
+[smells.nested_control_flow]
+enabled = false
+
+[smells.function_parameters]
+enabled = false
+
+[smells.return_statements]
+enabled = false
+
+[smells.file_complexity]
+enabled = false
+
+[smells.function_complexity]
+enabled = false
+
+[smells.identical_code]
+enabled = false
+
+[smells.similar_code]
+enabled = false
