@@ -1,0 +1,85 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_field_macros.html' import render_field %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'rules' %}
+{% set page_title = _('Edit rule template') %}
+
+{% block before_body %}
+{{ render_backlink(url_for('.rule_template_index', party_id=party.id), _('Rules')) }}
+{% endblock %}
+
+{% block body %}
+  {{ render_page_header(
+    [
+      {'label': _('Rules'), 'url': url_for('.rule_template_index', party_id=party.id)},
+      {'label': _('Edit rule template'), 'url': none},
+    ],
+    party.title,
+    page_title,
+    _('Rule templates can later be assigned to multiple tournaments.')
+  ) }}
+
+  <form action="{{ url_for('.rule_template_update', rule_template_id=rule_template.id) }}" method="post">
+    <div class="tournament-admin-form-shell">
+      <section class="box tournament-admin-form-section">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <h2 class="tournament-admin-form-section-title">{{ _('Template') }}</h2>
+            <p class="tournament-admin-form-section-text">{{ _('Rule templates can later be assigned to multiple tournaments.') }}</p>
+          </div>
+        </div>
+        {{ render_field(form.title, _('Visible title of the rule template.'), autofocus='autofocus') }}
+        {{ render_field(form.slug, _('Unique technical key for the selection in the tournament form.')) }}
+        {{ render_field(form.body_format, _('Choose whether the rules text is stored as HTML or Markdown.')) }}
+        {{ render_field(form.body, _('Complete rules text that is later shown in the frontend.'), rows=16) }}
+      </section>
+    </div>
+
+    <div class="tournament-admin-form-actions">
+      <button type="submit" class="button color-primary">{{ _('Save') }}</button>
+      <a href="{{ url_for('.rule_template_index', party_id=party.id) }}" class="button is-outlined">{{ _('Cancel') }}</a>
+    </div>
+  </form>
+
+  <script>
+    (() => {
+      const formElement = document.querySelector('form');
+      if (!formElement) {
+        return;
+      }
+
+      const titleInput = formElement.querySelector('input[name="title"]');
+      const slugInput = formElement.querySelector('input[name="slug"]');
+      if (!titleInput || !slugInput) {
+        return;
+      }
+
+      const slugify = (value) => {
+        return value
+          .toLowerCase()
+          .normalize('NFKD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .substring(0, 120);
+      };
+
+      let autoMode = !slugInput.value;
+
+      const updateSlug = () => {
+        if (!autoMode) {
+          return;
+        }
+        slugInput.value = slugify(titleInput.value);
+      };
+
+      titleInput.addEventListener('input', updateSlug);
+      slugInput.addEventListener('input', () => {
+        const generated = slugify(titleInput.value);
+        autoMode = !slugInput.value || slugInput.value === generated;
+      });
+    })();
+  </script>
+{% endblock %}

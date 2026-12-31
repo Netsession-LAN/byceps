@@ -1,0 +1,10 @@
+{%- from 'admin/tournament/_field_macros.html' import render_hint_field %}
+<div class="tournament-admin-form-grid">
+  {{ render_hint_field(form.title, _('Visible main title of the tournament.')) }}
+  {{ render_hint_field(form.subtitle, _('Optional subtitle, for example mode, skill bracket or note.')) }}
+  {{ render_hint_field(form.game, _('Game or discipline, for example CS2, Valorant or FIFA.')) }}
+  {{ render_hint_field(form.category_id, _('Category for sorting and display in the user view.')) }}
+  {{ render_hint_field(form.tournament_logo_url, _('Tournament logos are managed via Logos > Tournament logos.')) }}
+  {{ render_hint_field(form.rules_template_slug, _('Optional rule template for displaying the tournament rules in the frontend.')) }}
+  {{ render_hint_field(form.starts_at, _('Planned tournament start. Used for display and scheduling.')) }}
+</div>

@@ -1,0 +1,63 @@
+  {#- Tab "Seeding" (key `seeding`): choose a stage, check its seeds and
+    draw it; once drawn, its bracket. #}
+  {%- set can_manage = g.user.has_permission('tournament.manage') %}
+  {%- set seeding_stage = seeding_tab.stage %}
+  <h2 class="title">{{ _('Seeding') }}</h2>
+
+  {%- if not seeding_stage %}
+  <div class="box no-data-message mb">{{ _('No stages exist.') }}</div>
+  {%- else %}
+  <form action="{{ url_for('.view', party_id=party.id, tournament_id=tournament.id) }}" method="get" class="tournament-admin-seeding-stage-choice block">
+    <input type="hidden" name="tab" value="seeding">
+    <label for="seeding-stage">{{ _('Stage') }}</label>
+    <select class="form-control" id="seeding-stage" name="stage_id">
+      {%- for item in stage_tabs %}
+      <option value="{{ item.id }}"{% if item.id == seeding_stage.id %} selected{% endif %}>{{ item.order_no }}. {{ item.name }}</option>
+      {%- endfor %}
+    </select>
+    <button type="submit" class="button is-compact is-outlined">{{ _('Show') }}</button>
+    <span class="tag{% if seeding_tab.is_drawn %} color-success{% endif %}">{{ _('drawn') if seeding_tab.is_drawn else _('not drawn yet') }}</span>
+  </form>
+
+  {%- if seeding_tab.refusal %}
+  <div class="box block tournament-admin-form-callout tournament-admin-generation-refused">
+    <strong>{{ _('Cannot be drawn now') }}:</strong>
+    {{ seeding_tab.refusal }}
+  </div>
+  {%- include 'admin/tournament/view/seeding/_checkin_callout.html' %}
+  {%- if can_manage and seeding_tab.can_end_checkin %}
+  <form action="{{ url_for('.checkin_end', party_id=party.id, tournament_id=tournament.id) }}" method="post" class="block">
+    <input type="hidden" name="stage_id" value="{{ seeding_stage.id }}">
+    <button type="submit" class="button color-primary">{{ _('End check-in now') }}</button>
+  </form>
+  {%- endif %}
+  {%- elif can_manage and seeding_tab.form %}
+  {%- set f = seeding_tab.form %}
+  {%- with
+    stage=f.stage,
+    preview=f.preview,
+    is_builder_round_robin_summary_stage=f.is_builder_round_robin_summary_stage,
+    round_robin_generation_intro=f.round_robin_generation_intro,
+    stage_builder_preview_summary=f.stage_builder_preview_summary,
+    seed_rows=f.seed_rows,
+    auto_seed_participant_ids=f.auto_seed_participant_ids,
+    is_locked_auto_seeding=f.is_locked_auto_seeding,
+    preliminary_type=seeding_tab.preliminary_type,
+    round_start_values_by_round_no=f.round_start_values_by_round_no,
+    existing_stage_match_count=f.existing_stage_match_count,
+    is_incremental_swiss_generation=f.is_incremental_swiss_generation,
+    is_incremental_flatout2_generation=f.is_incremental_flatout2_generation,
+    flatout2_generation_state=f.flatout2_generation_state,
+    is_flatout2_manual_stage=f.is_flatout2_manual_stage
+  %}
+  {%- include 'admin/tournament/view/seeding/_form.html' %}
+  {%- endwith %}
+  {%- endif %}
+
+  {%- if seeding_tab.is_drawn and can_manage %}
+  <p class="dimmed">{{ _('To draw this stage again after results have been reported, reset it in the tab "Structure".') }}</p>
+  {%- endif %}
+  {%- if selected_stage and stage_generation_state_by_id.get(seeding_stage.id, {}).get('has_matches') %}
+  {%- include 'admin/tournament/view/_stage_selected.html' %}
+  {%- endif %}
+  {%- endif %}

@@ -1,0 +1,47 @@
+{#- The template choice of a tournament without stages. #}
+{%- from 'admin/tournament/_field_macros.html' import render_hint_check_field, render_hint_field %}
+<form action="{{ url_for('.structure_create', party_id=party.id, tournament_id=tournament.id) }}" method="post" class="box tournament-admin-form-section tournament-admin-structure-templates block">
+  <h3 class="tournament-admin-form-section-title">{{ _('Choose a template') }}</h3>
+  <p class="tournament-admin-form-section-text">{{ _('The template creates the stages. Each stage can be adjusted afterwards.') }}</p>
+  {%- for choice in structure_tab.template_choices %}
+  {%- set template = choice.template %}
+  {%- if loop.first or template.mode != loop.previtem.template.mode %}
+  <h4 class="tournament-admin-structure-mode">{{ template.mode|tournament_label }}</h4>
+  {%- endif %}
+  <div class="tournament-admin-structure-template">
+    <label class="form-radio-label">
+      <input type="radio" name="template" value="{{ template.key }}"{% if choice.is_selected %} checked{% endif %}>
+      <span><strong>{{ template.label() }}</strong> <span class="dimmed">{{ template.description() }}</span></span>
+    </label>
+    {%- if choice.standard_fields or choice.advanced_fields %}
+    <div class="tournament-admin-structure-template-fields tournament-admin-form-grid">
+      {%- for field in choice.standard_fields %}
+      {%- if field.type == 'BooleanField' %}
+      {{ render_hint_check_field(field, none) }}
+      {%- else %}
+      {{ render_hint_field(field, none, required=false) }}
+      {%- endif %}
+      {%- endfor %}
+      {%- if choice.advanced_fields %}
+      <details class="tournament-admin-inline-note">
+        <summary>{{ _('Advanced') }}</summary>
+        {%- for field in choice.advanced_fields %}
+        {%- if field.type == 'BooleanField' %}
+        {{ render_hint_check_field(field, none) }}
+        {%- else %}
+        {{ render_hint_field(field, none, required=false) }}
+        {%- endif %}
+        {%- endfor %}
+      </details>
+      {%- endif %}
+    </div>
+    {%- endif %}
+  </div>
+  {%- endfor %}
+  {%- if tournament.status.value == 'draft' %}
+  <p class="dimmed">{{ _('A template of the other mode changes the mode of the tournament.') }}</p>
+  {%- endif %}
+  <div class="tournament-admin-form-actions">
+    <button type="submit" class="button color-primary">{{ _('Create structure') }}</button>
+  </div>
+</form>

@@ -1,0 +1,51 @@
+{% extends 'layout/admin/tournament.html' %}
+{% from 'admin/tournament/logo/_subtabs.html' import render_logo_subtabs %}
+{% from 'macros/admin.html' import render_backlink %}
+{% from 'admin/tournament/_field_macros.html' import render_field %}
+{% from 'admin/tournament/_page_macros.html' import render_page_header %}
+{% set current_page_party = party %}
+{% set current_tab = 'logos' %}
+{% set page_title = [_('Edit sponsor logo'), party.title] %}
+
+{% block before_body %}
+{{ render_backlink(url_for('.sponsor_logo_index', party_id=party.id), _('Tournament sponsor logos')) }}
+{% endblock %}
+
+{% block body %}
+  {{ render_page_header(
+    [
+      {'label': _('Tournament sponsor logos'), 'url': url_for('.sponsor_logo_index', party_id=party.id)},
+      {'label': _('Edit sponsor logo'), 'url': none},
+    ],
+    party.title,
+    _('Edit sponsor logo'),
+    _('Maintain the label and target URL of the sponsor logo with a visible banner preview.')
+  ) }}
+  {{ render_logo_subtabs(party, current_logo_subtab) }}
+
+  <form action="{{ url_for('.sponsor_logo_update', logo_asset_id=logo_asset.id) }}" method="post">
+    <div class="tournament-admin-form-shell">
+      <section class="box tournament-admin-form-section">
+        <div class="tournament-admin-form-section-head">
+          <div>
+            <h2 class="tournament-admin-form-section-title">{{ _('Logo') }}</h2>
+            <p class="tournament-admin-form-section-text">{{ _('Maintain the label and target URL of the sponsor logo with a visible banner preview.') }}</p>
+          </div>
+        </div>
+        <div class="tournament-admin-form-callout">
+          <span class="tournament-admin-logo-preview tournament-admin-logo-preview--banner">
+            <img src="{{ logo_asset.url_path }}" alt="{{ logo_asset.label }}" style="max-height: 40px; max-width: 260px;">
+          </span>
+        </div>
+        {{ render_field(form.label, _('Internal label of the sponsor logo for the selection in tournament forms.'), autofocus='autofocus') }}
+        {{ render_field(form.target_url, _('Optional link that is opened in the frontend when clicking the sponsor logo.')) }}
+        <div class="tournament-admin-form-callout"><code>{{ logo_asset.url_path }}</code></div>
+      </section>
+    </div>
+
+    <div class="tournament-admin-form-actions">
+      <button type="submit" class="button color-primary">{{ _('Save') }}</button>
+      <a href="{{ url_for('.sponsor_logo_index', party_id=party.id) }}" class="button is-outlined">{{ _('Cancel') }}</a>
+    </div>
+  </form>
+{% endblock %}

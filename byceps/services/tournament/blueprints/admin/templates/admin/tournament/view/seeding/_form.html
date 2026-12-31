@@ -1,0 +1,63 @@
+{#- The seeding and generation form of the stage. Expects the context of
+  `stage_generation_form_context` (see `_tab_seeding.html`). #}
+{%- set is_redraw = existing_stage_match_count > 0 and not is_incremental_swiss_generation and not is_incremental_flatout2_generation %}
+<p class="dimmed">
+  {%- if is_flatout2_manual_stage %}
+  {{ _('Participants') }}: {{ flatout2_generation_state.participant_choices|length }} ·
+  {{ _('Rounds') }}: {{ flatout2_generation_state.round_count }}
+  {%- else %}
+  {{ _('Participants') }}: {{ preview.participant_count }} ·
+  {{ _('Matches') }}: {{ preview.match_count }} ·
+  {{ _('Rounds') }}: {{ preview.rounds|length }}
+  {%- endif %}
+</p>
+{%- include 'admin/tournament/view/seeding/_notes.html' %}
+
+{%- if is_redraw %}
+<details class="tournament-admin-inline-note block">
+  <summary>{{ _('Advanced: draw again') }}</summary>
+{%- endif %}
+<div class="box">
+  <form
+    class="tournament-admin-seeding-form"
+    action="{{ url_for('.stage_generate', party_id=party.id, tournament_id=tournament.id, stage_id=stage.id) }}"
+    method="post"
+    {% if is_redraw %}data-needs-regenerate-confirmation="true"{% endif %}
+  >
+    {%- if not is_incremental_swiss_generation and not is_flatout2_manual_stage %}
+    {%- include 'admin/tournament/view/seeding/_seed_table.html' %}
+    {%- endif %}
+
+    {%- if is_builder_round_robin_summary_stage %}
+    {%- include 'admin/tournament/view/seeding/_groups.html' %}
+    {%- else %}
+    <details class="tournament-admin-inline-note block">
+      <summary>{{ _('Advanced: start time per round') }}</summary>
+      {%- include 'admin/tournament/view/seeding/_round_timetable.html' %}
+    </details>
+    {%- endif %}
+
+    {%- include 'admin/tournament/view/seeding/_flatout2_setup.html' %}
+
+    <div class="tournament-admin-form-actions">
+      <button type="submit" class="button color-primary">
+        {%- if is_flatout2_manual_stage -%}
+          {{ _('Prepare stage') if existing_stage_match_count == 0 else _('Prepare stage again') }}
+        {%- elif is_incremental_swiss_generation -%}
+          {{ _('Generate next round') }}
+        {%- elif is_incremental_flatout2_generation -%}
+          {{ _('Prepare %(title)s', title=(preview.rounds[0].display_title if preview.rounds and preview.rounds[0].display_title else _('Next FlatOut 2 round'))) }}
+        {%- elif is_redraw -%}
+          {{ _('Draw again (replaces the pairings)') }}
+        {%- else -%}
+          {{ _('Draw') }}
+        {%- endif -%}
+      </button>
+    </div>
+  </form>
+</div>
+{%- if is_redraw %}
+</details>
+{%- endif %}
+{%- include 'admin/tournament/view/seeding/_seed_script.html' %}
+{%- include 'admin/tournament/view/seeding/_flatout2_generate_script.html' %}

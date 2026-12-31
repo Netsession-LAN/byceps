@@ -1,0 +1,112 @@
+{#- The seeds: automatic, manual overrides, and the resulting order. #}
+      {%- if not is_incremental_swiss_generation and not is_flatout2_manual_stage %}
+      <h2>{{ _('Seeding') }}</h2>
+      {%- if is_locked_auto_seeding %}
+      <p class="dimmed">
+        {{ _('The seeds of this main stage follow the ranking of its preliminary round. They are fixed since the preliminary round has been drawn.') }}
+      </p>
+      <div class="tournament-admin-form-callout mb">
+        <strong>{{ _('Fixed order') }}:</strong>
+        {%- if preliminary_type and preliminary_type.value == 'swiss' %}
+        {{ _('wins and losses, then Buchholz, the results of the opponents and head-to-head, then round difference and rounds won.') }}
+        {%- elif preliminary_type and preliminary_type.value == 'round_robin_groups' %}
+        {{ _('points, then head-to-head for a two-way tie, then round difference and rounds won.') }}
+        {%- else %}
+        {{ _('the ranking of the preliminary round.') }}
+        {%- endif %}
+        {{ _('The drawing uses exactly this order.') }}
+      </div>
+      {%- else %}
+      <p class="dimmed">
+        {{ _('The system first rolls automatic seeds for all current participants. Manual seeds override this order as a gapless prefix starting at seed 1.') }}
+      </p>
+
+      <div class="tournament-admin-seeding-toolbar mb">
+        <div class="tournament-admin-seeding-legend">
+          <span class="tournament-admin-seeding-badge is-auto">{{ _('Auto') }}</span>
+          <span class="tournament-admin-seeding-badge is-manual">{{ _('Manual') }}</span>
+          <span class="tournament-admin-seeding-badge is-final-auto">{{ _('Final') }}</span>
+        </div>
+        <div class="tournament-admin-seeding-toolbar-actions">
+          <button type="button" class="button is-outlined" data-action="reroll-auto-seeds">{{ _('Reroll automatic seeds') }}</button>
+          <button type="button" class="button is-outlined" data-action="reset-manual-seeds">{{ _('Reset manual overrides') }}</button>
+        </div>
+      </div>
+
+      <div class="tournament-admin-form-callout mb">
+        <strong>{{ _('Live preview') }}:</strong>
+        {{ _('The final seed is calculated immediately and applied exactly like this as soon as you start the match generation below.') }}
+      </div>
+
+      <div class="tournament-admin-form-callout mb" data-role="seed-validation" hidden></div>
+      {%- endif %}
+
+      <div data-role="auto-seed-inputs">
+        {%- for participant_id in auto_seed_participant_ids %}
+        <input type="hidden" name="auto_seed_participant_ids" value="{{ participant_id }}">
+        {%- endfor %}
+      </div>
+
+      <div class="tournament-admin-table-wrap"><table class="itemlist is-vcentered is-wide mb tournament-admin-seeding-table">
+        <thead>
+          <tr>
+            <th>{{ _('Participant / team') }}</th>
+            <th>{% if is_locked_auto_seeding %}{{ _('Seed from qualification') }}{% else %}{{ _('Automatic') }}{% endif %}</th>
+            <th>{% if is_locked_auto_seeding %}{{ _('Mode') }}{% else %}{{ _('Manual seed') }}{% endif %}</th>
+            <th>{{ _('Final seed (will be applied)') }}</th>
+            <th>{{ _('Origin') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+        {%- for row in seed_rows %}
+          <tr data-participant-id="{{ row.participant.id }}" data-auto-seed="{{ row.auto_seed }}">
+            <td class="tournament-admin-seeding-table-name">
+              <strong>{{ row.participant.name }}</strong>
+            </td>
+            <td>
+              <span class="tournament-admin-seeding-badge is-auto" data-role="auto-seed">#{{ row.auto_seed }}</span>
+            </td>
+            <td>
+              {%- if is_locked_auto_seeding %}
+              <span class="tournament-admin-seeding-source is-auto">{{ _('Automatically from preliminary round') }}</span>
+              {%- else %}
+              <select
+                class="form-control tournament-admin-seeding-input"
+                name="manual_seed_{{ row.participant.id }}"
+                data-role="manual-seed"
+              >
+                <option value="">{{ _('Auto') }}</option>
+                {%- for seed_option in range(1, preview.participant_count + 1) %}
+                <option value="{{ seed_option }}"{% if row.manual_seed == seed_option %} selected{% endif %}>#{{ seed_option }}</option>
+                {%- endfor %}
+              </select>
+              {%- endif %}
+            </td>
+            <td>
+              <span class="tournament-admin-seeding-badge{% if row.is_manual %} is-manual{% else %} is-final-auto{% endif %}" data-role="final-seed">
+                #{{ row.final_seed }}
+              </span>
+            </td>
+            <td>
+              <span class="tournament-admin-seeding-source{% if row.is_manual %} is-manual{% else %} is-auto{% endif %}" data-role="seed-source">
+                {%- if is_locked_auto_seeding -%}
+                  {{ _('Preliminary round ranking') }}
+                {%- elif row.is_manual -%}
+                  {{ _('Manually overridden') }}
+                {%- else -%}
+                  {{ _('Automatic') }}
+                {%- endif -%}
+              </span>
+            </td>
+          </tr>
+        {%- endfor %}
+        </tbody>
+      </table></div>
+
+      {%- if not is_locked_auto_seeding %}
+      <div class="tournament-admin-form-callout mb">
+        <strong>{{ _('Hint') }}:</strong>
+        {{ _('If you set manual seeds, they must start at 1 without gaps. Example: 1, 2, 3 is valid; 1 and 3 without 2 is invalid.') }}
+      </div>
+      {%- endif %}
+      {%- endif %}

@@ -1,0 +1,62 @@
+{#- The settings as values only, for who may not change them. #}
+{%- set coin_names = tournament_coin_names(party.id) %}
+{%- macro row(label, value) %}
+      <tr>
+        <th scope="row">{{ label }}</th>
+        <td>{{ value }}</td>
+      </tr>
+{%- endmacro %}
+<div class="box tournament-admin-table-wrap">
+  <table class="itemlist is-wide tournament-admin-settings-values">
+    <tbody>
+      {{ row(_('Title'), tournament.title) }}
+      {{ row(_('Subtitle'), tournament.subtitle|fallback('-')) }}
+      {{ row(_('Game'), tournament.game|fallback('-')) }}
+      {{ row(_('Category'), category.title if category else '-') }}
+      <tr>
+        <th scope="row">{{ _('Logo') }}</th>
+        <td>
+          {%- if tournament.logo_url %}
+          <span class="tournament-admin-logo-preview"><img src="{{ tournament.logo_url }}" alt=""></span>
+          {%- else %}
+          <span class="dimmed">{{ _('No logo') }}</span>
+          {%- endif %}
+        </td>
+      </tr>
+      {{ row(_('Rule template'), selected_rules_template.title if selected_rules_template else (tournament.rules_page_slug or '-')) }}
+      {{ row(_('Start'), tournament.starts_at|tournament_datetime) }}
+      {{ row(_('Registration mode'), tournament.registration_mode|tournament_label) }}
+      {%- if tournament.registration_mode.value != 'solo' %}
+      {{ row(_('Team size'), tournament.team_size|fallback('-')) }}
+      {{ row(_('Substitute'), tournament.substitute_count|fallback(0)) }}
+      {{ row(_('Roster lock'), tournament.roster_lock_at|tournament_datetime) }}
+      {%- endif %}
+      {{ row(_('Places'), tournament.participant_limit|fallback('-')) }}
+      {{ row(_('Registration deadline'), tournament.registration_deadline|tournament_datetime) }}
+      {{ row(_('Check-in starts'), tournament.checkin_open_at|tournament_datetime) }}
+      {{ row(_('Check-in ends'), tournament.checkin_close_at|tournament_datetime) }}
+      {{ row(_('%(coin_title)s cost', **coin_names), tournament.coin_cost) }}
+      {{ row(_('Refund'), tournament.coin_refund_policy|tournament_label) }}
+      {%- if tournament.registration_mode.value != 'solo' %}
+      {{ row(_('Who pays?'), _('All team members pay') if tournament.coin_charge_mode.value == 'all_members' else _('Only captain pays')) }}
+      {%- endif %}
+      {{ row(_('Mode'), tournament.mode|tournament_label) }}
+      {{ row(_('Slug'), tournament.slug) }}
+      <tr>
+        <th scope="row">{{ _('Sponsor') }}</th>
+        <td>
+          {%- if tournament.is_sponsored and tournament.sponsor_logo_url %}
+          <span class="tournament-admin-logo-preview tournament-admin-logo-preview--banner"><img src="{{ tournament.sponsor_logo_url }}" alt=""></span>
+          {%- elif tournament.is_sponsored %}
+          <span class="dimmed">{{ _('active, but no logo') }}</span>
+          {%- else %}
+          <span class="dimmed">{{ _('not sponsored') }}</span>
+          {%- endif %}
+        </td>
+      </tr>
+      {{ row(_('Admins'), tournament_admin_users|map(attribute='screen_name')|join(', ') if tournament_admin_users else '-') }}
+      {{ row(_('Visible on the website'), _('yes') if tournament.visible_on_site else _('no')) }}
+      {{ row(_('Registration open'), _('yes') if tournament.registration_open and tournament.status.value == 'draft' else _('no')) }}
+    </tbody>
+  </table>
+</div>

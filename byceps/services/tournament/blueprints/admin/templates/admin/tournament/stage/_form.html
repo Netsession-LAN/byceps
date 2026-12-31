@@ -1,0 +1,98 @@
+{% from 'admin/tournament/_field_macros.html' import render_check_field, render_field, render_help %}
+{#- The stage form: the usual settings first, the rest under
+  "Advanced". #}
+
+<div class="tournament-admin-form-shell">
+  <form id="{{ form_id|default('tournament-stage-form') }}" action="{{ form_action }}" method="post" class="tournament-admin-stage-form">
+    <section class="box tournament-admin-form-section tournament-admin-stage-panel">
+      <div class="tournament-admin-form-section-head">
+        <div>
+          <h2 class="tournament-admin-form-section-title">{{ _('Standard') }}</h2>
+          <p class="tournament-admin-form-section-text">{{ _('Once a stage has been drawn, its type and size are fixed.') }}</p>
+        </div>
+      </div>
+
+        <div class="tournament-admin-stage-field-group">
+          {{ render_field(form.name, _('Internal display name for this stage, e.g. group stage or final round.')) }}
+        </div>
+
+        <div class="tournament-admin-stage-field-group">
+          {{ render_field(form.type, _('Defines the game system used to generate this stage (e.g. knockout bracket, Swiss or FFA heat). The selection is matched to the tournament mode and registration mode.')) }}
+          <div id="{{ form_id|default('tournament-stage-form') }}-type-info" class="tournament-admin-form-callout tournament-admin-stage-type-info"></div>
+        </div>
+        <div class="tournament-admin-stage-field-group" data-stage-setting="max_players_per_match">
+          {{ render_field(form.max_players_per_match, _('Maximum number of participants per match. Relevant for FFA formats with multiple separate heats. For FlatOut 2, participants are assigned to matches manually, 6 to 8 per match.')) }}
+          <div class="form-field" data-flatout2-max-players-wrapper hidden>
+            <div class="tournament-admin-field-head">
+              <label class="form-label tournament-admin-form-label" for="{{ form_id|default('tournament-stage-form') }}-max-players-flatout2">{{ form.max_players_per_match.label.text }}</label>
+              {{ render_help(_('FlatOut 2 uses manually prepared matches. Choose the maximum number of participants per match between 6 and 8.')) }}
+            </div>
+            <select
+              class="form-control"
+              id="{{ form_id|default('tournament-stage-form') }}-max-players-flatout2"
+              data-flatout2-max-players-select
+            >
+              {%- for option_value in range(6, 9) %}
+              <option value="{{ option_value }}"{% if form.max_players_per_match.data == option_value %} selected{% endif %}>{{ option_value }}</option>
+              {%- endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="tournament-admin-stage-field-group" data-stage-setting="group_size">
+          {{ render_field(form.group_size, _('Number of participants per group. Used for group formats.')) }}
+        </div>
+        <div class="tournament-admin-stage-field-group" data-stage-setting="include_consolation_final">
+          {{ render_check_field(form.include_consolation_final, _('The two losers of the semi-finals play for 3rd place. Only with at least 4 participants.')) }}
+        </div>
+        <div class="tournament-admin-stage-field-group" data-stage-setting="grand_final">
+          {{ render_field(form.grand_final, _('Single: the winners of both brackets play one grand final. Double: if the participant from the loser bracket wins it, both have lost once, and a deciding second grand final is played.')) }}
+        </div>
+        <div class="tournament-admin-stage-field-group" data-stage-setting="result_report_mode" data-stage-setting-default="true">
+          {{ render_field(form.result_report_mode, _('Defines which team may report a match result.')) }}
+        </div>
+    </section>
+
+    <details class="box tournament-admin-form-section tournament-admin-stage-panel tournament-admin-stage-advanced"{% if form.errors or show_participant_source_settings|default(false) and stage_source_mode == 'stage_qualifiers' %} open{% endif %}>
+      <summary class="tournament-admin-form-section-title">{{ _('Advanced') }}</summary>
+        <div class="tournament-admin-stage-field-group" data-stage-setting="round_count">
+          {{ render_field(form.round_count, _('Leave empty: everyone plays everyone (all rounds). A number generates only that many rounds – then not everyone plays each other. For League and Round Robin.')) }}
+        </div>
+        <div class="tournament-admin-stage-field-group" data-stage-setting="swiss_threshold">
+          {{ render_field(form.swiss_threshold, _('Decision threshold for Swiss. For 2/3/4: that many wins qualify, that many losses eliminate. The round count is derived automatically as 3/5/7.')) }}
+        </div>
+        {%- include 'admin/tournament/stage/_form_placement_points.html' %}
+        <div class="tournament-admin-stage-field-group" data-stage-setting="points_per_kill">
+          {{ render_field(form.points_per_kill, _('How many tournament points each kill earns in this FFA format. 0 disables kill points completely.')) }}
+        </div>
+        <div class="tournament-admin-stage-field-group" data-stage-setting="match_duration_minutes" data-stage-setting-default="true">
+          {{ render_field(form.match_duration_minutes, _('Planned duration of a single match in minutes. Used for automatic scheduling.')) }}
+        </div>
+        <div class="tournament-admin-stage-field-group" data-stage-setting="max_matches_per_round" data-stage-setting-default="true" data-stage-setting-hidden-for="ffa_simple">
+          {{ render_field(form.max_matches_per_round, _('Optional limit of parallel matches per round. Empty means: all matches of a round can be scheduled simultaneously.')) }}
+        </div>
+        <div class="tournament-admin-stage-field-group" data-stage-setting="break_between_rounds_minutes" data-stage-setting-default="true">
+          {{ render_field(form.break_between_rounds_minutes, _('Break between two rounds in minutes. Added to the automatic scheduling.')) }}
+        </div>
+        <div class="tournament-admin-stage-field-group" data-stage-setting="result_report_mode" data-stage-setting-default="true">
+          {{ render_check_field(form.accept_report_after_deadline, _('If the other side neither confirms nor contests a report in time, the report stands instead of going to the tournament admins. Off by default.')) }}
+        </div>
+        <div class="tournament-admin-stage-field-group" data-stage-setting="result_report_mode" data-stage-setting-default="true">
+          {{ render_check_field(form.completed_result_contestable, _('Each side may contest a completed result once, as long as no following match has a result; the match is then disputed. Not for results the admins entered. Off by default.')) }}
+        </div>
+        {%- for template in tournament_slot_templates('admin.tournament.stage_form.advanced') %}
+        {%- include template %}
+        {%- endfor %}
+
+        {%- if show_participant_source_settings|default(false) %}
+        {%- include 'admin/tournament/stage/_participant_source.html' %}
+        {%- endif %}
+    </details>
+
+    <div class="tournament-admin-form-actions">
+      <button type="submit" class="button color-primary">{{ submit_label }}</button>
+      <a href="{{ cancel_url }}" class="button is-outlined">{{ _('Cancel') }}</a>
+    </div>
+  </form>
+</div>
+
+{%- include 'admin/tournament/stage/_form_script.html' %}

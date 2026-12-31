@@ -1,0 +1,125 @@
+/* Tab "Structure": the stages as a chain of cards read forwards, and
+  the template choice. Colours only via existing variables. */
+
+/* a grid, so that all cards are equally wide and aligned at the top,
+  whether an arrow stands before them or not */
+.tournament-admin-structure-chain {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  align-items: start;
+  gap: 0.75rem 2rem;
+  list-style: none;
+  margin-left: 0;
+  padding-left: 0;
+}
+
+.tournament-admin-structure-card {
+  margin-bottom: 0;
+  min-width: 0;
+  position: relative;
+}
+
+/* an arrow leads to a stage from the one before it, if it takes the
+  best of that one; it stands in the gap, outside the card */
+.tournament-admin-structure-card.follows-previous::before {
+  content: '\2192';
+  color: var(--dimmed-color);
+  font-size: 1.25rem;
+  left: -1.5rem;
+  line-height: 1;
+  position: absolute;
+  top: 1.5rem;
+}
+
+.tournament-admin-structure-card.is-unconnected {
+  border-style: dashed;
+}
+
+.tournament-admin-structure-card-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.tournament-admin-structure-card .tournament-admin-stage-actions {
+  align-items: flex-start;
+}
+
+.tournament-admin-structure-card .tournament-admin-stage-actions,
+.tournament-admin-structure-advance,
+.tournament-admin-structure-sources {
+  margin-top: 0.5rem;
+}
+
+.tournament-admin-structure-advance-form {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tournament-admin-structure-advance-form .form-control {
+  width: 5rem;
+}
+
+.tournament-admin-structure-children {
+  border-top: 1px solid var(--line);
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0 0;
+}
+
+.tournament-admin-structure-children > li + li {
+  margin-top: 0.5rem;
+}
+
+.tournament-admin-structure-mode {
+  margin-top: 1rem;
+}
+
+.tournament-admin-structure-template {
+  border-top: 1px solid var(--line);
+  padding: 0.5rem 0;
+}
+
+/* only the chosen template shows its fields */
+.tournament-admin-structure-template:not(:has(input[name='template']:checked))
+  .tournament-admin-structure-template-fields {
+  display: none;
+}
+
+.tournament-admin-structure-template-fields {
+  margin: 0.5rem 0 0 1.75rem;
+}
+
+@media (max-width: 40rem) {
+  .tournament-admin-structure-chain {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  /* read downwards on a narrow screen */
+  .tournament-admin-structure-card.follows-previous::before {
+    content: '\2193';
+    left: 1rem;
+    top: -1.5rem;
+  }
+
+  .tournament-admin-structure-template-fields {
+    margin-left: 0;
+  }
+}
+
+/* Tab "Seeding": the stage choice in one line */
+.tournament-admin-seeding-stage-choice {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tournament-admin-seeding-stage-choice .form-control {
+  width: auto;
+}
