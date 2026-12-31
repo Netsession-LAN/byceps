@@ -10,12 +10,14 @@ from collections.abc import Iterable
 
 from flask_babel import gettext
 from moneyed import Currency
+import structlog
 
 from byceps.services.shop.cart.models import Cart
 from byceps.services.shop.catalog import catalog_service
 from byceps.services.shop.catalog.models import CatalogID
 from byceps.services.shop.order import (
     order_checkout_service,
+    order_placement_action_service,
     signals as shop_order_signals,
 )
 from byceps.services.shop.order.email import order_email_service
@@ -31,6 +33,9 @@ from byceps.services.shop.product.models import (
 from byceps.services.shop.shop.models import ShopID
 from byceps.services.shop.storefront.models import Storefront
 from byceps.util.result import Err, Ok, Result
+
+
+log = structlog.get_logger()
 
 
 def get_collections(
@@ -109,6 +114,16 @@ def place_order(storefront, orderer, cart) -> Result[Order, None]:
             pass
         case Err(_):
             return Err(None)
+
+    match order_placement_action_service.execute_actions_on_placement(
+        order, order.placed_by
+    ):
+        case Err(e):
+            log.error(
+                'Executing order actions on placement failed',
+                order_number=order.order_number,
+                error_details=e.details,
+            )
 
     order_email_service.send_email_for_incoming_order_to_orderer(order)
 

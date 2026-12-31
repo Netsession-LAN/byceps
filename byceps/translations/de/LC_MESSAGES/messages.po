@@ -419,7 +419,7 @@ msgstr "Anmerkung"
 #: byceps/services/news/blueprints/admin/forms.py:122
 #: byceps/services/news/blueprints/admin/forms.py:143
 #: byceps/services/shop/product/blueprints/admin/forms.py:112
-#: byceps/services/shop/product/blueprints/admin/forms.py:153
+#: byceps/services/shop/product/blueprints/admin/forms.py:159
 #: byceps/services/site/blueprints/admin/forms.py:90
 #: byceps/services/site/blueprints/admin/forms.py:101
 #: byceps/services/site/blueprints/admin/forms.py:112
@@ -772,6 +772,7 @@ msgstr "Anfordern"
 #: byceps/services/seating/blueprints/admin/templates/admin/seating/area_update_form.html:33
 #: byceps/services/shop/catalog/blueprints/admin/templates/admin/shop/catalog/catalog_update_form.html:19
 #: byceps/services/shop/catalog/blueprints/admin/templates/admin/shop/catalog/collection_update_form.html:19
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/_ticket_issuance.html:9
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/update_form.html:45
 #: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/create_approval_form.html:24
 #: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/update_approval_form.html:22
@@ -870,8 +871,8 @@ msgstr "keine Beschreibung vorhanden"
 #: byceps/services/shop/order/blueprints/admin/templates/admin/shop/order/_order_list.html:51
 #: byceps/services/shop/order/blueprints/admin/templates/admin/shop/order/view.html:80
 #: byceps/services/shop/order/blueprints/admin/templates/admin/shop/order/view.html:127
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:199
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:227
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:203
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:231
 #: byceps/services/shop/storefront/blueprints/admin/templates/macros/admin/shop/storefront.html:10
 #: byceps/services/ticketing/blueprints/admin/templates/admin/ticketing/_ticket_list.html:45
 #: byceps/services/ticketing/blueprints/admin/templates/admin/ticketing/index_bundle_for_party.html:43
@@ -1680,7 +1681,7 @@ msgstr "zuletzt"
 #: byceps/services/board/blueprints/site/templates/site/board/_posting_view_actions.html:13
 #: byceps/services/shop/catalog/blueprints/admin/templates/admin/shop/catalog/catalog_view.html:53
 #: byceps/services/shop/order/blueprints/admin/templates/admin/shop/order/_view_actions.html:5
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:248
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:252
 #: byceps/services/ticketing/blueprints/admin/templates/admin/ticketing/view_ticket.html:42
 #: byceps/services/user/blueprints/admin/templates/admin/user/_view_account_actions.html:6
 msgid "Actions"
@@ -2954,7 +2955,7 @@ msgstr "Tickets verkauft"
 #: byceps/services/dashboard/blueprints/admin/templates/admin/dashboard/view_party.html:53
 #: byceps/services/dashboard/blueprints/admin/templates/macros/admin/dashboard.html:56
 #: byceps/services/party/blueprints/admin/templates/macros/admin/party.html:90
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:146
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:150
 msgid "sold out"
 msgstr "ausverkauft"
 
@@ -2964,7 +2965,7 @@ msgstr "ausverkauft"
 #: byceps/services/dashboard/blueprints/admin/templates/macros/admin/dashboard.html:52
 #: byceps/services/dashboard/blueprints/admin/templates/macros/admin/dashboard.html:66
 #: byceps/services/party/blueprints/admin/templates/macros/admin/party.html:83
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:150
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:154
 #: byceps/services/tourney/tourney/blueprints/admin/templates/admin/tourney/tourney/view.html:55
 msgid "of"
 msgstr "von"
@@ -3391,7 +3392,7 @@ msgid "No galleries available."
 msgstr "Keine Galerien vorhanden."
 
 #: byceps/services/gallery/blueprints/site/templates/site/gallery/view.html:40
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:243
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:247
 msgid "No images available."
 msgstr "Keine Bilder vorhanden."
 
@@ -3698,7 +3699,7 @@ msgid "You have already registered the maximum number of servers allowed."
 msgstr "Du hast bereits die maximal erlaubte Anzahl an Gastservern registriert."
 
 #: byceps/services/guest_server/blueprints/site/views.py:216
-#: byceps/services/shop/order/blueprints/site/service.py:73
+#: byceps/services/shop/order/blueprints/site/service.py:78
 msgid "An unknown error has occurred."
 msgstr "Ein unbekannter Fehler ist aufgetreten."
 
@@ -3783,7 +3784,7 @@ msgstr "Sprache"
 #: byceps/services/shop/order/sold_products_service.py:159
 #: byceps/services/shop/order/sold_products_service.py:160
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:109
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:120
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:124
 #: byceps/services/ticketing/blueprints/site/templates/site/ticketing/index_mine.html:209
 #: byceps/services/ticketing/blueprints/site/templates/site/ticketing/index_mine.html:223
 #: byceps/services/user/blueprints/admin/templates/admin/user/_user_list.html:23
@@ -4155,7 +4156,7 @@ msgstr "Letzte Änderung"
 
 #: byceps/services/news/blueprints/admin/templates/admin/news/channel_view.html:67
 #: byceps/services/news/blueprints/admin/templates/admin/news/item_view_version.html:109
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:235
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:239
 msgid "Images"
 msgstr "Bilder"
 
@@ -5494,7 +5495,7 @@ msgstr "belegt"
 #: byceps/services/seating/blueprints/admin/templates/admin/seating/seat_group_index.html:81
 #: byceps/services/seating/blueprints/site/templates/site/seating/index.html:31
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/index_for_shop.html:76
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:146
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:150
 #: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:39
 #: byceps/services/ticketing/blueprints/admin/templates/admin/ticketing/_ticket_list.html:28
 #: byceps/services/ticketing/blueprints/site/templates/site/ticketing/index_mine.html:129
@@ -5579,7 +5580,7 @@ msgstr "Sitzplatz-Gruppen"
 #: byceps/services/seating/blueprints/admin/templates/admin/seating/seat_group_index.html:28
 #: byceps/services/shop/product/blueprints/admin/forms.py:119
 #: byceps/services/shop/product/blueprints/admin/forms.py:128
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:115
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:119
 msgid "Ticket category"
 msgstr "Ticket-Kategorie"
 
@@ -5886,7 +5887,7 @@ msgid "No cancellation requests."
 msgstr "Keine Stornierungsanfragen."
 
 #: byceps/services/shop/catalog/blueprints/admin/forms.py:46
-#: byceps/services/shop/product/blueprints/admin/forms.py:160
+#: byceps/services/shop/product/blueprints/admin/forms.py:166
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:8
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:40
 #: byceps/services/shop/product/blueprints/admin/templates/layout/admin/shop/product.html:36
@@ -6011,7 +6012,7 @@ msgid "Name"
 msgstr "Bezeichnung"
 
 #: byceps/services/shop/catalog/blueprints/admin/templates/admin/shop/catalog/catalog_view.html:75
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:156
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:160
 msgid "Period"
 msgstr "Zeitraum"
 
@@ -6128,7 +6129,7 @@ msgid "Payment type"
 msgstr "Zahlungsart"
 
 #: byceps/services/shop/order/blueprints/admin/forms.py:57
-#: byceps/services/shop/product/blueprints/admin/forms.py:182
+#: byceps/services/shop/product/blueprints/admin/forms.py:188
 msgid "Static prefix"
 msgstr "Statisches Präfix"
 
@@ -6458,7 +6459,7 @@ msgstr "Adresse"
 #: byceps/services/shop/order/blueprints/site/templates/site/shop/order/_order_form_products.html:23
 #: byceps/services/shop/order/email/order_email_service.py:152
 #: byceps/services/shop/orders/blueprints/site/templates/site/shop/orders/_products.html:4
-#: byceps/services/shop/product/blueprints/admin/forms.py:163
+#: byceps/services/shop/product/blueprints/admin/forms.py:169
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/index_for_shop.html:76
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view_orders.html:30
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view_purchases.html:29
@@ -6578,7 +6579,7 @@ msgstr "abgeschlossen"
 
 #: byceps/services/shop/order/blueprints/admin/templates/macros/admin/shop/order.html:26
 #: byceps/services/shop/orders/blueprints/site/templates/macros/shop/orders.html:7
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:148
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:152
 msgid "paid"
 msgstr "bezahlt"
 
@@ -6608,7 +6609,7 @@ msgstr "offen"
 msgid "waiting for shipping"
 msgstr "auf Versand wartend"
 
-#: byceps/services/shop/order/blueprints/site/service.py:71
+#: byceps/services/shop/order/blueprints/site/service.py:76
 #: byceps/services/shop/order/blueprints/site/views.py:67
 #: byceps/services/shop/order/blueprints/site/views.py:126
 msgid "No products are available."
@@ -7039,7 +7040,7 @@ msgid "Total quantity"
 msgstr "Gesamtmenge"
 
 #: byceps/services/shop/product/blueprints/admin/forms.py:60
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:164
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:168
 msgid "Maximum quantity per order"
 msgstr "Maximale Anzahl pro Bestellung"
 
@@ -7058,12 +7059,17 @@ msgid "none"
 msgstr "keine"
 
 #: byceps/services/shop/product/blueprints/admin/forms.py:131
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:129
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:133
 #: byceps/services/ticketing/blueprints/admin/templates/admin/ticketing/view_bundle.html:35
 msgid "Ticket quantity"
 msgstr "Ticketanzahl"
 
-#: byceps/services/shop/product/blueprints/admin/forms.py:187
+#: byceps/services/shop/product/blueprints/admin/forms.py:140
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/_ticket_issuance.html:8
+msgid "Issue tickets as soon as the order is placed"
+msgstr "Tickets schon bei der Bestellung ausstellen"
+
+#: byceps/services/shop/product/blueprints/admin/forms.py:193
 #: byceps/services/user_badge/blueprints/admin/forms.py:56
 #: byceps/services/user_badge/blueprints/admin/templates/admin/user_badge/view.html:7
 msgid "Badge"
@@ -7128,6 +7134,10 @@ msgstr ""
 msgid "Product number sequence with prefix \"%(prefix)s\" has been created."
 msgstr "Die Produktnummer-Sequenz mit dem Präfix \"%(prefix)s\" wurde angelegt."
 
+#: byceps/services/shop/product/blueprints/admin/views_ticket_issuance.py:40
+msgid "The ticket issuance has been updated."
+msgstr "Die Ticketausstellung wurde aktualisiert."
+
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/_create_form_base.html:4
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/index_for_shop.html:31
 msgid "Create product"
@@ -7158,15 +7168,27 @@ msgstr "Typ"
 msgid "Create new sequence"
 msgstr "Neue Sequenz erstellen"
 
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/_ticket_issuance.html:2
+msgid "Tickets are issued"
+msgstr "Tickets werden ausgestellt"
+
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/_ticket_issuance.html:5
+msgid "when the order is placed"
+msgstr "bei der Bestellung"
+
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/_ticket_issuance.html:5
+msgid "when the order is paid"
+msgstr "bei der Bezahlung"
+
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/action_create_form_for_badge_awarding.html:5
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/action_create_form_for_badge_awarding.html:20
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:254
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:258
 msgid "Add action"
 msgstr "Aktion hinzufügen"
 
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/attachment_create_form.html:5
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/attachment_create_form.html:21
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:211
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:215
 msgid "Attach product"
 msgstr "Produkt anhängen"
 
@@ -7193,7 +7215,7 @@ msgid "Show archived"
 msgstr "Archivierte anzeigen"
 
 #: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/index_for_shop.html:78
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:138
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:142
 msgid "Availability"
 msgstr "Verfügbarkeit"
 
@@ -7214,18 +7236,18 @@ msgstr "Produkt bearbeiten"
 msgid "Including attached products"
 msgstr "Einschließlich angehängter Produkte"
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:147
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:151
 #: byceps/services/shop/purchase_request/blueprints/admin/templates/admin/shop/purchase_request/index.html:38
 msgid "ordered"
 msgstr "bestellt"
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:169
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:173
 msgid "Can only be ordered indirectly"
 msgstr "Nur indirekt bestellbar"
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:170
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:175
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:180
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:174
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:179
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:184
 #: byceps/services/site/blueprints/admin/templates/admin/site/view.html:60
 #: byceps/services/ticketing/blueprints/admin/templates/admin/ticketing/index_for_party.html:58
 #: byceps/services/ticketing/blueprints/admin/templates/admin/ticketing/index_for_party.html:71
@@ -7235,9 +7257,9 @@ msgstr "Nur indirekt bestellbar"
 msgid "yes"
 msgstr "ja"
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:170
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:175
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:180
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:174
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:179
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:184
 #: byceps/services/site/blueprints/admin/templates/admin/site/view.html:60
 #: byceps/services/ticketing/blueprints/admin/templates/admin/ticketing/index_for_party.html:60
 #: byceps/services/ticketing/blueprints/admin/templates/admin/ticketing/index_for_party.html:72
@@ -7247,38 +7269,38 @@ msgstr "ja"
 msgid "no"
 msgstr "nein"
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:174
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:178
 msgid "Must be ordered separately"
 msgstr "Muss separat bestellt werden"
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:179
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:183
 msgid "Shipping required"
 msgstr "Versand erforderlich"
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:187
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:191
 msgid "Attached to products"
 msgstr "An Produkte angehängt"
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:194
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:221
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:198
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:225
 msgid "pieces"
 msgstr "Stück"
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:207
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:211
 msgid "Attached products"
 msgstr "Angehängte Produkte"
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:222
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:226
 msgid "Remove attached product"
 msgstr "Angehängtes Produkt entfernen?"
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:256
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:260
 #: byceps/services/user/blueprints/admin/templates/admin/user/_view_badges.html:15
 #: byceps/services/user_badge/blueprints/admin/templates/admin/user_badge/award_form.html:28
 msgid "Award badge"
 msgstr "Abzeichen verleihen"
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:264
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:268
 msgid ""
 "An action will be executed if an order contains a product that has an "
 "action assigned and the order state is changed to one of the states "
@@ -7288,27 +7310,27 @@ msgstr ""
 "verknüpftes Produkt enthält und der Bestellstatus auf einen der für das "
 "Produkt aufgeführten Zustände geändert wird."
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:270
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:274
 msgid "Procedure"
 msgstr "Prozedur"
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:271
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:275
 msgid "Parameters"
 msgstr "Parameter"
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:283
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:287
 msgid "Remove action"
 msgstr "Aktion entfernen"
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:292
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:296
 msgid "No actions are assigned for this product."
 msgstr "Für dieses Produkt sind keine Aktionen definiert."
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:300
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:304
 msgid "Remove attached product?"
 msgstr "Angehängtes Produkt entfernen?"
 
-#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:301
+#: byceps/services/shop/product/blueprints/admin/templates/admin/shop/product/view.html:305
 msgid "Remove action?"
 msgstr "Aktion entfernen?"
 

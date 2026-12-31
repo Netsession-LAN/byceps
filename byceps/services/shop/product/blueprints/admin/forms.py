@@ -135,6 +135,12 @@ class TicketBundleProductCreateForm(ProductCreateForm):
         self.ticket_category_id.choices = _get_ticket_category_choices(brand_id)
 
 
+class TicketIssuanceUpdateForm(LocalizedForm):
+    issue_tickets_on_order = BooleanField(
+        lazy_gettext('Issue tickets as soon as the order is placed')
+    )
+
+
 class ProductUpdateForm(_ProductBaseForm):
     def __init__(self, shop_id: ShopID, current_name: str, *args, **kwargs):
         super().__init__(*args, **kwargs)
