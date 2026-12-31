@@ -233,6 +233,49 @@ supported pair with it:
 Other pairs are refused when the stage is saved, with the types named.
 Extensions can register further pairs.
 
+Knockout preliminary round
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The package ``byceps.services.tournament.knockout_preliminary`` adds
+the template :guilabel:`Knockout preliminary round + knockout` for duel
+tournaments: a single elimination preliminary round before a single or
+double elimination main stage (not before a free-for-all main stage).
+It is an extension (see :doc:`reference`): it registers the template
+and the pairs single elimination before single or double elimination.
+The template is offered on the :guilabel:`Structure` tab, but never
+preselected; the other templates create their stages as before.
+
+Besides the size and type of the main stage, the template asks how the
+round is played:
+
+- :guilabel:`Play out, with a match for 3rd place` (the default) and
+  :guilabel:`Play out, without a match for 3rd place`: the bracket is
+  played to its final. The participants are ranked by the round they
+  reached: the winner, the finalist, then the losers of the semi-finals
+  (ordered by the match for 3rd place, if there is one), the losers of
+  the quarter-finals, and so on. A bye counts as reaching the next
+  round, not as a win. Participants who lost in the same round are
+  ordered by their seed, then by the time of their registration. The
+  best qualify, as many as the main stage has places.
+
+- :guilabel:`Stop when as many are left as advance`: the bracket ends
+  with the round after which as many participants are left as the main
+  stage has places; there is no match for 3rd place. With *P*
+  participants and a main stage of *N*, that takes *P* - *N* matches.
+  Everybody who is left qualifies; they are ordered by their seed.
+
+If the participants fit into the main stage, the preliminary round is
+skipped as with every other type.
+
+The choice is kept in the stage setting ``play_until_remaining`` of the
+preliminary stage: empty if it is played out, the number of
+participants who are left when it stops otherwise (a power of two of at
+least 2). Only a single or double elimination stage can take its
+qualifiers from such a stage; added by hand, it may take them from
+several knockout preliminary rounds. On the preliminaries page, the
+participants are listed in the order in which they qualify; a bracket
+that stops early has no final and no semi-finals.
+
 Single stages
 ^^^^^^^^^^^^^
 

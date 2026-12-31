@@ -16980,6 +16980,51 @@ msgstr "Gesponsert"
 msgid "Sponsor logo"
 msgstr "Sponsor-Logo"
 
+#: byceps/services/tournament/knockout_preliminary/engine.py:79
+#, python-format
+msgid ""
+"With %(count)s participants, %(remaining)s are left without a match: the "
+"preliminary round is not needed."
+msgstr ""
+"Bei %(count)s Teilnehmern sind %(remaining)s schon ohne Match übrig: Die "
+"Vorrunde wird nicht gebraucht."
+
+#: byceps/services/tournament/knockout_preliminary/settings.py:60
+msgid ""
+"The number of participants left when the preliminary round stops must be "
+"a power of two of at least 2."
+msgstr ""
+"Die Zahl der Teilnehmer, bei der die Vorrunde endet, muss eine "
+"Zweierpotenz von mindestens 2 sein."
+
+#: byceps/services/tournament/knockout_preliminary/template.py:58
+msgid "Single elimination preliminary round"
+msgstr "K.-o.-Vorrunde"
+
+#: byceps/services/tournament/knockout_preliminary/template.py:63
+msgid "Play out, with a match for 3rd place"
+msgstr "Ausspielen, mit Spiel um Platz 3"
+
+#: byceps/services/tournament/knockout_preliminary/template.py:65
+msgid "Play out, without a match for 3rd place"
+msgstr "Ausspielen, ohne Spiel um Platz 3"
+
+#: byceps/services/tournament/knockout_preliminary/template.py:66
+msgid "Stop when as many are left as advance"
+msgstr "Abbrechen, sobald so viele übrig sind, wie weiterkommen"
+
+#: byceps/services/tournament/knockout_preliminary/template.py:128
+msgid "Knockout preliminary round + knockout"
+msgstr "K.-o.-Vorrunde + K.-o."
+
+#: byceps/services/tournament/knockout_preliminary/template.py:130
+msgid ""
+"A knockout preliminary round first, played out or stopped early; the best"
+" advance to the main stage."
+msgstr ""
+"Zuerst eine K.-o.-Vorrunde, ausgespielt oder vorzeitig beendet; die "
+"Besten kommen in die Hauptrunde."
+
 #: byceps/services/tournament/notifications/browser_push_config.py:89
 #: byceps/services/tournament/notifications/browser_push_subscriptions.py:89
 msgid "The tables for browser notifications are still missing."
