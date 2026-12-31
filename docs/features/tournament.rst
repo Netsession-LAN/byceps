@@ -85,6 +85,7 @@ signals.
    tournament/formats
    tournament/divisions
    tournament/ticket_entries
+   tournament/late_registration
    tournament/playing
    tournament/reference
    tournament/notifications

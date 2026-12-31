@@ -826,6 +826,7 @@ msgstr "Anfordern"
 #: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_participants.html:53
 #: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/_tab.html:57
 #: byceps/services/tournament/divisions/blueprints/admin/templates/admin/tournament/divisions/update_form.html:33
+#: byceps/services/tournament/late_registration/blueprints/admin/templates/admin/tournament/late_registration/_settings_registration.html:11
 #: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/logo/discord_forum_update_form.html:46
 #: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:39
 #: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_settings_registration.html:17
@@ -11984,6 +11985,7 @@ msgstr "Regeln"
 
 #: byceps/services/tournament/blueprints/admin/setup_checklist.py:143
 #: byceps/services/tournament/blueprints/admin/setup_checklist.py:172
+#: byceps/services/tournament/late_registration/blueprints/admin/templates/admin/tournament/late_registration/_settings_registration.html:15
 #: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:21
 #: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:22
 #: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:8
@@ -17417,6 +17419,76 @@ msgstr ""
 "Zuerst eine K.-o.-Vorrunde, ausgespielt oder vorzeitig beendet; die "
 "Besten kommen in die Hauptrunde."
 
+#: byceps/services/tournament/late_registration/hooks.py:72
+msgid "The check-in has ended. Please ask the tournament admins to add you."
+msgstr "Der Check-in ist beendet. Bitte die Turnier-Admins, dich hinzuzufügen."
+
+#: byceps/services/tournament/late_registration/late_registration_service.py:56
+msgid "Late registration can only be switched until the field is drawn."
+msgstr "Das Nachmelden lässt sich nur umschalten, bis das Feld ausgelost ist."
+
+#: byceps/services/tournament/late_registration/late_registration_service.py:65
+msgid ""
+"A tournament with divisions or with participants from tickets has no late"
+" registration."
+msgstr ""
+"Ein Turnier mit Teilfeldern oder mit Teilnehmern aus Tickets hat kein "
+"Nachmelden."
+
+#: byceps/services/tournament/late_registration/blueprints/admin/registration.py:83
+msgid "Late registration is switched on."
+msgstr "Das Nachmelden ist eingeschaltet."
+
+#: byceps/services/tournament/late_registration/blueprints/admin/registration.py:85
+msgid "Late registration is switched off."
+msgstr "Das Nachmelden ist ausgeschaltet."
+
+#: byceps/services/tournament/late_registration/blueprints/admin/templates/admin/tournament/late_registration/_settings_registration.html:7
+#: byceps/services/tournament/late_registration/blueprints/admin/templates/admin/tournament/late_registration/_settings_registration.html:15
+msgid "Late registration until the draw"
+msgstr "Nachmelden bis zur Auslosung"
+
+#: byceps/services/tournament/late_registration/blueprints/admin/templates/admin/tournament/late_registration/_settings_registration.html:8
+msgid ""
+"After the start, players can still register and withdraw, and admins can "
+"still add and remove participants – until the first stage is drawn. Once "
+"the check-in has ended, only admins add participants; they count as "
+"checked in."
+msgstr ""
+"Nach dem Start können sich Spieler noch an- und abmelden, und Admins "
+"können noch Teilnehmer hinzufügen und austragen – bis die erste Phase "
+"ausgelost ist. Nach dem Ende des Check-ins fügen nur noch Admins "
+"Teilnehmer hinzu; diese gelten als eingecheckt."
+
+#: byceps/services/tournament/late_registration/blueprints/admin/templates/admin/tournament/late_registration/_settings_registration.html:15
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:21
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:22
+#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:8
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_settings_registration.html:21
+#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_settings_registration.html:23
+msgid "on"
+msgstr "an"
+
+#: byceps/services/tournament/late_registration/blueprints/site/templates/site/tournament/late_registration/_note.html:6
+msgid "Late registration"
+msgstr "Nachmelden"
+
+#: byceps/services/tournament/late_registration/blueprints/site/templates/site/tournament/late_registration/_note.html:9
+msgid ""
+"The tournament has started and the check-in has ended. Until the first "
+"stage is drawn, the tournament admins can still add you."
+msgstr ""
+"Das Turnier hat begonnen und der Check-in ist beendet. Bis die erste "
+"Phase ausgelost ist, können dich die Turnier-Admins noch hinzufügen."
+
+#: byceps/services/tournament/late_registration/blueprints/site/templates/site/tournament/late_registration/_note.html:11
+msgid ""
+"The tournament has started. Registering and withdrawing are possible "
+"until the first stage is drawn."
+msgstr ""
+"Das Turnier hat begonnen. An- und Abmelden ist möglich, bis die erste "
+"Phase ausgelost ist."
+
 #: byceps/services/tournament/notifications/browser_push_config.py:89
 #: byceps/services/tournament/notifications/browser_push_subscriptions.py:89
 msgid "The tables for browser notifications are still missing."
@@ -18150,14 +18222,6 @@ msgstr "Browser-Push und Discord-Privatnachrichten für alle Turniere dieser Par
 #: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:32
 msgid "Browser push"
 msgstr "Browser-Push"
-
-#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:21
-#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:22
-#: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/view/_tab_discord.html:8
-#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_settings_registration.html:21
-#: byceps/services/tournament/waitlist/blueprints/admin/templates/admin/tournament/waitlist/_settings_registration.html:23
-msgid "on"
-msgstr "an"
 
 #: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:22
 #: byceps/services/tournament/notifications/blueprints/admin/templates/admin/tournament/notifications/index.html:47

@@ -1,0 +1,15 @@
+{#- After the participants of a running tournament that still takes
+    registrations: until when, and that admins add participants once
+    the check-in has ended. Otherwise nothing. #}
+{%- if site_late_registration_by_admins_only is defined %}
+<section class="tournament-panel mt" data-late-registration-note>
+  <h2>{{ _('Late registration') }}</h2>
+  <p>
+  {%- if site_late_registration_by_admins_only -%}
+  {{ _('The tournament has started and the check-in has ended. Until the first stage is drawn, the tournament admins can still add you.') }}
+  {%- else -%}
+  {{ _('The tournament has started. Registering and withdrawing are possible until the first stage is drawn.') }}
+  {%- endif -%}
+  </p>
+</section>
+{%- endif %}

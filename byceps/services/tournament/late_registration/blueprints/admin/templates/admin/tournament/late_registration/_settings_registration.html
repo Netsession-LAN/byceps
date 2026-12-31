@@ -1,0 +1,17 @@
+{#- In the section "Registration" of the settings: the switch of late
+    registration (until the field is drawn). #}
+{%- if late_registration_switchable is defined %}
+{%- if late_registration_switchable %}
+<form action="{{ url_for('.late_registration_update', party_id=party.id, tournament_id=tournament.id) }}" method="post" class="mt" data-late-registration-switch>
+  <div class="form-control-block">
+    <label class="form-check-label"><input type="checkbox" name="late_registration_enabled" value="1"{% if late_registration_enabled %} checked{% endif %}> <span>{{ _('Late registration until the draw') }}</span></label>
+    <div class="form-caption">{{ _('After the start, players can still register and withdraw, and admins can still add and remove participants – until the first stage is drawn. Once the check-in has ended, only admins add participants; they count as checked in.') }}</div>
+  </div>
+  <div class="tournament-admin-form-actions">
+    <button type="submit" class="button color-primary">{{ _('Save') }}</button>
+  </div>
+</form>
+{%- else %}
+<p class="mt dimmed" data-late-registration-state>{{ _('Late registration until the draw') }}: {{ _('on') if late_registration_enabled else _('off') }}</p>
+{%- endif %}
+{%- endif %}
